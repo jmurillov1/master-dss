@@ -1,9 +1,9 @@
 import java.io.Console;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 
 /**
  * Main execution class for sql_injection exercise. Prompts user for username
@@ -15,6 +15,13 @@ import java.sql.Statement;
 public class Main {
 
 	private static final String DB_URL = "jdbc:sqlite:users.db";
+
+	// MITIGACION (Taller 3 - SQL Injection), defensa en profundidad adicional a
+	// la consulta parametrizada: todos los usernames reales de create_db.sql son
+	// alfanumericos, asi que una carga como "' OR '1'='1" se descarta aqui, antes
+	// de llegar siquiera a la base de datos.
+	private static final java.util.regex.Pattern VALID_USERNAME = java.util.regex.Pattern
+			.compile("^[A-Za-z0-9_]+$");
 
 	/**
 	 * Prompt user for username and password. Displays login success or failure
@@ -40,11 +47,15 @@ public class Main {
 
 			// check username and password
 			boolean loginSuccess = false;
-			try {
-				loginSuccess = checkPW(username, password);
-			} catch (SQLException e) {
-				System.out.println("Database Error.");
-				e.printStackTrace();
+			if (!VALID_USERNAME.matcher(username).matches()) {
+				System.out.println("Invalid username format.");
+			} else {
+				try {
+					loginSuccess = checkPW(username, password);
+				} catch (SQLException e) {
+					System.out.println("Database Error.");
+					e.printStackTrace();
+				}
 			}
 
 			if (loginSuccess)
@@ -71,7 +82,7 @@ public class Main {
 	private static boolean checkPW(String username, String password) throws SQLException {
 		// declare database resources
 		Connection c = null;
-		Statement statement = null;
+		PreparedStatement statement = null;
 		ResultSet results = null;
 
 		try {
@@ -79,10 +90,15 @@ public class Main {
 			c = DriverManager.getConnection(DB_URL);
 
 			// check for the username/password in database
-			String sqlQuery = "SELECT COUNT(*) AS count FROM USERS WHERE username == '" + username
-					+ "' AND password == '" + password + "'";
-			statement = c.createStatement();
-			results = statement.executeQuery(sqlQuery);
+			// MITIGACION (Taller 3 - SQL Injection): username y password viajan como
+			// parametros ligados (placeholders "?"), nunca concatenados dentro del
+			// texto de la consulta, asi que el driver JDBC los trata siempre como
+			// datos y no como SQL, sin importar que caracteres contengan.
+			String sqlQuery = "SELECT COUNT(*) AS count FROM USERS WHERE username == ? AND password == ?";
+			statement = c.prepareStatement(sqlQuery);
+			statement.setString(1, username);
+			statement.setString(2, password);
+			results = statement.executeQuery();
 
 			// if no user with that username/password, return false; otherwise must be true
 			if (results.getInt("count") == 0)
