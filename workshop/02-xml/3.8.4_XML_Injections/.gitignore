@@ -1,0 +1,4 @@
+# artefactos de compilacion / generados por el Makefile, no son codigo fuente
+*.class
+Exercise_One/largeFile.xml
+Exercise_One/genLargeFile

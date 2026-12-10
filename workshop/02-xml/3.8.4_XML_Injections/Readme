@@ -1,0 +1,136 @@
+OverView: 
+
+Under this directory, /p/mist/SoftwareSecurityCourse/Exercises/XML, there are four directories and two files: 
+    ./Exercise_One: coersive parsing attack
+    ./Exercise_Two: attack exploiting the external entity
+    ./Exercise_Three: attack exploiting the PHP Expect Extension
+    ./Expect: used to set up environment for Exercise Three
+    file: file to be used in Exercise_Two
+    Readme: descriptions of all topics involved in the XML exercises
+
+For all the Exercises, files, and folders under this directories are initially under the directory: 
+    /home/user/Desktop/EXERCISES/3.8.4_XML_Injections/
+And this directory is also used in every path involved. 
+
+=================================================================================================================================
+
+Environment Setting Requirement: 
+
+    For Exercise Two: 
+        In order to run the FTP Server in Ruby, we need to install the Ruby package first by entering: 
+            $ sudo apt-get install Ruby
+
+    For Exercise Three: 
+        We will be using files in Expect folder to set up the environment for the PHP Parser with Expect Extension.
+        The go-pear.php file is to install the pear package to install extensions for the PHP Parser.
+        The InstallingException.txt documents how to set up the compatible environment and install the Expect extension 
+            step by step.
+
+=================================================================================================================================
+
+Exercise_One:
+ 
+    This exercise introduces one attack technique, coersive parsing. 
+    It references a parser to parse a large junk data file to take up memory, slow down speed, and hence affect the entire system. 
+    For mitigation, we will set a timer to go off if the parsing is taking too long processing a long, malformed XML file.
+    
+    Files involved in Attack:
+        (Below files are all in the Exercise_One folder.) 
+        xmlParser.java: Java XML Parser parsing the XML file as a serial I/O stream. 
+        Makefile: used to compile the Java XML Parser.
+        books.xml: a valid XML file for the Java XML Parser to parse.
+        largeFile.xml: an incomplete version of the large malformed XML file due to the memory limit. The original file is around 
+            900MB containing 80000000 nested starting tags. 
+    
+    Files involed in Mitigation: 
+        (Below files are all in the Exercise_One/Mitigation folder.)
+        xmlParser.java: the same Java XML Parser for students to experiment their mitigations.
+        Makefile: used to compile the Java XML Parser.
+        testFile.xml: a malformed XML file sharing the same structure with the largeFile.xml. This XML file has much less nested 
+            starting tags. The parser will stop parsing in around 2 seconds.
+    
+    Files involved in Solution: 
+        (Below file is in the Exercise_One/Mitigation/Solution folder.)
+        xmlParser.java: the Java XML Parser creates a new Task as the child process to parse the XML file. When the user-defined 
+            time limit is reached, the parent process will throw a TimeoutException to interrupt the child process. When the 
+            child process catches the interrupt, it will throw a SAXException to stop itself. 
+
+=================================================================================================================================
+
+Exercise_Two:
+
+    This exercise exploits the external entity to force an information disclosure. 
+    There are two kinds of attacks: 
+        AttackOne: in-band XXE attack
+        AttackTwo: out-of-band XXE attack using a HTTP Server and using a FTP Server
+    For all the above attacks, we will explore two mitigations:
+        ApproachOne: modify parser settings
+        ApproachTwo: support allow list 
+    
+    Files involved in AttackOne: 
+        (Below files are all in the Exercise_Two/AttackOne folder.)
+        xmlParser.java: Java XML Parser
+        Makefile: used to compile the Java XML Parser
+        passwd.xml: the XML file references the Parser to parse and display a confidential file, /etc/passwd
+    
+    Files involved in AttackTwo: 
+        (Below files are all in the Exercise_Two/AttackTwo folder.)
+        xmlParser.java: Java XML Parser
+        Makefile: used to compile the Java XML Parser and the Jetty HTTP Server
+        run.sh: used to run the Jetty HTTP Server
+        xxe-ftp-server.rb: used to run the FTP Server
+        xmlFile.xml: used for the out-of-band XXE attack using the Jetty HTTP Server
+        xmlFTP.xml: used for the out-of-band XXE attack using the FTP Server
+        (Below file is in the XML folder.)
+        file: used as the local file whose content will be sent to the Jetty HTTP Server if the attack is successful
+    
+    Files involved in Mitigation-ApproachOne: 
+        (Below files are all in the Exercise_Two/Mitigation/ApproachOne folder.)
+        Makefile: used to compile the Java XML Parser
+        xmlParser.java: the Java XML Parser for students to finish the mitigation
+        passwd.xml, xmlFile.xml, xmlFTP.xml: the XML files used for attack. If the mitigation works, attack won't happen.
+        ./Solution/xmlParserDisableExternalEntity.java: the Java XML Parser disallowing parsing the external entity 
+            by turning off parser settings
+    
+    Files involved in Mitigation-ApproachTwo: 
+        (Below files are all in the Exercise_Two/Mitigation/ApproachTwo folder.)
+        Makefile: used to compile the Java XML Parser
+        xmlParser.java: the Java XML Parser for students to finish the mitigation
+        passwd.xml, xmlFile.xml, xmlFTP.xml: the XML files used for attack. If the mitigation works, attack won't happen.
+        allowListForXMLXXEAccess.txt: the while list containing files to expand as external entity
+        ./Solution/xmlParser.java: the Java XML Parser supporting the allowlist
+
+=================================================================================================================================
+
+Exercise_Three:
+ 
+    This exercise exploits the PHP XML Parser with Expect Extension to execute the external entity.
+    For the attack, we will explore two attacks: 
+        execute the external entity to produce an infinite stream
+        execute the external entity to disclose confidential information 
+    To mitigate, we will explore two approaches: 
+        MitigationOne: time-out
+        MitigationTwo: while list
+    
+    Files involved in Attack: 
+        (Below files are all in the Exercise_Three folder.)
+        XMLParser.php: the PHP Parser to parse the XML file for this attack
+        books.xml: the valid XML file
+        infiniteStream.xml: the XML file for students to change for the infinite stream attack
+        informationDisclosure.xml: the XML file for students to change for the information disclosure attack
+        ./Solution/executeTop.xml: the XML file for infinite stream attack
+        ./Solution/catPasswd.xml: the XML file for information disclosure attack
+    
+    Files involved in MitigationOne: 
+        (Below files are all in the Exercise_Three/MitigationOne folder.)
+        XMlParser.php: the PHP Parser for students to finish the mitigation
+        ./Solution/XMLParserTimeOut.php: the PHP Parser support the time-out functionality
+    
+    Files involved in MitigationTwo: 
+        (Below file are all in the Exercise_Three/MitigationTwo folder.)
+        XMLParser.php: the PHP Parser for students to finish the mitigation
+        whileList.txt: the whileList containing the files to expand as external entity
+        ./Solution/XMLParserSafe.php: the PHP Parser support the allowlist
+
+=================================================================================================================================
+    

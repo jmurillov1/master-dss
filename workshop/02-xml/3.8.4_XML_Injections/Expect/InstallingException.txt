@@ -1,0 +1,55 @@
+1. Check for current version of php: 
+   php -v
+   If the version of php is >= 7.0, go to 2 to uninstall it
+   If php is not installed yet, go to 3 to install php5.6
+   If the version of php is 5.6, go to 4 to start installing pear package
+
+2. Uninstall php: 
+   sudo apt-get purge 'php*'
+
+3. Install php5.6
+   sudo add-apt-repository ppa:ondrej/php
+   sudo apt-get update
+   sudo apt-get install php5.6
+3-1. Check for the version of php
+   php -v
+   it should be php5.6 now
+
+4. Install pear package compatible with php 5.6 using go-pear.php.
+   (Do not install pear pakage directly using sudo apt-get pear. The pear package installed this way only works for >= PHP7.0)  
+4-1 Install php 5.6 xml for setting up the environment for pear package
+    sudo apt-get install php5.6-xml
+4-2 Install pear package
+    php go-pear.php
+
+5. Use the pear/pecl command, usually it is: 
+    /home/user/pear/bin/pear or /home/user/pear/bin/pecl
+
+6. Install environment: expect
+    sudo apt-get install expect
+   dev:
+    sudo apt-get install php5.6-dev
+   tcl:
+    sudo apt-get install tcl
+   tcl-dev:
+    sudo apt-get install tcl-dev
+   tcl-expect-dev:
+    sudo apt-get install tcl-expect-dev
+
+7. change the permission of direction for installing expect.so: 
+    sudo chmod -R 777 /usr/lib/php/20131226
+
+8. Install the executable: 
+    /home/user/pear/bin/pecl install expect
+   After installation, you should get expect.so
+
+9. Add "extension=expect.so" to php.ini
+   9-1 go to the file
+   cd /etc/php/5.6/cli
+   9-2 change the permission of php.ini
+   sudo chmod 777 php.ini
+   9-3 add "extension=expect.so" to php.ini file
+
+10. Check for installed extensions: 
+    php -m
+    Now you should see expect in this list
