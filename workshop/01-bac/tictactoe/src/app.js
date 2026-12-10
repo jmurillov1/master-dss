@@ -56,6 +56,16 @@ app.get('/healthcheck', (req, res) => {
 app.post('/game', verifyJWT, async (req, res) => {
     const user = req.body.user
     const result = req.body.result
+
+    // Control de acceso: un usuario solo puede reportar resultados de su propia sesion.
+    if (user !== req.user){
+        return res.sendStatus(403)
+    }
+    // Lista blanca de valores aceptados para result.
+    if (!['win', 'lose', 'tie'].includes(result)){
+        return res.sendStatus(400)
+    }
+
     let statistics = await db.getStatisticsFromUser(user)
     if (statistics === null){
         return res.sendStatus(400)
@@ -88,19 +98,19 @@ app.post('/create', async (req, res) => {
     const username = req.body.username
     const password = req.body.password
     if (username.length < 5 || password.length < 5){
-        res
+        return res
             .status(400)
             .json({msg: "Usernames and passwords must be at least 5 characters"})
     }
     const ok = await db.checkUser(username)
     if (ok){
-        res
+        return res
             .status(400)
             .json({"msg":"Username isn't available"})
     }
     const passwordConf = req.body.passwordconf
     if (password !== passwordConf){
-        res
+        return res
             .status(400)
             .json({msg: "Password and confirmation don't match"})
     }
@@ -110,7 +120,7 @@ app.post('/create', async (req, res) => {
     try{
         db.addUser(username, hashedPassword, salt)
     } catch (e){
-        res
+        return res
             .status(400)
             .json({msg: "Couldn't add user. Try again"})
     }
@@ -120,6 +130,11 @@ app.post('/create', async (req, res) => {
 
 app.get('/statistics/data', verifyJWT, async (req, res) => {
     const user = req.query.user
+
+    // Control de acceso: solo se pueden consultar las estadisticas propias.
+    if (user !== req.user){
+        return res.sendStatus(403)
+    }
 
     let statistics = await db.getStatisticsFromUser(user)
     if (statistics === undefined){
@@ -154,7 +169,7 @@ app.post('/login', async (req, res) => {
     const password = req.body.password
     const salt = await db.getPasswordSalt(username)
     if (salt === undefined){
-        res
+        return res
             .status(400)
             .json({msg:"User doesn't exist or wrong password"})
     }
@@ -162,7 +177,7 @@ app.post('/login', async (req, res) => {
     const hashedPassword = crypto.hash(password, bufferSalt)
     const ok = await db.checkPassword(username, hashedPassword)
     if (!ok){
-        res
+        return res
             .status(400)
             .json({msg:"User doesn't exist or wrong password"})
     }
@@ -188,6 +203,8 @@ function verifyJWT(req, res, next){
             return res
                 .sendFile(path.join(__dirname+'/public/views/error.html'))
         }
+        // La identidad sale del token firmado por el servidor, nunca del cliente.
+        req.user = decoded.username
         next();
     });
 }
