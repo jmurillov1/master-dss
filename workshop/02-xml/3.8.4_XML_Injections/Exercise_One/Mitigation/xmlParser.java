@@ -4,24 +4,72 @@ import org.xml.sax.InputSource;
 import org.xml.sax.*;
 import java.io.IOException;
 import javax.xml.parsers.*;
+import javax.xml.XMLConstants;
 
 /*
  * This xmlParser class uses Java XMLReader interface to parse an XML file.
  * It first uses XMLReaderFactory to create an instance of XMLReader interface.
  * It then uses the xmlReader to register a user-defined content handler to the XML parser.
- * Finally, it parses the XML file while calling the user-defined content handler to print 
+ * Finally, it parses the XML file while calling the user-defined content handler to print
  * out the content of the XML file.
- * The whole process only processes the content of the XML file without creating an object 
- * to store it.  
+ * The whole process only processes the content of the XML file without creating an object
+ * to store it.
+ *
+ * MITIGACION (Taller 2 - XML Injection bomb attacks):
+ * Las propiedades jdk.xml.* deben fijarse ANTES de crear el XMLReader: la
+ * implementacion de Xerces las lee una sola vez al construirse. Fijarlas
+ * despues de SAXParserFactory.newSAXParser()/getXMLReader() no tiene efecto.
  */
 public class xmlParser{
 
+    private static final int TIMEOUT_MS = 10000;
+
     public static void main(String[] args) {
-	try{
+        if (args.length != 1) {
+            new IOException("Need a valid xml file name.").printStackTrace();
+            return;
+        }
 
-            if(args.length != 1) throw new IOException("Need a valid xml file name.");
+        // Hardening: limites de procesamiento JAXP, antes de construir el parser.
+        System.setProperty("jdk.xml.maxElementDepth", "64");
+        System.setProperty("jdk.xml.entityExpansionLimit", "100");
+        System.setProperty("jdk.xml.totalEntitySizeLimit", "100000");
+        System.setProperty("jdk.xml.elementAttributeLimit", "50");
 
+        System.out.println("[mitigacion] limites JAXP configurados (maxElementDepth=64, "
+                + "entityExpansionLimit=100, totalEntitySizeLimit=100000, elementAttributeLimit=50)");
+
+        Thread parseThread = new Thread(() -> runParser(args[0]));
+        parseThread.setDaemon(true);
+
+        System.out.println("[mitigacion] iniciando hilo de parsing con timeout de "
+                + TIMEOUT_MS + " ms");
+        parseThread.start();
+
+        try {
+            parseThread.join(TIMEOUT_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        if (parseThread.isAlive()) {
+            System.out.println("[mitigacion] TIMEOUT: el parsing supero " + TIMEOUT_MS
+                    + " ms, se aborta el proceso (posible archivo malicioso).");
+            System.exit(1);
+        } else {
+            System.out.println("[mitigacion] hilo de parsing finalizado dentro del tiempo limite");
+        }
+    }
+
+    private static void runParser(String fileName) {
+        try {
             SAXParserFactory parserFactory = SAXParserFactory.newInstance();
+
+            // Hardening: procesamiento seguro, sin DOCTYPE ni entidades externas.
+            parserFactory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            parserFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            parserFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 
             SAXParser parser = parserFactory.newSAXParser();
 
@@ -29,10 +77,12 @@ public class xmlParser{
 
             xmlReader.setContentHandler(new MyContentHandler());
 
-            xmlReader.parse(new InputSource(args[0]));
-	} catch(Exception e){
-            e.printStackTrace();
-	}
+            System.out.println("[mitigacion] parsing iniciado: " + fileName);
+            xmlReader.parse(new InputSource(fileName));
+            System.out.println("[mitigacion] parsing completado: " + fileName);
+        } catch (Exception e) {
+            System.out.println("[mitigacion] parsing rechazado: " + e.getMessage());
+        }
     }
 }
 
