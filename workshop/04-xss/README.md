@@ -1,4 +1,4 @@
-# Taller 4: XSS Comment Killer
+# Taller 4: XSS Comment Killer (A05:2025 Injection)
 
 Un comentario con un script se ejecuta en el navegador de cualquier visitante.
 
@@ -19,9 +19,33 @@ Un comentario malicioso pide el correo al visitante y lo envía a un servidor de
 
 La corrección elimina el `eval()` y añade una Content-Security-Policy.
 
+## OWASP, propiedades y principios (detalle en el informe, §5 y §6)
+
+### OWASP Top 10:2025
+
+| Categoría | Nota |
+| --- | --- |
+| A05 – Inyección | 37 CWEs mapeadas, incluye `CWE-79` (Cross-site Scripting). |
+
+### Propiedades del software seguro vulneradas
+
+| Propiedad | Justificación |
+| --- | --- |
+| Confidencialidad | El payload envía el correo del visitante a un servidor del atacante. |
+| Integridad | El atacante controla qué código corre y qué hace la página en el navegador de la víctima. |
+| Disponibilidad | El diálogo (`prompt()`/`alert()`) bloquea el render de la página hasta que alguien responde. |
+
+### Principios de diseño seguro incumplidos
+
+| Principio | Cómo lo restaura el parche |
+| --- | --- |
+| Minimizar el área de ataque | `eval()` es una función innecesaria para mostrar comentarios y amplía lo que el atacante puede ejecutar. El parche la elimina. |
+| Validación de datos de entrada | El comentario, escrito por cualquiera, se trataba como código de confianza. El parche lo trata siempre como texto. |
+| Defensa en profundidad | No había otra capa (política de contenido) que frenara la ejecución aunque el `eval()` se colara. El parche añade una Content-Security-Policy. |
+
 ## Infografía
 
-![Infografía de taller 4](infograf%C3%ADa.png)
+![Infografía de taller 4](infographic.png)
 
 ## Diagramas por pregunta
 

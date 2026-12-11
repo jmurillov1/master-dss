@@ -6,7 +6,7 @@ Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
 
 ## Infografía
 
-![Infografía resumen](infograf%C3%ADa.png)
+![Infografía resumen](infographic.png)
 
 ## 1. Preparación del ambiente
 
