@@ -1,0 +1,63 @@
+---
+title: Economía de la seguridad y ROSI
+description: Costo de corregir defectos por fase y cálculo del retorno de inversión en seguridad.
+sidebar:
+  order: 2
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## Software Security vs. Application Security
+
+- **Software Security:** enfoque holístico y de largo plazo, basado en personas, procesos y tecnología a lo largo de todo el ciclo de vida (análisis de causa raíz y cambio organizacional).
+- **AppSec:** subconjunto de corto plazo enfocado en aplicaciones individuales (parches, revisiones de código posteriores a la implementación).
+
+## Costo de reparar defectos (Capers Jones)
+
+El **85 %** de los defectos se introduce durante la codificación (costo base 1×). Corregirlos cuesta:
+
+| Fase donde se corrige | Costo relativo |
+| --- | ---: |
+| Codificación | 1× |
+| Pruebas unitarias | 4× |
+| Pruebas funcionales | 10× |
+| Pruebas de sistema | 40× |
+| Producción / lanzamiento | hasta **640×** |
+
+Eliminar una vulnerabilidad en la fase de diseño cuesta de **30 a 60 veces menos** que en producción (NIST, IBM, Gartner).
+
+## ROSI (*Return on Security Investment*)
+
+$$
+\text{ROSI} = \frac{(\text{ALE} \times \text{Factor de mitigación}) - \text{Costo de la solución}}{\text{Costo de la solución}}
+$$
+
+$$
+\text{ALE} = \text{SLE} \times \text{ARO}
+\qquad
+\text{SLE} = \text{AV} \times \text{EF}
+$$
+
+| Sigla | Significado |
+| --- | --- |
+| **AV** | *Asset Value*: valor del activo. |
+| **EF** | *Exposure Factor*: porcentaje del activo que se pierde en un evento. |
+| **SLE** | *Single Loss Expectancy*: pérdida esperada en un único evento. |
+| **ARO** | *Annualized Rate of Occurrence*: frecuencia anual esperada. |
+| **ALE** | *Annualized Loss Expectancy*: pérdida anual esperada. |
+
+El ahorro es: $\text{Ahorro} = (\text{ALE} \times \text{Factor de mitigación}) - \text{Costo de la solución}$. Si $\text{ROSI} \le 0$, la inversión en seguridad no se justifica.
+
+### Ejemplo de los apuntes
+
+ALE = USD 17 M, mitigación del 75 % y costo de la solución USD 4 M:
+
+$$
+\text{Ahorro} = 17 \times 0.75 - 4 = 8.75\ \text{M USD}
+\qquad
+\text{ROSI} = \frac{8.75}{4} = 2.19
+$$
+
+Los apuntes redondean el resultado a 2.18 (218 % de retorno).
+
+<Diagram slug="rosi-calculation" title="Cadena de cálculo: AV × EF = SLE → SLE × ARO = ALE → ROSI" />

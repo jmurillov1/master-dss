@@ -1,0 +1,41 @@
+---
+title: DevSecOps Toolchain (MITRE approach)
+description: The 4 keys of MITRE SecDevOps and the 10 stages of the toolchain.
+sidebar:
+  order: 4
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+It integrates development, security, operations and infrastructure into a continuous, automated cycle, shifting security to early stages.
+
+## 4 keys of MITRE SecDevOps
+
+1. A comprehensive DevSecOps value proposition.
+2. Shift left.
+3. Natural integration between *Agile* and DevSecOps.
+4. Automation as a fundamental pillar.
+
+## 10-stage toolchain
+
+<Diagram slug="devsecops-toolchain" title="DevSecOps Toolchain: from Plan to Adapt" height={480} />
+
+| # | Stage | Activities and tools |
+| --- | --- | --- |
+| 1 | **Plan** | Security technical debt, metrics, threat modeling, training. |
+| 2 | **Create** | Security *plugins* in the IDE. |
+| 3 | **Verify** | SAST, DAST, IAST, SCA. |
+| 4 | **Preprod** | *Chaos Monkey*, *input fuzzing*, integration tests. |
+| 5 | **Release** | Digital *software signing*. |
+| 6 | **Prevent** | Signature verification, integrity controls, defense in depth. |
+| 7 | **Detect** | RASP, UEBA, network monitoring, *penetration testing*. |
+| 8 | **Respond** | Security orchestration, blocking with RASP/WAF, obfuscation. |
+| 9 | **Predict** | Correlated vulnerability analysis, threat intelligence (STIX/TAXII). |
+| 10 | **Adapt** | Technical debt management and incident response updates. |
+
+## Tool categories
+
+- **Core:** IDE plugins, SAST, DAST, SCA.
+- **Advanced:** IAST, RASP, Defect Manager, Threat Modeler.
+- **Complementary:** Secret Manager, Container Active Protection.
+- **Procedure:** Security Training and Awareness.

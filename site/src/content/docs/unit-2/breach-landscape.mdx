@@ -1,0 +1,75 @@
+---
+title: Panorama de amenazas y costo de las brechas
+description: Incidentes históricos, DBIR 2026 de Verizon y Cost of a Data Breach 2026 de IBM.
+sidebar:
+  order: 1
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## Incidentes históricos de alto impacto
+
+| Año | Incidente | Impacto |
+| --- | --- | --- |
+| 2024 | CrowdStrike | 8.5 millones de equipos fuera de servicio y USD 5,400 millones en pérdidas. |
+| 2020 | CAM4 | 10 mil millones de registros expuestos; riesgo de *phishing*, *pretexting* y chantaje. |
+| 2017 | WannaCry | *Ransomware* contra el NHS de Inglaterra: 1 semana de interrupción y 19,000 citas canceladas. |
+
+## 2026 Data Breach Investigations Report (Verizon)
+
+**¿Quién ataca?**
+
+- Actores externos: **88 %** (crimen organizado en el 87 % de los casos, afiliados a estados en el 15 %).
+- Actores internos: **12 %** (usuarios finales 75 %, administradores de sistemas 19 %, desarrolladores 4.1 %).
+
+**¿Por qué atacan?** Motivación financiera 88 %, espionaje 13 %, ideología 0.4 %, conveniencia 0.2 %.
+
+**¿Cómo entran?**
+
+| Vector | Porcentaje |
+| --- | ---: |
+| Explotación de vulnerabilidades | 31 % |
+| *Phishing* | 16 % |
+| Abuso de credenciales | 13 % |
+| *Pretexting* | 6 % |
+
+Accesos remotos comprometidos: VPN 44 %, RDP 35 %, SSO 3.2 %, ProxyShell 1.3 %, RMM 1.3 %. Ingeniería social: correo electrónico 98 %, redes sociales 25 %, aplicaciones web 24 %.
+
+**¿Qué comprometen?**
+
+- Atributos afectados: confidencialidad 83 %, integridad 64 %, disponibilidad 53 % (ver [tríada CIA](../../unit-1/cia-and-properties/)).
+- Datos comprometidos: internos 67 %, credenciales 28 %, personales 23 %, secretos 12 %.
+
+## Cost of a Data Breach Report 2026 (IBM Security)
+
+**Costo promedio global:** USD **4.99 millones** en 2026 (4.44 M en 2025 y 4.88 M en 2024).
+
+| Región | 2026 (M USD) | 2025 (M USD) |
+| --- | ---: | ---: |
+| Estados Unidos | 11.50 | 10.22 |
+| Medio Oriente | 8.00 | 7.29 |
+| Benelux | 7.37 | 6.24 |
+| Canadá | 5.20 | 4.84 |
+| Alemania | 4.93 | 4.03 |
+| **LATAM** | **4.65** | **3.81** |
+| Reino Unido | 4.17 | 4.14 |
+| Italia | 4.12 | 3.44 |
+
+**Industrias más costosas (M USD):** salud 6.64, financiero 6.29, industrial 5.50, tecnología 5.50, entretenimiento 5.38, farmacéutica 5.25, energía 5.24.
+
+**Componentes del costo (M USD)**
+
+| Componente | Qué incluye | Costo |
+| --- | --- | ---: |
+| Detección y escalamiento | Forense, auditoría, manejo de crisis. | 1.64 |
+| Pérdida de negocio | Inactividad, pérdida de clientes y reputación. | 1.54 |
+| Respuesta *ex-post* | Asistencia técnica, protección de identidad, multas. | 1.36 |
+| Notificación | Avisos y cumplimiento normativo. | 0.45 |
+
+**Tiempos medios (2026)**
+
+- Identificar (**MTTI**): 183 días.
+- Contener (**MTTC**): 64 días.
+- Ciclo total de vida de la brecha: **247 días**.
+
+<Diagram slug="breach-lifecycle" title="Ciclo de vida de una brecha: 183 días para identificar + 64 para contener" />

@@ -1,0 +1,39 @@
+---
+title: Desarrollo de Software Seguro
+description: Guía de estudio de la teoría de la asignatura.
+template: splash
+hero:
+  tagline: Guía de estudio de la teoría de Diseño y Desarrollo de Software Seguro (Maestría en Software, UPS).
+  actions:
+    - text: Empezar por la Unidad 1
+      link: unit-1/web-architecture/
+      icon: right-arrow
+    - text: OWASP Top 10:2025
+      link: owasp-top-10-2025/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+Este sitio reúne **solo la teoría** de la materia, con diagramas interactivos para entenderla mejor. Sigue la terminología de los apuntes de clase (por ejemplo, "A01:2025 Broken Access Control").
+
+<CardGrid stagger>
+  <Card title="Unidad 1: Fundamentos" icon="open-book">
+    Arquitectura web, tríada CIA, defensa en profundidad, los 8 principios de diseño seguro y el vibe coding. [Abrir](unit-1/web-architecture/)
+  </Card>
+  <Card title="OWASP Top 10:2025" icon="warning">
+    Las categorías A01 a A05 con sus CWEs, prevención y ejemplos, y los cambios respecto a 2021. [Abrir](owasp-top-10-2025/)
+  </Card>
+  <Card title="Unidad 2: Ciclo de vida seguro" icon="setting">
+    Costo de las brechas, ROSI, SSDLC, requerimientos con ASVS, riesgos y DevSecOps. [Abrir](unit-2/breach-landscape/)
+  </Card>
+  <Card title="Unidad 3: Metodologías" icon="rocket">
+    OWASP SAMM, Correctness by Construction, Microsoft SDL y el toolchain DevSecOps. [Abrir](unit-3/owasp-samm/)
+  </Card>
+  <Card title="OWASP ASVS 5.0.0" icon="approve-check">
+    Alcance, niveles L1 a L3 y los 17 capítulos del estándar. [Abrir](asvs-5/)
+  </Card>
+  <Card title="Glosario" icon="pen">
+    Siglas y términos usados en los apuntes. [Abrir](glossary/)
+  </Card>
+</CardGrid>

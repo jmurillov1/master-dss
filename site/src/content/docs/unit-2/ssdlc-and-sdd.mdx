@@ -1,0 +1,32 @@
+---
+title: SDLC, SSDLC y Spec-Driven Development
+description: Cómo integrar la seguridad en cada fase del ciclo de vida del software.
+sidebar:
+  order: 3
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## SDLC
+
+- **Modelos:** Waterfall, RAD, Spiral, V-Model, Incremental, Agile, Iterative y Big Bang.
+- **Fases clave:** Análisis → Diseño → Desarrollo → Pruebas → Operaciones.
+- **Documentación:** requisitos, diseño, plan de proyecto, pruebas, implementación, mantenimiento, seguridad, entrenamiento de usuario e informe de evaluación de riesgos.
+
+## Principios de seguridad en el ciclo de vida
+
+1. La seguridad es invasiva.
+2. La seguridad no puede aplicarse como un parche al final del proyecto.
+3. Hay que construir proyectos *security "on"*.
+4. No subestimar la resistencia del equipo.
+5. Mantener comunicación cercana con expertos en seguridad desde el inicio.
+
+## SSDLC (*Secure Software Development Lifecycle*)
+
+Conjunto de principios y buenas prácticas integradas en **cada fase** del SDLC: requerimientos de seguridad, diseño seguro, análisis de código seguro, *penetration testing* y DAST/SAST, para obtener software robusto y confiable.
+
+<Diagram slug="ssdlc-phases" title="SDLC con los controles de seguridad de cada fase" />
+
+## Spec-Driven Development (SDD)
+
+Introducir especificaciones y seguridad desde el inicio del SDLC para evitar el caos del [*vibe coding*](../../unit-1/vibe-coding-ai/) improvisado con IA.

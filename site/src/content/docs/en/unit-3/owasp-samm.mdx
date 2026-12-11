@@ -1,0 +1,32 @@
+---
+title: OWASP SAMM
+description: Maturity model to measure and improve the security of software development.
+sidebar:
+  order: 1
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+**OWASP SAMM** (*Software Assurance Maturity Model*) is a framework to measure, manage and improve the security maturity of software development, adapted to each organization's risks ([owaspsamm.org/model](https://owaspsamm.org/model/)).
+
+**Purpose:** assess maturity, improve continuously, integrate into every development phase and adapt to any organization (use case cited in class: Dell, Inc.).
+
+## 5 business functions and 15 practices
+
+| Function | Practices |
+| --- | --- |
+| **Governance** | Strategy & Metrics · Policy & Compliance · Education & Guidance |
+| **Design** | Threat Assessment · Security Requirements · Secure Architecture |
+| **Implementation** | Secure Build · Secure Deployment · Defect Management |
+| **Verification** | Architecture Assessment · Requirements-driven Testing · Security Testing |
+| **Operations** | Incident Management · Environment Management · Operational Management |
+
+<Diagram slug="samm-structure" title="OWASP SAMM structure: 5 functions and 15 practices" />
+
+## Maturity levels (example: Implementation → Secure Build)
+
+| Level | Description |
+| --- | --- |
+| **1 (basic)** | Manual validation of code security at the end of each development cycle. |
+| **2 (intermediate)** | Automated tests and basic static analysis (SAST) tools during development. |
+| **3 (advanced)** | Advanced automated tools, dynamic analysis and continuous validation in CI/CD pipelines. |

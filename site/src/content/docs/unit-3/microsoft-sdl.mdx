@@ -1,0 +1,63 @@
+---
+title: Microsoft Secure Development Lifecycle
+description: 16 procedimientos en 7 fases, y el modelado de amenazas con STRIDE.
+sidebar:
+  order: 3
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+Metodología de **16 procedimientos** en **7 fases**, aplicable en versión rígida (secuencial) o ágil (incremental, con seguimiento más frecuente).
+
+<Diagram slug="microsoft-sdl" title="Microsoft SDL: 7 fases y 16 procedimientos" height={640} />
+
+## Fase 1: Entrenamiento
+
+1. **Requisitos de formación:** capacitación anual obligatoria en seguridad y privacidad para todos los roles técnicos.
+
+## Fase 2: Requerimientos
+
+2. **Requisitos de seguridad:** definir requisitos de seguridad y privacidad en una fase temprana.
+3. **Umbrales de calidad y límites de errores:** criterios mínimos aceptables y *bug bars* antes de iniciar.
+4. **Evaluación de riesgos de seguridad y privacidad:** procesos SRA y PRA para identificar componentes que requieren modelado de riesgos, revisión de diseño, *pentesting* externo, *fuzzing* e impacto en privacidad.
+
+## Fase 3: Diseño
+
+5. **Requisitos de diseño:** distinguir *características de seguridad* (funcionalidades como Kerberos o firewalls) de *características seguras* (funcionalidad diseñada rigurosamente contra ataques, como validación de entradas y criptografía robusta).
+6. **Reducción de la superficie de ataque:** restringir accesos, cerrar servicios innecesarios, mínimo privilegio y defensa por capas.
+7. **Modelado de amenazas con STRIDE** (ver abajo).
+
+## Fase 4: Implementación
+
+8. **Usar herramientas aprobadas:** compiladores y herramientas actualizados y aprobados por el asesor de seguridad.
+9. **Prohibir funciones no seguras:** bloquear APIs inseguras con encabezados (`banned.h`, `strsafe.h`) y análisis estático.
+10. **Análisis estático:** herramientas SAST más revisión manual de código.
+
+## Fase 5: Verificación
+
+11. **Análisis dinámico:** supervisar la aplicación en ejecución (por ejemplo, *AppVerifier*) para detectar corrupción de memoria y fallos de privilegios.
+12. ***Fuzz testing*:** introducir datos aleatorios o malformados para provocar fallos inesperados.
+13. **Revisión de modelos de riesgos y superficie de ataque** una vez completo el código.
+
+## Fase 6: Lanzamiento
+
+14. **Plan de respuesta a incidentes:** equipo de ingeniería sostenida o respuesta a emergencias 24/7, y soporte para código heredado y de terceros.
+15. **Revisión de seguridad final:** inspección de modelos de riesgos, excepciones, resultados de herramientas y umbrales antes de liberar.
+16. **Lanzamiento o archivado:** certificación formal de los asesores de seguridad y privacidad para versiones RTM (*Release To Manufacturing*) o RTW (*Release To Web*).
+
+## Fase 7: Respuesta
+
+Ejecución del plan de respuesta a incidentes ante vulnerabilidades descubiertas tras el despliegue.
+
+## STRIDE
+
+| Letra | Amenaza | Propiedad que se ataca |
+| --- | --- | --- |
+| **S** | *Spoofing Identity* (suplantación de identidad) | Autenticidad |
+| **T** | *Tampering with Data* (manipulación de datos) | Integridad |
+| **R** | *Repudiation* (repudio) | No repudio |
+| **I** | *Information Disclosure* (revelación de información) | Confidencialidad |
+| **D** | *Denial of Service* (denegación de servicio) | Disponibilidad |
+| **E** | *Elevation of Privilege* (elevación de privilegios) | Autorización |
+
+*La columna "Propiedad que se ataca" es una ayuda de estudio; los apuntes solo enumeran las seis amenazas.*

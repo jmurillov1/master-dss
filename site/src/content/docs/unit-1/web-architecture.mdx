@@ -1,0 +1,36 @@
+---
+title: Arquitectura web y tipos de seguridad
+description: Frontend y backend, y la diferencia entre seguridad de la información, ciberseguridad y seguridad de las TIC.
+sidebar:
+  order: 1
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## Arquitectura de aplicaciones web
+
+- **Frontend:** lo que la persona usuaria ve e interactúa (HTML, CSS, JavaScript). Recolecta datos y muestra resultados.
+- **Backend:** contiene la lógica de la aplicación (PHP, JavaScript, Python, Java), el servidor web, el sistema de archivos y las bases de datos (MySQL, PostgreSQL, MongoDB).
+
+*Fuente: The Fundamentals of Web Application Architecture, Mark Dabbs, 2019.*
+
+```mermaid
+flowchart LR
+  U[Usuario] --> F[Frontend<br/>HTML, CSS, JS]
+  F --> B[Backend<br/>lógica + servidor web]
+  B --> D[(Base de datos)]
+  B --> S[(Sistema de archivos)]
+```
+
+## Información, ciberseguridad y seguridad de las TIC
+
+| Concepto | Qué protege | Ejemplo citado en clase |
+| --- | --- | --- |
+| **Información** | Datos que tienen algún significado. | — |
+| **Seguridad de la información** | La información sin importar su forma (digital, impresa, física). Identifica, clasifica y protege según sensibilidad. | Desaparición de cinco cajas físicas con contratos y proyectos en un archivo municipal (Primicias, 2023). |
+| **Ciberseguridad** | Lo que es vulnerable a través de las TIC (sistemas, redes o dispositivos conectados). | Base de datos expuesta con datos personales e historias clínicas de más de 1.5 millones de personas (Radio Pichincha, 2021). |
+| **Seguridad de las TIC** | La información digital y sus componentes tecnológicos (hardware y software) en un contexto empresarial o institucional. | — |
+
+*Fuente: Understanding difference between Cyber Security & Information Security, CISO Platform.*
+
+<Diagram slug="web-architecture" title="Arquitectura de una aplicación web" height={420} />

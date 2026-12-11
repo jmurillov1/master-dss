@@ -1,0 +1,36 @@
+---
+title: Web architecture and kinds of security
+description: Frontend and backend, and the difference between information security, cybersecurity and ICT security.
+sidebar:
+  order: 1
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+## Web application architecture
+
+- **Frontend:** what the user sees and interacts with (HTML, CSS, JavaScript). It collects data and shows results.
+- **Backend:** holds the application logic (PHP, JavaScript, Python, Java), the web server, the file system and the databases (MySQL, PostgreSQL, MongoDB).
+
+*Source: The Fundamentals of Web Application Architecture, Mark Dabbs, 2019.*
+
+```mermaid
+flowchart LR
+  U[User] --> F[Frontend<br/>HTML, CSS, JS]
+  F --> B[Backend<br/>logic + web server]
+  B --> D[(Database)]
+  B --> S[(File system)]
+```
+
+## Information, cybersecurity and ICT security
+
+| Concept | What it protects | Example given in class |
+| --- | --- | --- |
+| **Information** | Data that carries some meaning. | — |
+| **Information security** | Information in any form (digital, printed, physical). It identifies, classifies and protects according to sensitivity. | Five physical boxes with contracts and projects went missing from a municipal archive (Primicias, 2023). |
+| **Cybersecurity** | Whatever is vulnerable through ICT (connected systems, networks or devices). | A database with personal data and medical records of over 1.5 million people was publicly exposed (Radio Pichincha, 2021). |
+| **ICT security** | Digital information and its technology components (hardware and software) in a business or institutional setting. | — |
+
+*Source: Understanding difference between Cyber Security & Information Security, CISO Platform.*
+
+<Diagram slug="web-architecture" title="Web application architecture" height={420} />

@@ -1,0 +1,36 @@
+---
+title: OWASP ASVS 5.0.0
+description: Scope, verification levels and structure of the Application Security Verification Standard.
+sidebar:
+  order: 0
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+**Published:** May 2025 · **License:** CC BY-SA 4.0 · **Project leads:** Elar Lang, Josh C Grossman, Jim Manico, Daniel Cuthbert.
+
+The **Application Security Verification Standard (ASVS)** defines about 345 to 350 verifiable security requirements, organized in **17 chapters**, to help architects, developers, testers, security professionals and buyers define, build, test and verify secure web applications and services.
+
+## The five pillars of scope
+
+| Pillar | Meaning |
+| --- | --- |
+| **Application** | The software product under development, including components that process HTTP traffic (WAFs, load balancers, *proxies*). It excludes external infrastructure such as DNS or off-site backups. |
+| **Security** | Each requirement must have a demonstrable impact on security. |
+| **Verification** | Each requirement is verified with a binary result (`Pass` / `Fail`). |
+| **Standard** | Defines **what** to achieve (requirements with *"must"*); the **how** is left to complementary projects such as the OWASP Cheat Sheet Series or WSTG. |
+| **Documented decisions** | Each chapter opens with documentation requirements to tailor business rules and ease later verification. |
+
+## Verification levels
+
+| Level | Approximate coverage | Purpose |
+| --- | :---: | --- |
+| **L1** | ~20% (70 requirements) | First layer of defense against common attacks; an accessible entry barrier. |
+| **L2** | ~70% (L1 + ~50%) | Recommended standard for most applications; more complex protections and defense in depth. |
+| **L3** | 100% (L1 + L2 + ~30%) | Maximum assurance for critical applications (banking, health, critical infrastructure). |
+
+**Reference format:** `v5.0.0-<chapter>.<section>.<requirement>`, for example `v5.0.0-1.2.5`.
+
+<Diagram slug="asvs-structure" title="ASVS 5.0.0 structure: 17 chapters and levels L1 to L3" height={620} />
+
+Continue with the [summary of the 17 chapters](chapters/) and how to [adapt ASVS to a project](../../unit-2/security-requirements-asvs/).

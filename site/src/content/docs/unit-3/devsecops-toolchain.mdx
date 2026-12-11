@@ -1,0 +1,41 @@
+---
+title: DevSecOps Toolchain (enfoque MITRE)
+description: Las 4 claves de MITRE SecDevOps y las 10 etapas del toolchain.
+sidebar:
+  order: 4
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+Integra desarrollo, seguridad, operaciones e infraestructura en un ciclo continuo y automatizado, desplazando la seguridad hacia etapas tempranas.
+
+## 4 claves de MITRE SecDevOps
+
+1. Propuesta de valor integral de DevSecOps.
+2. Desplazamiento a la izquierda (*Shift Left*).
+3. Integración natural entre *Agile* y DevSecOps.
+4. La automatización como pilar fundamental.
+
+## Toolchain de 10 etapas
+
+<Diagram slug="devsecops-toolchain" title="DevSecOps Toolchain: de Plan a Adapt" height={480} />
+
+| # | Etapa | Actividades y herramientas |
+| --- | --- | --- |
+| 1 | **Plan** | Deuda técnica de seguridad, métricas, modelado de amenazas, capacitación. |
+| 2 | **Create** | *Plugins* de seguridad en el IDE. |
+| 3 | **Verify** | SAST, DAST, IAST, SCA. |
+| 4 | **Preprod** | *Chaos Monkey*, *input fuzzing*, pruebas de integración. |
+| 5 | **Release** | Firma digital de software (*software signing*). |
+| 6 | **Prevent** | Verificación de firmas, controles de integridad, defensa en profundidad. |
+| 7 | **Detect** | RASP, UEBA, monitoreo de red, *penetration testing*. |
+| 8 | **Respond** | Orquestación de seguridad, bloqueo con RASP/WAF, ofuscación. |
+| 9 | **Predict** | Análisis correlacionado de vulnerabilidades, inteligencia de amenazas (STIX/TAXII). |
+| 10 | **Adapt** | Gestión de deuda técnica y actualización de la respuesta a incidentes. |
+
+## Categorías de herramientas
+
+- **Core:** IDE plugins, SAST, DAST, SCA.
+- **Advanced:** IAST, RASP, Defect Manager, Threat Modeler.
+- **Complementary:** Secret Manager, Container Active Protection.
+- **Procedure:** Security Training and Awareness.

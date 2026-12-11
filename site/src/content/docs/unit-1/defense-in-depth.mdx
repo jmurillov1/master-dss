@@ -1,0 +1,41 @@
+---
+title: Defensa en profundidad y tipos de controles
+description: Capas concéntricas de seguridad, asimetría entre defensor y atacante, y controles preventivos, de detección y proactivos.
+sidebar:
+  order: 3
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## Defensa en profundidad
+
+Enfoque por **capas concéntricas** alrededor de los activos críticos (*Mission Critical Assets*):
+
+| Capa | Controles |
+| --- | --- |
+| **Data Security** | PKI, IAM, clasificación de datos, monitoreo de integridad, cifrado, DLP. |
+| **Application Security** | SAST / revisión de código, DAST, WAF, monitoreo de base de datos. |
+| **Endpoint Security** | Host IDS/IPS, firewall de escritorio, antivirus/antimalware, gestión de parches. |
+| **Network Security** | NAC, filtrado web por proxy, IDS/IPS empresarial, seguridad inalámbrica, acceso remoto seguro. |
+| **Perimeter Security** | Firewall perimetral, DMZ seguras, IDS/IPS perimetral, honeypots. |
+
+<Diagram slug="defense-layers" title="Capas de la defensa en profundidad" height={640} />
+
+Capas transversales: **prevención y gestión de políticas** (gobernanza, modelado de amenazas, gestión de riesgos, capacitación) y **operaciones, monitoreo y respuesta** (SOC/NOC 24x7, SIEM, CIRT, forense digital).
+
+**Rol del desarrollador:** trabaja sobre todo en las capas de aplicación y datos, pero debe entender el resto para construir software alineado a las políticas y actuar de forma proactiva (hardening, revisiones, controles).
+
+**Software Security:** diseñar, desarrollar e implementar software de forma segura, con buenas prácticas, métodos, herramientas y controles que reducen vulnerabilidades.
+
+## Asimetría entre defensa y ataque
+
+- Quien defiende debe proteger todos los puntos; el atacante elige solo el más débil.
+- La defensa se prepara contra ataques conocidos; el atacante probará formas nuevas.
+- La defensa debe mantenerse en vigilancia constante.
+- La defensa debe respetar las reglas; el atacante no.
+
+## Tipos de controles
+
+1. **Preventivos:** evitan que una amenaza se materialice (firewalls, políticas, cifrado, autenticación fuerte, capacitación).
+2. **De detección:** identifican y responden una vez ocurrida la amenaza (IDS, análisis de logs, monitoreo continuo, análisis forense).
+3. **Proactivos:** se anticipan a las amenazas probando los componentes de forma continua mientras se desarrollan (pruebas de penetración, análisis de vulnerabilidades, políticas).

@@ -1,0 +1,34 @@
+---
+title: Gestión de riesgos, DevSecOps y análisis de código
+description: Fórmula de riesgo, estrategias de tratamiento y herramientas SAST, SCA y DAST.
+sidebar:
+  order: 5
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+## Gestión de riesgos
+
+$$
+\text{Riesgo} = \text{Probabilidad de la amenaza} \times \text{Impacto del daño}
+$$
+
+| Estrategia | Cuándo / cómo |
+| --- | --- |
+| **Aceptar / asumir** | La inversión en seguridad sobrepasa las pérdidas (zona de riesgo bajo). |
+| **Mitigar** | Implementar controles técnicos u operativos. |
+| **Transferir / compartir** | Contratar con terceros o contratar seguros. |
+| **Evitar** | Eliminar la exposición o la funcionalidad. |
+
+<Diagram slug="risk-treatment" title="Estrategias de tratamiento del riesgo" height={420} />
+
+## DevSecOps y análisis de código
+
+**DevSecOps** automatiza la construcción, las pruebas de seguridad, el despliegue, la infraestructura y los tableros de control dentro del flujo DevOps, apoyándose en librerías y controles de seguridad reutilizables. Ver la metodología completa en el [DevSecOps Toolchain](../../unit-3/devsecops-toolchain/).
+
+| Técnica | Qué hace |
+| --- | --- |
+| **SAST / SCA** (*Static Code Analysis*) | Comprobaciones automatizadas sobre el código fuente antes de compilar o hacer *merge* al PR. SCA revisa las dependencias. |
+| **DAST / DSA** (*Dynamic System Analysis*) | Pruebas sobre la aplicación en ejecución (*fuzzing* con consultas SQL, cadenas largas, desbordamientos de enteros y datos inesperados) para detectar fallos en ejecución y de configuración. |
+
+**Herramientas OWASP citadas:** SonarQube / SonarLint (SAST), Snyk Open Source (SCA de dependencias), Veracode, .NET Security Guard, 42Crunch, VisualCodeGrepper.

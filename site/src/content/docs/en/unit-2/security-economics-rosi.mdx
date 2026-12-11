@@ -1,0 +1,63 @@
+---
+title: Security economics and ROSI
+description: Cost of fixing defects by phase and the return on security investment calculation.
+sidebar:
+  order: 2
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+## Software Security vs. Application Security
+
+- **Software Security:** a holistic, long-term approach based on people, processes and technology across the whole lifecycle (root-cause analysis and organizational change).
+- **AppSec:** a short-term subset focused on individual applications (patches, post-implementation code reviews).
+
+## Cost of fixing defects (Capers Jones)
+
+**85%** of defects are introduced during coding (base cost 1×). Fixing them costs:
+
+| Phase where it is fixed | Relative cost |
+| --- | ---: |
+| Coding | 1× |
+| Unit testing | 4× |
+| Functional testing | 10× |
+| System testing | 40× |
+| Production / release | up to **640×** |
+
+Removing a vulnerability at design time costs **30 to 60 times less** than in production (NIST, IBM, Gartner).
+
+## ROSI (*Return on Security Investment*)
+
+$$
+\text{ROSI} = \frac{(\text{ALE} \times \text{Mitigation factor}) - \text{Cost of solution}}{\text{Cost of solution}}
+$$
+
+$$
+\text{ALE} = \text{SLE} \times \text{ARO}
+\qquad
+\text{SLE} = \text{AV} \times \text{EF}
+$$
+
+| Acronym | Meaning |
+| --- | --- |
+| **AV** | *Asset Value*. |
+| **EF** | *Exposure Factor*: share of the asset lost in one event. |
+| **SLE** | *Single Loss Expectancy*: expected loss in a single event. |
+| **ARO** | *Annualized Rate of Occurrence*: expected yearly frequency. |
+| **ALE** | *Annualized Loss Expectancy*: expected yearly loss. |
+
+Savings are: $\text{Savings} = (\text{ALE} \times \text{Mitigation factor}) - \text{Cost of solution}$. If $\text{ROSI} \le 0$, the security investment is not justified.
+
+### Example from the notes
+
+ALE = USD 17 M, 75% mitigation and a solution cost of USD 4 M:
+
+$$
+\text{Savings} = 17 \times 0.75 - 4 = 8.75\ \text{M USD}
+\qquad
+\text{ROSI} = \frac{8.75}{4} = 2.19
+$$
+
+The notes round the result to 2.18 (a 218% return).
+
+<Diagram slug="rosi-calculation" title="Calculation chain: AV × EF = SLE → SLE × ARO = ALE → ROSI" />

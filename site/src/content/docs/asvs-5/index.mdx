@@ -1,0 +1,36 @@
+---
+title: OWASP ASVS 5.0.0
+description: Alcance, niveles de verificación y estructura del Application Security Verification Standard.
+sidebar:
+  order: 0
+---
+
+import Diagram from '../../../components/Diagram.astro';
+
+**Publicación:** mayo de 2025 · **Licencia:** CC BY-SA 4.0 · **Líderes de proyecto:** Elar Lang, Josh C Grossman, Jim Manico, Daniel Cuthbert.
+
+El **Application Security Verification Standard (ASVS)** define unos 345 a 350 requisitos de seguridad verificables, organizados en **17 capítulos**, para ayudar a arquitectos, desarrolladores, *testers*, profesionales de seguridad y compradores a definir, construir, probar y verificar aplicaciones y servicios web seguros.
+
+## Los cinco pilares del alcance
+
+| Pilar | Significado |
+| --- | --- |
+| **Application** | El producto de software en desarrollo, incluidos componentes que procesan tráfico HTTP (WAF, balanceadores, *proxies*). Excluye infraestructura externa como DNS o copias de seguridad externas. |
+| **Security** | Cada requisito debe tener un impacto demostrable en la seguridad. |
+| **Verification** | Cada requisito se verifica con un resultado binario (`Pass` / `Fail`). |
+| **Standard** | Define **qué** lograr (requisitos con *"must"*); el **cómo** queda para proyectos complementarios como OWASP Cheat Sheet Series o WSTG. |
+| **Decisiones documentadas** | Cada capítulo inicia con requisitos de documentación para adaptar reglas de negocio y facilitar la verificación. |
+
+## Niveles de verificación
+
+| Nivel | Cobertura aproximada | Propósito |
+| --- | :---: | --- |
+| **L1** | ~20 % (70 requisitos) | Primera capa de defensa contra ataques comunes; barrera de entrada accesible. |
+| **L2** | ~70 % (L1 + ~50 %) | Estándar recomendado para la mayoría de aplicaciones; protecciones más complejas y defensa en profundidad. |
+| **L3** | 100 % (L1 + L2 + ~30 %) | Máximo aseguramiento para aplicaciones críticas (banca, salud, infraestructura crítica). |
+
+**Formato de referencia:** `v5.0.0-<capítulo>.<sección>.<requisito>`, por ejemplo `v5.0.0-1.2.5`.
+
+<Diagram slug="asvs-structure" title="Estructura de ASVS 5.0.0: 17 capítulos y niveles L1 a L3" height={620} />
+
+Continúa en el [resumen de los 17 capítulos](chapters/) y en cómo [adaptar ASVS a un proyecto](../../unit-2/security-requirements-asvs/).

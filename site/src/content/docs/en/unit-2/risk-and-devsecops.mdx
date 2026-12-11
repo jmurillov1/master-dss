@@ -1,0 +1,34 @@
+---
+title: Risk management, DevSecOps and code analysis
+description: Risk formula, treatment strategies and SAST, SCA and DAST tools.
+sidebar:
+  order: 5
+---
+
+import Diagram from '../../../../components/Diagram.astro';
+
+## Risk management
+
+$$
+\text{Risk} = \text{Threat probability} \times \text{Damage impact}
+$$
+
+| Strategy | When / how |
+| --- | --- |
+| **Accept / assume** | The security investment exceeds the losses (low risk zone). |
+| **Mitigate** | Implement technical or operational controls. |
+| **Transfer / share** | Contract third parties or buy insurance. |
+| **Avoid** | Remove the exposure or the feature. |
+
+<Diagram slug="risk-treatment" title="Risk treatment strategies" height={420} />
+
+## DevSecOps and code analysis
+
+**DevSecOps** automates building, security testing, deployment, infrastructure and dashboards within the DevOps flow, relying on reusable security libraries and controls. See the full methodology in the [DevSecOps Toolchain](../../unit-3/devsecops-toolchain/).
+
+| Technique | What it does |
+| --- | --- |
+| **SAST / SCA** (*Static Code Analysis*) | Automated checks on the source code before compiling or merging the PR. SCA reviews dependencies. |
+| **DAST / DSA** (*Dynamic System Analysis*) | Tests on the running application (*fuzzing* with SQL queries, long strings, integer overflows and unexpected data) to detect runtime and configuration flaws. |
+
+**OWASP tools mentioned:** SonarQube / SonarLint (SAST), Snyk Open Source (dependency SCA), Veracode, .NET Security Guard, 42Crunch, VisualCodeGrepper.
