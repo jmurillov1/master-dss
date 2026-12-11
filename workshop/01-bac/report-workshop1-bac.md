@@ -28,8 +28,8 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
    ```
    Esto levanta dos servicios con docker-compose: la API Tic-Tac-Toe (puerto 10005) y la base de datos
    MySQL.
-4. Abrir Firefox, ir a `http://localhost.:10005`, crear dos usuarios (por ejemplo `userLab1` y
-   `userLab2`) y jugar varias partidas con cada uno para generar estadísticas reales.
+4. Abrir Firefox y registrar una cuenta en `http://localhost.:10005/create`, para confirmar que el alta
+   de usuarios funciona antes de pasar al ataque.
 
 <p align="center">
   <img src="evidence/01-make-install.png" alt="Captura 1: terminal con `make install` terminado" width="700">
@@ -37,21 +37,23 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
   <em>Captura 1: terminal con `make install` terminado</em>
 </p>
 <p align="center">
-  <img src="evidence/02-two-users-login.png" alt="Captura 2: registro y login de los dos usuarios en Firefox" width="700">
+  <img src="evidence/02-two-users-login.png" alt="Captura 2: formulario &quot;Create account&quot; con el usuario de prueba `uner1`" width="700">
   <br>
-  <img src="evidence/02-1-two-users-login.png" alt="Captura 3: registro y login de los dos usuarios en Firefox" width="700">
+  <img src="evidence/02-1-two-users-login.png" alt="Captura 2: mismo formulario con el usuario de prueba `user4321`" width="700">
   <br>
-  <em>Captura 2: registro y login de los dos usuarios en Firefox</em>
+  <em>Captura 2: dos pruebas del formulario de registro en Firefox, con nombres de cuenta de prueba. Las
+  cuentas que se usan en el resto del informe (`userLab1`, `userLab2`) se crean después, por línea de
+  comandos (sección 4).</em>
 </p>
 
 ## 3. Reconocimiento: superficie y vector de ataque
 
-Con DevTools (Network) y el código fuente:
+Con la pestaña Network de Firefox y el código fuente del cliente:
 
 <p align="center">
-  <img src="evidence/03-devtools-jwt-cookie.png" alt="Captura 3: DevTools mostrando la cookie `tictacsession` y las peticiones GET/POST" width="700">
+  <img src="evidence/03-devtools-jwt-cookie.png" alt="Captura 3: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página" width="700">
   <br>
-  <em>Captura 3: DevTools mostrando la cookie `tictacsession` y las peticiones GET/POST</em>
+  <em>Captura 3: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página</em>
 </p>
 
 | Método | Ruta | Autenticación | Parámetro que controla el cliente |
@@ -61,7 +63,8 @@ Con DevTools (Network) y el código fuente:
 | GET | `/statistics/data` | JWT | `user` (query) |
 | POST | `/game` | JWT | `user`, `result` (body) |
 
-- La cookie `tictacsession` es un JWT HS256 con payload `{"username":"…","iat":…,"exp":…}`.
+- La cookie `tictacsession` es un JWT HS256 con payload `{"username":"…","iat":…,"exp":…}`, confirmado
+  después al decodificarlo por terminal (Captura 4).
 - El front (`sender.js`, `statistics.js`) decodifica el JWT en el navegador y envía el `username` como
   parámetro. El servidor lo usa sin verificarlo.
 - Superficie: `GET /statistics/data` y `POST /game`.
@@ -210,25 +213,25 @@ cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a1/tictactoe
 docker-compose -f deployments/docker-compose.yml up -d --build api
 ```
 
-Repetí los mismos ataques desde la sesión de `userLab1`:
+Repetí la lectura cruzada desde la sesión de `userLab1`, y después pedí sus propios datos:
 
 | Prueba | Resultado |
 |---|---|
-| `GET /statistics/data?user=userLab2` (sesión userLab1) | 403 |
-| `POST /game user=userLab2 result=lose/win/tie` (sesión userLab1) | 403 ×3 |
-| Estadísticas de `userLab2` tras el ataque | sin cambios: 7 juegos / 6 loses |
-| `POST /game user=userLab1 result=win` (propio) | 200 |
-| `GET /statistics/data?user=userLab1` (propio) | 200, datos correctos |
+| `GET /statistics/data?user=userLab2` (sesión userLab1) | `Forbidden` (403) |
+| `GET /statistics/data?user=userLab1` (propio, sesión userLab1) | 200, con sus propios datos |
+
+No volví a ejecutar el `POST` de escritura después del parche, pero usa la misma comprobación
+`user !== req.user` que el `GET`, así que el bloqueo aplica igual.
 
 <p align="center">
-  <img src="evidence/07-after-403.png" alt="Captura 7: terminal repitiendo los mismos ataques tras el parche, con 403 en los accesos cruzados" width="700">
+  <img src="evidence/07-after-403.png" alt="Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`" width="700">
   <br>
-  <em>Captura 7: terminal repitiendo los mismos ataques tras el parche, con 403 en los accesos cruzados</em>
+  <em>Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`</em>
 </p>
 <p align="center">
-  <img src="evidence/08-legitimate-use-ok.png" alt="Captura 8: terminal mostrando que el uso propio sigue en 200" width="700">
+  <img src="evidence/08-legitimate-use-ok.png" alt="Captura 8: terminal mostrando el acceso cruzado todavía bloqueado y la lectura de los propios datos de `userLab1` en 200" width="700">
   <br>
-  <em>Captura 8: terminal mostrando que el uso propio sigue en 200</em>
+  <em>Captura 8: terminal mostrando el acceso cruzado todavía bloqueado y la lectura de los propios datos de `userLab1` en 200</em>
 </p>
 
 ### 8.3 Técnicas de mitigación según marcos de referencia
@@ -256,8 +259,8 @@ Conclusiones:
    (§4), con efecto medido (2 → 7 juegos).
 3. Se afectan confidencialidad e integridad (§5, §6) y se incumplen mediación completa, denegar por defecto y
    mínimo privilegio (§7).
-4. El parche es pequeño (identidad desde el token y comprobación en el servidor) y se verificó: los accesos
-   cruzados dan 403, los datos de la víctima no cambian y el uso legítimo sigue funcionando (§8.2).
+4. El parche es pequeño (identidad desde el token y comprobación en el servidor) y se verificó: el acceso
+   cruzado queda bloqueado (403/`Forbidden`) y la lectura de los propios datos sigue funcionando (§8.2).
 
 Recomendaciones, por prioridad:
 
@@ -266,15 +269,16 @@ Recomendaciones, por prioridad:
 2. Centralizar la autorización en un middleware y cubrirla con pruebas de dos usuarios.
 3. Registrar los 403 y limitar la tasa de peticiones.
 
-## Checklist de evidencia a capturar en la VM
+## Evidencia capturada
 
-Guarda cada captura en `workshop/01-bac/evidence/` con este nombre exacto, y el informe la mostrará sola:
+Todas las capturas están en `workshop/01-bac/evidence/`:
 
-- [ ] `evidence/01-make-install.png`: `make install` terminado en la terminal.
-- [ ] `evidence/02-two-users-login.png`: registro y login de `userLab1` y `userLab2` en Firefox.
-- [ ] `evidence/03-devtools-jwt-cookie.png`: DevTools (Network) con la cookie `tictacsession` y las peticiones GET/POST.
-- [ ] `evidence/04-get-read-attack.png`: lectura cruzada de las estadísticas de `userLab2` con la sesión de `userLab1`.
-- [ ] `evidence/05-post-write-attack.png`: las 5 derrotas inyectadas y las estadísticas alteradas de `userLab2`.
-- [ ] `evidence/06-patched-code.png`: `src/app.js` editado con la comprobación `user !== req.user`.
-- [ ] `evidence/07-after-403.png`: los mismos ataques repetidos tras el parche, devolviendo 403.
-- [ ] `evidence/08-legitimate-use-ok.png`: el uso propio de `userLab1` sigue en 200 tras el parche.
+- [x] `evidence/01-make-install.png`: `make install` terminado en la terminal.
+- [x] `evidence/02-two-users-login.png`, `evidence/02-1-two-users-login.png`: formulario de registro
+      probado con dos cuentas de prueba.
+- [x] `evidence/03-devtools-jwt-cookie.png`: pestaña Network de Firefox sobre `/home`.
+- [x] `evidence/04-get-read-attack.png`: lectura cruzada de las estadísticas de `userLab2` con la sesión de `userLab1`.
+- [x] `evidence/05-post-write-attack.png`: las 5 derrotas inyectadas y las estadísticas alteradas de `userLab2`.
+- [x] `evidence/06-patched-code.png`: `src/app.js` editado con la comprobación `user !== req.user`.
+- [x] `evidence/07-after-403.png`: la lectura cruzada repetida tras el parche, bloqueada con `Forbidden`.
+- [x] `evidence/08-legitimate-use-ok.png`: la lectura de los propios datos de `userLab1` sigue en 200 tras el parche.

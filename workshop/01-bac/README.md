@@ -95,4 +95,4 @@ La autenticación no reemplaza a la autorización. Conviene eliminar el parámet
 
 ## Notas
 
-Faltan 8 de las 8 capturas que cita el informe. Hay que agregarlas en `evidence/` antes de entregar. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
