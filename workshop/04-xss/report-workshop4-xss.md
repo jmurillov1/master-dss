@@ -4,6 +4,10 @@ Asignatura: Diseño y Desarrollo de Software Seguro
 Aplicación objetivo: comment-killer (secDevLabs), React + API en Go (Echo)
 Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
 
+## Infografía
+
+![Infografía resumen](infograf%C3%ADa.png)
+
 ## 1. Preparación del ambiente
 
 Pasos según el PDF, en la máquina virtual (VirtualBox, imagen Kali indicada en el taller):
