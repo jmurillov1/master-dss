@@ -20,7 +20,7 @@ Como segunda recomendación se propone `pam_pwquality` y `pam_pwhistory`: mínim
 
 ## Infografía
 
-![Infografía de tarea cis](infograf%C3%ADa.png)
+![Infografía de tarea cis](infographic.png)
 
 ## Diagramas por pregunta
 

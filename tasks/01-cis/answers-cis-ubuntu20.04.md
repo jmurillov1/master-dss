@@ -2,7 +2,7 @@
 
 ## Infografía
 
-![Infografía resumen](infograf%C3%ADa.png)
+![Infografía resumen](infographic.png)
 
 ## 1. Requerimiento
 
