@@ -7,7 +7,7 @@ Un comentario con un script se ejecuta en el navegador de cualquier visitante.
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Workshop%204%20-%20XSS%20-%20Comment%20Killer.pdf) |
-| Informe | [MD](report-workshop4-xss.md) |
+| Informe | [MD](report-workshop4-xss.md) · [Word](DSS_Taller04_Grupo01.docx) · [PDF](DSS_Taller04_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](comment-killer) |
 | Capturas de evidencia | [Carpeta](evidence) |
 
@@ -82,4 +82,4 @@ La corrección de más impacto es eliminar el `eval()`.
 
 ## Notas
 
-Faltan 9 de las 10 capturas que cita el informe. Hay que agregarlas en `evidence/` antes de entregar. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Faltan 3 de las 10 capturas que cita el informe (07, 09 y 10); hay que agregarlas en `evidence/` antes de entregar. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
