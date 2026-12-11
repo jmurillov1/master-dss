@@ -14,9 +14,9 @@ Un archivo XML con anidamiento extremo agota la memoria de un parser Java sin l�
 
 El parser SAX se crea con la configuración por defecto, sin límites de procesamiento.
 
-Con `largeFile.xml`, de 905 MB y 80 millones de etiquetas, el proceso terminó con `OutOfMemoryError` en 2,5 segundos, con el heap limitado a 256 MB y el límite de profundidad del JDK desactivado. La propiedad vulnerada es la disponibilidad.
+Con `largeFile.xml`, de 905 MB y 80 millones de etiquetas, el proceso abrió más de 5,4 millones de ellas antes de terminar con `OutOfMemoryError`. La propiedad vulnerada es la disponibilidad.
 
-La corrección fija límites JAXP antes de crear el parser, deshabilita DOCTYPE y entidades externas, y añade un hilo con tiempo máximo de 10 segundos. El archivo se rechaza en 61 milisegundos.
+La corrección fija límites JAXP antes de crear el parser, deshabilita DOCTYPE y entidades externas, y añade un hilo con tiempo máximo de 10 segundos. El archivo se rechaza al llegar al elemento 64, antes de agotar el heap.
 
 ## OWASP, propiedades y principios (detalle en el informe, §6 y §7)
 
@@ -79,4 +79,4 @@ La causa fue una configuración insegura por omisión. Los límites explícitos 
 
 ## Notas
 
-Faltan 5 de las 5 capturas que cita el informe. Hay que agregarlas en `evidence/` antes de entregar. No ejecute el ataque fuera de un entorno aislado: puede bloquear la máquina.
+No ejecute el ataque fuera de un entorno aislado: puede bloquear la máquina.

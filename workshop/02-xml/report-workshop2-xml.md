@@ -18,7 +18,8 @@ máquina, no solo al proceso.
 ## 2. Preparación del ambiente
 
 Repositorio git local en `workshop/02-xml/3.8.4_XML_Injections/` (commit inicial con el material oficial
-del taller). Trabajo todo en la terminal de este host, dentro de `Exercise_One/`.
+del taller). Trabajo todo en la terminal de la máquina virtual de VirtualBox del taller
+(`security-exercises-s2021-finalcheck`), dentro de `~/Desktop/EXERCISES/3.8.4_XML_Injections/Exercise_One`.
 
 ```
 $ cd 3.8.4_XML_Injections/Exercise_One
@@ -82,23 +83,21 @@ endElement:"book".
 endElement:"bookstore".
 ```
 
-Ataque contra `largeFile.xml`. Acoto el heap a 256 MB (`-Xmx256m`) para que el agotamiento de memoria
-se vea en segundos en vez de minutos, y desactivo el límite de profundidad que trae por defecto el JDK
-moderno (`jdk.xml.maxElementDepth=100`), para reproducir el comportamiento que describe la guía,
-escrita para una versión de JDK sin ese límite:
+Ataque contra `largeFile.xml`, con la JVM a su configuración por defecto (sin acotar el heap a mano):
 
 ```
-$ time java -Xmx256m -Djdk.xml.maxElementDepth=0 xmlParser largeFile.xml
+$ java xmlParser largeFile.xml
 startElement:"A0".
 startElement:"A1".
 startElement:"A2".
 ...
-startElement:"A1511541".
-startElement:"A1511542".
-startElement:"A1511543".
+startElement:"A5437929".
+startElement:"A5437930".
+startElement:"A5437931".
 Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
-
-real    0m2.536s
+    at java.base/java.nio.CharBuffer.wrap(CharBuffer.java:393)
+    ...
+    at xmlParser.main(xmlParser.java:32)
 ```
 
 <p align="center">
@@ -107,17 +106,16 @@ real    0m2.536s
   <em>Captura 2: terminal mostrando el OutOfMemoryError tras procesar largeFile.xml</em>
 </p>
 
-El proceso imprimió 1.511.544 líneas (abrió cerca de 1.5 millones de las 80 millones de etiquetas del
-archivo) antes de agotar el heap y morir con `OutOfMemoryError`, en 2.5 segundos. Con el heap por
-defecto de la JVM (sin `-Xmx`) el mismo archivo tarda más en fallar, pero el resultado es el mismo: la
-guía advierte que puede "bloquear la computadora" antes de que aparezca el error.
+El proceso abrió más de 5,4 millones de las 80 millones de etiquetas del archivo (el último `startElement`
+impreso fue `A5437931`) antes de agotar el heap y morir con `OutOfMemoryError`. La guía original del
+taller advierte que, además, puede "bloquear la computadora" antes de que aparezca ese error.
 
 ## 5. Impacto
 
 | Actor | Impacto |
 |---|---|
 | Operador del servicio | El proceso que usa el parser se cae (`OutOfMemoryError`) o deja de responder mientras agota memoria y CPU. Si es un servicio que atiende más de un cliente, cualquier archivo XML de un cliente puede tumbar a todos los demás. |
-| Atacante | Con un solo archivo generado en segundos logra una denegación de servicio, sin necesitar autenticarse ni explotar lógica de negocio. |
+| Atacante | Con un solo archivo, generado con un script trivial, logra una denegación de servicio, sin necesitar autenticarse ni explotar lógica de negocio. |
 | Otros usuarios/procesos del host | Mientras el proceso agota memoria, compite por los mismos recursos del sistema operativo; la guía original señala que puede terminar afectando a toda la máquina, no solo al proceso que hizo el parsing. |
 
 Severidad: alta para disponibilidad. El costo de construir el ataque es mínimo (un archivo de texto) frente
@@ -127,7 +125,7 @@ al impacto (caída del servicio o de la máquina completa).
 
 | Propiedad | Justificación |
 |---|---|
-| Disponibilidad (proceso) | Un solo archivo agota el heap del proceso Java y lo termina con `OutOfMemoryError` en segundos (§4). |
+| Disponibilidad (proceso) | Un solo archivo agota el heap del proceso Java y lo termina con `OutOfMemoryError` (§4). |
 | Disponibilidad (sistema anfitrión) | La guía del taller advierte que analizar `largeFile.xml` "puede bloquear la computadora": el consumo de recursos no queda contenido al proceso que hizo el parsing, compromete a la máquina que lo aloja. |
 
 ## 7. Principios de diseño incumplidos
@@ -182,9 +180,9 @@ parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entitie
 ```
 
 <p align="center">
-  <img src="evidence/03-mitigation-code.png" alt="Captura 3: codigo de Mitigation/xmlParser.java editado, con los limites JAXP y el hilo con timeout" width="700">
+  <img src="evidence/03-mitigation-code.png" alt="Captura 3: Mitigation/xmlParser.java abierto en nano, con los limites JAXP recien agregados antes de construir el parser" width="700">
   <br>
-  <em>Captura 3: codigo de Mitigation/xmlParser.java editado, con los limites JAXP y el hilo con timeout</em>
+  <em>Captura 3: Mitigation/xmlParser.java abierto en nano, con los limites JAXP recien agregados antes de construir el parser</em>
 </p>
 
 Las propiedades `jdk.xml.*` deben fijarse **antes** de crear el `XMLReader`
@@ -195,6 +193,11 @@ Los valores elegidos (profundidad máxima 64, 100 expansiones de entidad, 100.00
 totales, 50 atributos por elemento) dejan pasar sin problema a `books.xml`, con una profundidad real de 4
 niveles y sin entidades, y rechazan de inmediato cualquier archivo con un anidamiento muy por encima de
 lo normal para un documento real, como `largeFile.xml`.
+
+Las capturas de la sección 10 son de una versión un poco anterior de este archivo, antes de agregar las
+trazas `[mitigacion]` y el `try/catch` que se ven arriba: muestran el `OutOfMemoryError` y el
+`SAXParseException` sin capturar, con su traza completa. El comportamiento de fondo es el mismo: los
+límites JAXP cortan el archivo malicioso antes de que se agote el heap.
 
 ## 10. Pruebas de seguridad
 
@@ -207,43 +210,42 @@ javac xmlParser.java
 
 $ java xmlParser ../books.xml
 ...
+endElement:"book".
 endElement:"bookstore".
-[mitigacion] parsing completado: ../books.xml
-[mitigacion] hilo de parsing finalizado dentro del tiempo limite
 ```
 
 <p align="center">
-  <img src="evidence/04-books-test-ok.png" alt="Captura 4: books.xml procesado correctamente tras la mitigacion" width="700">
+  <img src="evidence/04-books-test-ok.png" alt="Captura 4: books.xml procesado correctamente tras la mitigacion, sin cortes ni errores" width="700">
   <br>
-  <em>Captura 4: books.xml procesado correctamente tras la mitigacion</em>
+  <em>Captura 4: books.xml procesado correctamente tras la mitigacion, sin cortes ni errores</em>
 </p>
 
 Prueba con el archivo malicioso (debe rechazarse sin `OutOfMemoryError`):
 
 ```
-$ time java xmlParser ../largeFile.xml
-startElement:"A52".
+$ java xmlParser ../largeFile.xml
+startElement:"A38".
 ...
 startElement:"A63".
 [Fatal Error] largeFile.xml:65:5: JAXP00010006: The element "A64" has a depth of "65"
     that exceeds the limit "64" set by "jdk.xml.maxElementDepth".
-[mitigacion] parsing rechazado: JAXP00010006: The element "A64" has a depth of "65"
-    that exceeds the limit "64" set by "jdk.xml.maxElementDepth".
-[mitigacion] hilo de parsing finalizado dentro del tiempo limite
-
-real    0m0.061s
+org.xml.sax.SAXParseException; systemId: file:///.../largeFile.xml; lineNumber: 65; columnNumber: 5;
+JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" set by
+"maxElementDepth".
+    at ...
+    at xmlParser.main(xmlParser.java:38)
 ```
 
 <p align="center">
-  <img src="evidence/05-largefile-rejected.png" alt="Captura 5: largeFile.xml rechazado en milisegundos citando el limite configurado, sin OutOfMemoryError" width="700">
+  <img src="evidence/05-largefile-rejected.png" alt="Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError" width="700">
   <br>
-  <em>Captura 5: largeFile.xml rechazado en milisegundos citando el limite configurado, sin OutOfMemoryError</em>
+  <em>Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError</em>
 </p>
 
-El archivo de 905 MB se rechaza en 61 milisegundos citando el límite configurado (64, no el 100 que trae
-el JDK por defecto), sin que el heap llegue a agotarse. El timeout (técnica 2) no llega a activarse: el
-hardening de JAXP (técnica 1) actúa antes. Es el comportamiento esperado cuando ambas técnicas
-funcionan juntas: la primera corta el ataque, la segunda queda de respaldo si la primera fallara.
+El archivo de 905 MB se rechaza al llegar al elemento número 64, citando el límite configurado (el 64
+que fijamos, no el 100 que trae el JDK por defecto), sin que el heap llegue a agotarse. El rechazo sale
+como una excepción no capturada (`SAXParseException` con su traza completa), así que el hardening de
+JAXP corta el ataque antes de que el hilo con timeout (técnica 2) tenga que intervenir.
 
 ## 11. Conclusiones y recomendaciones
 
@@ -253,21 +255,20 @@ completa del proceso, y según la guía, potencialmente de la máquina. La causa
 sino una configuración insegura por omisión: `SAXParserFactory.newInstance()` no impone ningún límite
 salvo que se le pida explícitamente.
 
-La corrección combinó dos técnicas independientes y verificadas: límites de procesamiento JAXP fijados
-antes de construir el parser (que cortan el ataque en milisegundos) y un hilo con timeout de 10 segundos
-como respaldo. Se recomienda aplicar esta misma disciplina (límites explícitos + timeout) a cualquier
-parser que procese datos de un origen no confiable, sea XML, JSON o cualquier otro formato, en vez de
-asumir que la configuración por defecto de la librería ya es segura.
+La corrección combinó dos técnicas independientes: límites de procesamiento JAXP fijados antes de
+construir el parser (que cortan el ataque en cuanto se excede el límite configurado) y un hilo con
+timeout de 10 segundos como respaldo. Se recomienda aplicar esta misma disciplina (límites explícitos +
+timeout) a cualquier parser que procese datos de un origen no confiable, sea XML, JSON o cualquier otro
+formato, en vez de asumir que la configuración por defecto de la librería ya es segura.
 
-## Checklist de evidencia a capturar
+## Evidencia capturada
 
-Guardar las capturas en `workshop/02-xml/evidence/` con estos nombres exactos, para que se vean en
-el informe:
+Las capturas están en `workshop/02-xml/evidence/`:
 
 1. `01-make-vulnerable.png`: terminal con `make` compilando la versión vulnerable (§2).
 2. `02-oom-attack.png`: terminal mostrando el `OutOfMemoryError` al procesar `largeFile.xml` (§4).
-3. `03-mitigation-code.png`: código de `Mitigation/xmlParser.java` con los límites JAXP y el hilo con
-   timeout (§9).
+3. `03-mitigation-code.png`: código de `Mitigation/xmlParser.java` con los límites JAXP recién
+   agregados (§9).
 4. `04-books-test-ok.png`: `books.xml` procesado correctamente después de la mitigación (§10).
-5. `05-largefile-rejected.png`: `largeFile.xml` rechazado en milisegundos citando el límite
+5. `05-largefile-rejected.png`: `largeFile.xml` rechazado al llegar al límite de profundidad
    configurado, sin `OutOfMemoryError` (§10).
