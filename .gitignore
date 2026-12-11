@@ -13,3 +13,6 @@ CIS_*Benchmark*.pdf
 target/
 node_modules/
 largeFile.xml
+
+# Notas locales (p. ej. revisión de rúbricas), no se versionan
+*.local.md
