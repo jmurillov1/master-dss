@@ -25,5 +25,6 @@ Esto se declara siempre de forma explícita en el informe y el README de cada ta
 
 - Deben mostrar la aplicación corriendo de verdad (nada simulado ni inventado) y coincidir exactamente con los comandos y resultados que cita el informe.
 - Deben incluir la barra de tareas de Windows (captura de monitor completo, no solo la ventana).
+- Los nombres de archivo de las capturas (y de cualquier otro archivo nuevo del repo) van en inglés, aunque el informe esté en español (p. ej. `03-recommendation-5.3.2.2.png`, no `03-recomendacion-5.3.2.2.png`).
 - Antes de tomar una captura, verificar que no haya en pantalla ventanas con contenido sensible del usuario (correos, credenciales, reuniones, chats). Si las hay, usar un monitor libre de ese contenido o pedir confirmación antes de continuar.
 - La automatización de teclado/mouse por inyección a nivel de Windows (PowerShell + SendKeys/mouse_event) puede ser bloqueada por el clasificador de modo automático como "Undermining Oversight". Si se necesita automatizar un navegador, preferir herramientas de automatización estándar (CDP vía Puppeteer/Playwright) ejecutadas como un script normal en vez de inyección de eventos de entrada a nivel de SO.
