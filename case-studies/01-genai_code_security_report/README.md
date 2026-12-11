@@ -22,7 +22,7 @@ La política propuesta tiene tres puntos: aprobar modelos y versiones antes de u
 
 ## Infografía
 
-![Infografía del caso 1](infograf%C3%ADa.png)
+![Infografía del caso 1](infographic.png)
 
 ## Diagramas por pregunta
 
