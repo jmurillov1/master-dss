@@ -234,7 +234,7 @@ Sin borrar los comentarios maliciosos ya guardados (siguen ahí, desde la secci�
 
 Guarda cada captura en `workshop/04-xss/evidence/` con este nombre exacto, y el informe la mostrará sola:
 
-- [ ] `evidence/01-make-install.png`: `make install` terminado en la terminal.
+- [x] `evidence/01-make-install.png`: `make install` terminado en la terminal.
 - [ ] `evidence/02-blog-loaded.png`: blog cargado en Firefox.
 - [ ] `evidence/03-alert-detected.png`: `alert(1)` disparándose solo.
 - [ ] `evidence/04-evil-api-running.png`: `evil-api` corriendo (`go run main.go`).
