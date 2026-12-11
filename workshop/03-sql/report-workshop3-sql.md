@@ -17,7 +17,9 @@ objetivo es lograr un "Login Successful" sin conocer una contraseña válida, e 
 
 Repositorio git local en `workshop/03-sql/3.8.1_sql_injections/` (commit inicial con el material oficial:
 `Main.java`, `create_db.sql`, `Makefile`, el driver JDBC de SQLite ya extraído en `org/sqlite/` y
-`inPython/` con la versión equivalente en Python).
+`inPython/` con la versión equivalente en Python). Trabajo en la terminal de la máquina virtual de
+VirtualBox del taller (`security-exercises-s2021-finalcheck`), dentro de
+`~/Desktop/EXERCISES/3.8.1_sql_injections`.
 
 ```
 $ cd 3.8.1_sql_injections
@@ -36,10 +38,6 @@ $ javac Main.java
   <br>
   <em>Captura 1: terminal con javac Main.java terminado</em>
 </p>
-
-`Main.java` usa `System.console()`, que devuelve `null` si la entrada no viene de una terminal real. Por
-eso lo ejecuté dentro de un pseudo-terminal (`script -qec "java Main" /dev/null`): así el programa recibe
-una consola válida y se comporta igual que en una terminal normal.
 
 ## 3. La vulnerabilidad
 
@@ -73,13 +71,13 @@ password: his_password
 Login Successful! Welcome some_guy
 ```
 
-Inyección con un usuario real pero sin su contraseña. La contraseña `' OR '1'='1` convierte la cláusula
-`WHERE` en `(username == 'some_guy' AND password == '') OR ('1'='1')`, que siempre es verdadera:
+Inyección con un usuario real pero sin su contraseña. La contraseña `' OR '1' = '1` convierte la cláusula
+`WHERE` en `(username == 'some_guy' AND password == '') OR ('1' = '1')`, que siempre es verdadera:
 
 ```
 $ java Main
 username: some_guy
-password: ' OR '1'='1
+password: ' OR '1' = '1
 Login Successful! Welcome some_guy
 ```
 
@@ -174,45 +172,43 @@ if (!VALID_USERNAME.matcher(username).matches()) {
 
 ## 10. Pruebas de seguridad
 
-Login legítimo, debe seguir funcionando igual que antes de la mitigación:
+Misma sesión de terminal, tres pruebas seguidas. La inyección del §4 en el campo password, ahora falla:
 
 ```
 $ java Main
+username: some_guy
+password: ' OR '1' = '1
+Login Failure.
+```
+
+El login legítimo, debe seguir funcionando igual que antes de la mitigación:
+
+```
 username: some_guy
 password: his_password
 Login Successful! Welcome some_guy
 ```
 
 <p align="center">
-  <img src="evidence/05-legitimate-login-ok.png" alt="Captura 5: login legitimo funcionando correctamente tras la mitigacion" width="700">
+  <img src="evidence/05-legitimate-login-ok.png" alt="Captura 5: la inyeccion en password fallando y el login legitimo funcionando, en la misma sesion" width="700">
   <br>
-  <em>Captura 5: login legitimo funcionando correctamente tras la mitigacion</em>
+  <em>Captura 5: la inyeccion en password fallando y el login legitimo funcionando, en la misma sesion</em>
 </p>
-
-La misma inyección del §4, en el campo password, ahora falla:
-
-```
-$ java Main
-username: some_guy
-password: ' OR '1'='1
-Login Failure.
-```
 
 La inyección en el campo username, ahora bloqueada por la lista blanca antes de llegar a la base de
 datos:
 
 ```
-$ java Main
 username: x' OR '1'='1
-password: loquesea
+password: login
 Invalid username format.
 Login Failure.
 ```
 
 <p align="center">
-  <img src="evidence/06-injection-blocked.png" alt="Captura 6: ambas inyecciones anteriores fallando tras la mitigacion" width="700">
+  <img src="evidence/06-injection-blocked.png" alt="Captura 6: las tres pruebas anteriores en la misma sesion, con las dos inyecciones fallando" width="700">
   <br>
-  <em>Captura 6: ambas inyecciones anteriores fallando tras la mitigacion</em>
+  <em>Captura 6: las tres pruebas anteriores en la misma sesion, con las dos inyecciones fallando</em>
 </p>
 
 ## 11. Conclusiones y recomendaciones
@@ -227,14 +223,16 @@ Se recomienda prohibir en el proyecto la concatenación de texto de usuario dent
 ejemplo, con una regla de linter) y usar siempre un ORM o `PreparedStatement` como único camino para
 construir consultas con datos externos.
 
-## Checklist de evidencia a capturar
+## Evidencia capturada
 
-Guardar las capturas en `workshop/03-sql/evidence/` con estos nombres exactos:
+Las capturas están en `workshop/03-sql/evidence/`:
 
 1. `01-compilation.png`: terminal con `javac Main.java` terminado (§2).
 2. `02-password-injection.png`: login exitoso con la inyección en el campo password (§4).
 3. `03-injection-without-valid-user.png`: login exitoso con un usuario inexistente (§4).
 4. `04-mitigation-code.png`: código de `Main.java` con `PreparedStatement` y la validación de username
    (§9).
-5. `05-legitimate-login-ok.png`: login legítimo funcionando tras la mitigación (§10).
-6. `06-injection-blocked.png`: ambas inyecciones anteriores fallando tras la mitigación (§10).
+5. `05-legitimate-login-ok.png`: la inyección en password fallando y el login legítimo funcionando, en
+   la misma sesión (§10).
+6. `06-injection-blocked.png`: las tres pruebas de la misma sesión, con las dos inyecciones fallando
+   (§10).

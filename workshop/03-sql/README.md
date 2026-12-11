@@ -75,6 +75,3 @@ Los parámetros se tratan siempre como datos. La lista blanca es una segunda bar
 
 La parametrización elimina la causa y la validación sirve de respaldo.
 
-## Notas
-
-Faltan 6 de las 6 capturas que cita el informe. Hay que agregarlas en `evidence/` antes de entregar.
