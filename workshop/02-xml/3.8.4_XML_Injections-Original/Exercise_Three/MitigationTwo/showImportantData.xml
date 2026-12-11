@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE root [
+        
+<!ENTITY content SYSTEM "expect:///home/user/Desktop/EXERCISES/3.8.4_XML_Injections/Exercise_Three/MitigationTwo/importantData">
+        
+]>
+        
+<root>&content;</root>
+

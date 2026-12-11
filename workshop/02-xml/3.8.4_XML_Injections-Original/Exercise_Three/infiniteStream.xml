@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE root [
+        
+<!ENTITY content SYSTEM "// Your version of external entity goes here ">
+        
+]>
+        
+<root>&content;</root>
+
