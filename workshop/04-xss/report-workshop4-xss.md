@@ -2,7 +2,7 @@
 
 Asignatura: Diseño y Desarrollo de Software Seguro
 Aplicación objetivo: comment-killer (secDevLabs), React + API en Go (Echo)
-Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
+Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller. Las capturas son de la pantalla completa de la VM Kali (barra superior de Kali), por eso no aparece la barra de tareas del equipo anfitrión.
 Repositorio: [github.com/jmurillov1/master-dss/workshop/04-xss](https://github.com/jmurillov1/master-dss/tree/main/workshop/04-xss)
 
 ## Infografía

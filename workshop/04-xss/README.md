@@ -82,4 +82,4 @@ La corrección de más impacto es eliminar el `eval()`.
 
 ## Notas
 
-Tras el parche solo se verificó la ausencia del diálogo (Captura 6); no se capturó la terminal de `evil-api` ni el efecto de la CSP por separado. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Las capturas son de la pantalla completa de la VM Kali, sin la barra de tareas del equipo anfitrión. Tras el parche solo se verificó la ausencia del diálogo (Captura 6); no se capturó la terminal de `evil-api` ni el efecto de la CSP por separado. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
