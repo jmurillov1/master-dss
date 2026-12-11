@@ -10,6 +10,10 @@ Un archivo XML con anidamiento extremo agota la memoria de un parser Java sin l�
 | Informe | [MD](report-workshop2-xml.md) · [Word](DSS_Taller02_Grupo01.docx) · [PDF](DSS_Taller02_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](3.8.4_XML_Injections) |
 
+## Enunciado
+
+Diapositiva "Taller: SQL Injection, XML Injection y XSS". Tres fases: identificar las vulnerabilidades, explotar las vulnerabilidades y corregir.
+
 ## Resumen del informe
 
 El parser SAX se crea con la configuración por defecto, sin límites de procesamiento.
