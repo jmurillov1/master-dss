@@ -75,3 +75,7 @@ Los parámetros se tratan siempre como datos. La lista blanca es una segunda bar
 
 La parametrización elimina la causa y la validación sirve de respaldo.
 
+## Notas
+
+La VM se ejecutó en un equipo macOS, por lo que las capturas muestran ese entorno alrededor de la VM. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+
