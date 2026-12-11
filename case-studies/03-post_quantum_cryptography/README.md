@@ -21,7 +21,7 @@ La copia de la clave en un servidor interno permite saltarse el HSM. Hay que gen
 
 ## Infografía
 
-![Infografía del caso 3](infograf%C3%ADa.png)
+![Infografía del caso 3](infographic.png)
 
 ## Diagramas por pregunta
 
