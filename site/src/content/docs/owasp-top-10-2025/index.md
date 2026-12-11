@@ -24,13 +24,13 @@ OWASP (*Open Web Application Security Project*) es una fundación sin fines de l
 | A03 | Software Supply Chain Failures | [Ver](a03-software-supply-chain-failures/) |
 | A04 | Cryptographic Failures | [Ver](a04-cryptographic-failures/) |
 | A05 | Injection | [Ver](a05-injection/) |
-| A06 | Insecure Design | — |
-| A07 | Authentication Failures | — |
-| A08 | Software or Data Integrity Failures | — |
-| A09 | Logging & Alerting Failures | — |
-| A10 | Mishandling of Exceptional Conditions | — |
+| A06 | Insecure Design | [Ver](a06-insecure-design/) |
+| A07 | Authentication Failures | [Ver](a07-authentication-failures/) |
+| A08 | Software or Data Integrity Failures | [Ver](a08-software-data-integrity-failures/) |
+| A09 | Logging & Alerting Failures | [Ver](a09-logging-alerting-failures/) |
+| A10 | Mishandling of Exceptional Conditions | [Ver](a10-mishandling-exceptional-conditions/) |
 
-Las fichas A01 a A05 siguen el detalle de los apuntes. A06 a A10 aparecen solo en la tabla y en el [mapeo con ASVS](../unit-2/security-requirements-asvs/).
+Las fichas A01 a A05 siguen el detalle de los apuntes; A06 a A10 son más breves porque los apuntes las tratan sobre todo a través del [mapeo con ASVS](../unit-2/security-requirements-asvs/).
 
 ## Cambios entre 2021 y 2025
 

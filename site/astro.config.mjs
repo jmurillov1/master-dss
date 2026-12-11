@@ -30,6 +30,7 @@ export default defineConfig({
         { icon: 'github', label: 'GitHub', href: 'https://github.com/jmurillov1/master-dss' },
       ],
       head: [
+        { tag: 'link', attrs: { rel: 'icon', href: '/master-dss/favicon.ico', sizes: '32x32' } },
         {
           tag: 'link',
           attrs: {
@@ -40,6 +41,7 @@ export default defineConfig({
       ],
       customCss: ['./src/styles/custom.css'],
       sidebar: [
+        { label: 'Sobre la materia', translations: { en: 'About the course' }, slug: 'about' },
         {
           label: 'Unidad 1',
           translations: { en: 'Unit 1' },
