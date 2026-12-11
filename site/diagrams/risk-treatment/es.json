@@ -1,0 +1,125 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Tratamiento del riesgo",
+    "locale": "es",
+    "output": "public/diagrams/risk-treatment.es.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "data",
+      "label": "Datos"
+    },
+    {
+      "id": "eval",
+      "label": "Evaluación"
+    },
+    {
+      "id": "treat",
+      "label": "Tratamiento"
+    }
+  ],
+  "mainPath": [
+    "p",
+    "r",
+    "mit"
+  ],
+  "nodes": [
+    {
+      "id": "p",
+      "lane": "data",
+      "col": 0,
+      "type": "external",
+      "label": "Probabilidad",
+      "sublabel": "de la amenaza"
+    },
+    {
+      "id": "i",
+      "lane": "data",
+      "col": 2,
+      "type": "external",
+      "label": "Impacto",
+      "sublabel": "del daño"
+    },
+    {
+      "id": "r",
+      "lane": "eval",
+      "col": 1,
+      "type": "security",
+      "label": "Riesgo",
+      "sublabel": "probabilidad × impacto"
+    },
+    {
+      "id": "acc",
+      "lane": "treat",
+      "col": 0,
+      "type": "backend",
+      "label": "Aceptar",
+      "sublabel": "riesgo bajo"
+    },
+    {
+      "id": "mit",
+      "lane": "treat",
+      "col": 1,
+      "type": "backend",
+      "label": "Mitigar",
+      "sublabel": "controles"
+    },
+    {
+      "id": "tra",
+      "lane": "treat",
+      "col": 2,
+      "type": "backend",
+      "label": "Transferir",
+      "sublabel": "seguros, terceros"
+    },
+    {
+      "id": "avo",
+      "lane": "treat",
+      "col": 3,
+      "type": "backend",
+      "label": "Evitar",
+      "sublabel": "eliminar exposición"
+    }
+  ],
+  "edges": [
+    {
+      "id": "pr",
+      "from": "p",
+      "to": "r",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ir",
+      "from": "i",
+      "to": "r",
+      "variant": "emphasis"
+    },
+    {
+      "id": "tacc",
+      "from": "r",
+      "to": "acc",
+      "variant": "default"
+    },
+    {
+      "id": "tmit",
+      "from": "r",
+      "to": "mit",
+      "variant": "security"
+    },
+    {
+      "id": "ttra",
+      "from": "r",
+      "to": "tra",
+      "variant": "default"
+    },
+    {
+      "id": "tavo",
+      "from": "r",
+      "to": "avo",
+      "variant": "default"
+    }
+  ]
+}

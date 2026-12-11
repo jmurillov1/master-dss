@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a883d0aa-6ca4-4c74-98a8-9964ed793392",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/rosi-calculation/en.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/rosi-calculation.en.html",
+  "specification": {
+    "sha256": "91bdf87dbe5345634a1bb4cfcdb53a72a531fd0dd8270c0abd87815762697414",
+    "bytes": 2830
+  },
+  "artifact": {
+    "sha256": "80cd6feba6d70ea3fba7fc97accdd1b64883e75b7259af7db5165181762286ed",
+    "bytes": 813392
+  }
+}

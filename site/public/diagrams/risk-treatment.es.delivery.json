@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "e9252d86-687f-4db0-84b7-b76a4e758192",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/risk-treatment/es.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/risk-treatment.es.html",
+  "specification": {
+    "sha256": "57da0031013edd2227cf2efb50281c9107f492feb2d7948423bf0d7c72ac7440",
+    "bytes": 2188
+  },
+  "artifact": {
+    "sha256": "d39d3e40438a68d4b82d91f4fa3eeb52f559fa708845dcc8af34eb89240f4438",
+    "bytes": 813855
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "03b2499d-dedb-4b94-85c9-0cea6958011b",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/samm-structure/en.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/samm-structure.en.html",
+  "specification": {
+    "sha256": "e3d76cf190395caa6670bf26f4027d0315c4f4c7a98e3ba88a0d23cd901a3951",
+    "bytes": 2222
+  },
+  "artifact": {
+    "sha256": "d03763c53a048dc92822ba87e19e6a28abf5c89798eb1ac6f20d0b88efceb6e0",
+    "bytes": 831994
+  }
+}

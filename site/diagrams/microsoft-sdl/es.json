@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "Microsoft SDL: fases y procedimientos",
+    "locale": "es",
+    "output": "public/diagrams/microsoft-sdl.es.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "Microsoft SDL",
+      "sublabel": "7 fases · 16 procedimientos"
+    },
+    {
+      "id": "f1",
+      "parent": "root",
+      "label": "1. Entrenamiento"
+    },
+    {
+      "id": "p1",
+      "parent": "f1",
+      "label": "Requisitos de formación",
+      "sublabel": "Procedimiento 1"
+    },
+    {
+      "id": "f2",
+      "parent": "root",
+      "label": "2. Requerimientos"
+    },
+    {
+      "id": "p2",
+      "parent": "f2",
+      "label": "Requisitos de seguridad",
+      "sublabel": "Procedimiento 2"
+    },
+    {
+      "id": "p3",
+      "parent": "f2",
+      "label": "Umbrales de calidad",
+      "sublabel": "Procedimiento 3"
+    },
+    {
+      "id": "p4",
+      "parent": "f2",
+      "label": "Evaluación de riesgos (SRA/PRA)",
+      "sublabel": "Procedimiento 4"
+    },
+    {
+      "id": "f3",
+      "parent": "root",
+      "label": "3. Diseño"
+    },
+    {
+      "id": "p5",
+      "parent": "f3",
+      "label": "Requisitos de diseño",
+      "sublabel": "Procedimiento 5"
+    },
+    {
+      "id": "p6",
+      "parent": "f3",
+      "label": "Reducción de superficie de ataque",
+      "sublabel": "Procedimiento 6"
+    },
+    {
+      "id": "p7",
+      "parent": "f3",
+      "label": "Modelado de amenazas (STRIDE)",
+      "sublabel": "Procedimiento 7"
+    },
+    {
+      "id": "f4",
+      "parent": "root",
+      "label": "4. Implementación"
+    },
+    {
+      "id": "p8",
+      "parent": "f4",
+      "label": "Herramientas aprobadas",
+      "sublabel": "Procedimiento 8"
+    },
+    {
+      "id": "p9",
+      "parent": "f4",
+      "label": "Prohibir funciones no seguras",
+      "sublabel": "Procedimiento 9"
+    },
+    {
+      "id": "p10",
+      "parent": "f4",
+      "label": "Análisis estático",
+      "sublabel": "Procedimiento 10"
+    },
+    {
+      "id": "f5",
+      "parent": "root",
+      "label": "5. Verificación"
+    },
+    {
+      "id": "p11",
+      "parent": "f5",
+      "label": "Análisis dinámico",
+      "sublabel": "Procedimiento 11"
+    },
+    {
+      "id": "p12",
+      "parent": "f5",
+      "label": "Fuzz testing",
+      "sublabel": "Procedimiento 12"
+    },
+    {
+      "id": "p13",
+      "parent": "f5",
+      "label": "Revisión de modelos y superficie",
+      "sublabel": "Procedimiento 13"
+    },
+    {
+      "id": "f6",
+      "parent": "root",
+      "label": "6. Lanzamiento"
+    },
+    {
+      "id": "p14",
+      "parent": "f6",
+      "label": "Plan de respuesta a incidentes",
+      "sublabel": "Procedimiento 14"
+    },
+    {
+      "id": "p15",
+      "parent": "f6",
+      "label": "Revisión de seguridad final",
+      "sublabel": "Procedimiento 15"
+    },
+    {
+      "id": "p16",
+      "parent": "f6",
+      "label": "Lanzamiento o archivado",
+      "sublabel": "Procedimiento 16"
+    },
+    {
+      "id": "f7",
+      "parent": "root",
+      "label": "7. Respuesta",
+      "sublabel": "Ejecutar el plan de respuesta"
+    }
+  ]
+}

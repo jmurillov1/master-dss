@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "cea6f767-fc6a-467c-95cb-70085e739de7",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/defense-layers/es.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/defense-layers.es.html",
+  "specification": {
+    "sha256": "13985814a060fb060a008971a212e9ca9744bb8451495a39f5e8db199dfafd5a",
+    "bytes": 2313
+  },
+  "artifact": {
+    "sha256": "fa38963785e65aaca339f55c733018f72635c5b2d70bf67e79dfe87ce2533942",
+    "bytes": 835071
+  }
+}

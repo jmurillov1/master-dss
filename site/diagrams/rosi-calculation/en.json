@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "ROSI calculation",
+    "locale": "en",
+    "output": "public/diagrams/rosi-calculation.en.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Asset"
+    },
+    {
+      "label": "Per event"
+    },
+    {
+      "label": "Annual"
+    },
+    {
+      "label": "Savings"
+    },
+    {
+      "label": "Return"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "av",
+      "type": "external",
+      "label": "AV",
+      "sublabel": "asset value",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "ef",
+      "type": "external",
+      "label": "EF",
+      "sublabel": "exposure factor",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "sle",
+      "type": "backend",
+      "label": "SLE",
+      "sublabel": "AV × EF",
+      "stage": 1,
+      "row": 0
+    },
+    {
+      "id": "aro",
+      "type": "external",
+      "label": "ARO",
+      "sublabel": "yearly frequency",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "ale",
+      "type": "backend",
+      "label": "ALE",
+      "sublabel": "SLE × ARO",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "mf",
+      "type": "external",
+      "label": "Mitigation",
+      "sublabel": "mitigation factor",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "sav",
+      "type": "backend",
+      "label": "Savings",
+      "sublabel": "ALE × mitigation − cost",
+      "stage": 3,
+      "row": 0
+    },
+    {
+      "id": "cost",
+      "type": "external",
+      "label": "Cost",
+      "sublabel": "of the solution",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "rosi",
+      "type": "security",
+      "label": "ROSI",
+      "sublabel": "savings ÷ cost",
+      "stage": 4,
+      "row": 0,
+      "tag": "> 0"
+    }
+  ],
+  "flows": [
+    {
+      "id": "av-sle",
+      "from": "av",
+      "to": "sle",
+      "label": "value",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ef-sle",
+      "from": "ef",
+      "to": "sle",
+      "label": "%"
+    },
+    {
+      "id": "sle-ale",
+      "from": "sle",
+      "to": "ale",
+      "label": "loss",
+      "variant": "emphasis"
+    },
+    {
+      "id": "aro-ale",
+      "from": "aro",
+      "to": "ale",
+      "label": "times/yr"
+    },
+    {
+      "id": "ale-sav",
+      "from": "ale",
+      "to": "sav",
+      "label": "ALE",
+      "variant": "emphasis"
+    },
+    {
+      "id": "mf-sav",
+      "from": "mf",
+      "to": "sav",
+      "label": "%"
+    },
+    {
+      "id": "cost-sav",
+      "from": "cost",
+      "to": "sav",
+      "label": "−"
+    },
+    {
+      "id": "sav-rosi",
+      "from": "sav",
+      "to": "rosi",
+      "label": "savings",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cost-rosi",
+      "from": "cost",
+      "to": "rosi",
+      "label": "÷"
+    }
+  ]
+}

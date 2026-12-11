@@ -1,0 +1,175 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "DevSecOps Toolchain: 10 etapas",
+    "locale": "es",
+    "output": "public/diagrams/devsecops-toolchain.es.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "a",
+      "label": "Desarrollo y entrega"
+    },
+    {
+      "id": "b",
+      "label": "Operación y mejora"
+    }
+  ],
+  "mainPath": [
+    "plan",
+    "create",
+    "verify",
+    "preprod",
+    "release"
+  ],
+  "nodes": [
+    {
+      "id": "plan",
+      "lane": "a",
+      "col": 0,
+      "type": "backend",
+      "label": "1. Plan",
+      "sublabel": "deuda técnica, amenazas"
+    },
+    {
+      "id": "create",
+      "lane": "a",
+      "col": 1,
+      "type": "backend",
+      "label": "2. Create",
+      "sublabel": "plugins en el IDE"
+    },
+    {
+      "id": "verify",
+      "lane": "a",
+      "col": 2,
+      "type": "security",
+      "label": "3. Verify",
+      "sublabel": "SAST · DAST · IAST · SCA"
+    },
+    {
+      "id": "preprod",
+      "lane": "a",
+      "col": 3,
+      "type": "backend",
+      "label": "4. Preprod",
+      "sublabel": "Chaos Monkey · fuzzing"
+    },
+    {
+      "id": "release",
+      "lane": "a",
+      "col": 4,
+      "type": "backend",
+      "label": "5. Release",
+      "sublabel": "firma de software"
+    },
+    {
+      "id": "prevent",
+      "lane": "b",
+      "col": 0,
+      "type": "security",
+      "label": "6. Prevent",
+      "sublabel": "firmas e integridad"
+    },
+    {
+      "id": "detect",
+      "lane": "b",
+      "col": 1,
+      "type": "security",
+      "label": "7. Detect",
+      "sublabel": "RASP · UEBA · pentest"
+    },
+    {
+      "id": "respond",
+      "lane": "b",
+      "col": 2,
+      "type": "security",
+      "label": "8. Respond",
+      "sublabel": "WAF · RASP"
+    },
+    {
+      "id": "predict",
+      "lane": "b",
+      "col": 3,
+      "type": "backend",
+      "label": "9. Predict",
+      "sublabel": "STIX/TAXII"
+    },
+    {
+      "id": "adapt",
+      "lane": "b",
+      "col": 4,
+      "type": "backend",
+      "label": "10. Adapt",
+      "sublabel": "deuda técnica, respuesta"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "plan",
+      "to": "create",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e1",
+      "from": "create",
+      "to": "verify",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e2",
+      "from": "verify",
+      "to": "preprod",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "preprod",
+      "to": "release",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "release",
+      "to": "prevent",
+      "label": "a producción",
+      "variant": "emphasis",
+      "role": "return"
+    },
+    {
+      "id": "e5",
+      "from": "prevent",
+      "to": "detect",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "detect",
+      "to": "respond",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e7",
+      "from": "respond",
+      "to": "predict",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e8",
+      "from": "predict",
+      "to": "adapt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "loop",
+      "from": "adapt",
+      "to": "plan",
+      "label": "mejora continua",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ]
+}

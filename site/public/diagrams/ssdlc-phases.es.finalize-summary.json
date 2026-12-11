@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "/home/jmurillov1/master/module-7/site/diagrams/ssdlc-phases/es.json",
+    "sha256": "b484c443ecdb0c8f2ea5bd8656d2e76507b5a6fa535fa8ab50739b61c66d91d7",
+    "bytes": 2518
+  },
+  "artifact": {
+    "path": "/home/jmurillov1/master/module-7/site/public/diagrams/ssdlc-phases.es.html",
+    "sha256": "a9c187c8d464dae80eb6e4e66044ee2a775f59e9493a9623bc939afb158677a3",
+    "bytes": 814461
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "/home/jmurillov1/master/module-7/site/public/diagrams/ssdlc-phases.es.finalize.json",
+    "summaryReceipt": "/home/jmurillov1/master/module-7/site/public/diagrams/ssdlc-phases.es.finalize-summary.json",
+    "browserCheckReceipt": "/home/jmurillov1/master/module-7/site/public/diagrams/ssdlc-phases.es.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.1.0",
+    "availableVersion": "3.3.5",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.5",
+    "severity": "normal",
+    "checkedAt": "2026-12-11T23:28:45.301Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.1.0 → 3.3.5. A previous check at 2026-12-11T23:28:45.301Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.5. The installed Skill has not changed; ask to snooze or ignore this reminder.",
+    "eventKey": "archify@sha256:9bd02384334090925b39bd08475b08853969c123bd8d120e85eefcc11c903277"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 1504
+}

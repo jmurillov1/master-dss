@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura de una aplicación web",
+    "locale": "es",
+    "output": "public/diagrams/web-architecture.es.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Usuario",
+      "sublabel": "navegador",
+      "pos": [
+        40,
+        40
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "front",
+      "type": "frontend",
+      "label": "Frontend",
+      "sublabel": "HTML · CSS · JS",
+      "pos": [
+        250,
+        40
+      ],
+      "size": [
+        130,
+        60
+      ]
+    },
+    {
+      "id": "back",
+      "type": "backend",
+      "label": "Backend",
+      "sublabel": "lógica + servidor web",
+      "pos": [
+        460,
+        40
+      ],
+      "size": [
+        150,
+        60
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Base de datos",
+      "sublabel": "MySQL · PostgreSQL · MongoDB",
+      "pos": [
+        690,
+        40
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "database",
+      "label": "Sistema de archivos",
+      "sublabel": "archivos del servidor",
+      "pos": [
+        460,
+        190
+      ],
+      "size": [
+        150,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "u-f",
+      "from": "user",
+      "to": "front",
+      "label": "HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-b",
+      "from": "front",
+      "to": "back",
+      "label": "petición"
+    },
+    {
+      "id": "b-d",
+      "from": "back",
+      "to": "db",
+      "label": "consulta"
+    },
+    {
+      "id": "b-fs",
+      "from": "back",
+      "to": "fs",
+      "label": "lee/escribe",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Frontend",
+      "items": [
+        "Lo que el usuario ve e interactúa",
+        "Recolecta datos y muestra resultados"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Backend",
+      "items": [
+        "Lógica de la aplicación (PHP, JS, Python, Java)",
+        "Servidor web, archivos y bases de datos"
+      ]
+    }
+  ]
+}

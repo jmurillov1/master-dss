@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8dc44e71-e43f-460b-9c5a-d59c1e9d4e26",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/web-architecture/en.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/web-architecture.en.html",
+  "specification": {
+    "sha256": "be232f2ca9093754ff1fb9899a761349771c4ca72d17f997d3965bf22f458c7a",
+    "bytes": 2253
+  },
+  "artifact": {
+    "sha256": "868507f4c92ef425075c166bcbd9fc5117d045d432e2ae8691a2c512ab7d97d1",
+    "bytes": 811424
+  }
+}

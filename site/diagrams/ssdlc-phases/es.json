@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "SSDLC: seguridad en cada fase",
+    "locale": "es",
+    "output": "public/diagrams/ssdlc-phases.es.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "sdlc",
+      "label": "Fases del SDLC"
+    },
+    {
+      "id": "sec",
+      "label": "Controles de seguridad"
+    }
+  ],
+  "mainPath": [
+    "an",
+    "de",
+    "dv",
+    "te",
+    "op"
+  ],
+  "nodes": [
+    {
+      "id": "an",
+      "lane": "sdlc",
+      "col": 0,
+      "type": "backend",
+      "label": "Análisis"
+    },
+    {
+      "id": "de",
+      "lane": "sdlc",
+      "col": 1,
+      "type": "backend",
+      "label": "Diseño"
+    },
+    {
+      "id": "dv",
+      "lane": "sdlc",
+      "col": 2,
+      "type": "backend",
+      "label": "Desarrollo"
+    },
+    {
+      "id": "te",
+      "lane": "sdlc",
+      "col": 3,
+      "type": "backend",
+      "label": "Pruebas"
+    },
+    {
+      "id": "op",
+      "lane": "sdlc",
+      "col": 4,
+      "type": "backend",
+      "label": "Operaciones"
+    },
+    {
+      "id": "c_an",
+      "lane": "sec",
+      "col": 0,
+      "type": "security",
+      "label": "Requerimientos de seguridad"
+    },
+    {
+      "id": "c_de",
+      "lane": "sec",
+      "col": 1,
+      "type": "security",
+      "label": "Diseño seguro"
+    },
+    {
+      "id": "c_dv",
+      "lane": "sec",
+      "col": 2,
+      "type": "security",
+      "label": "Análisis de código seguro"
+    },
+    {
+      "id": "c_te",
+      "lane": "sec",
+      "col": 3,
+      "type": "security",
+      "label": "Pentesting · DAST · SAST"
+    }
+  ],
+  "edges": [
+    {
+      "id": "m0",
+      "from": "an",
+      "to": "de",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m1",
+      "from": "de",
+      "to": "dv",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m2",
+      "from": "dv",
+      "to": "te",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3",
+      "from": "te",
+      "to": "op",
+      "variant": "emphasis"
+    },
+    {
+      "id": "s0",
+      "from": "an",
+      "to": "c_an",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "s1",
+      "from": "de",
+      "to": "c_de",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "s2",
+      "from": "dv",
+      "to": "c_dv",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "s3",
+      "from": "te",
+      "to": "c_te",
+      "variant": "security",
+      "role": "branch"
+    }
+  ]
+}

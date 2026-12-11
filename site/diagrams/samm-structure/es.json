@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "OWASP SAMM: funciones y prácticas",
+    "locale": "es",
+    "output": "public/diagrams/samm-structure.es.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "direction": "right"
+  },
+  "nodes": [
+    {
+      "id": "root",
+      "label": "OWASP SAMM",
+      "sublabel": "5 funciones · 15 prácticas"
+    },
+    {
+      "id": "gov",
+      "parent": "root",
+      "label": "Governance"
+    },
+    {
+      "id": "gov0",
+      "parent": "gov",
+      "label": "Strategy & Metrics"
+    },
+    {
+      "id": "gov1",
+      "parent": "gov",
+      "label": "Policy & Compliance"
+    },
+    {
+      "id": "gov2",
+      "parent": "gov",
+      "label": "Education & Guidance"
+    },
+    {
+      "id": "des",
+      "parent": "root",
+      "label": "Design"
+    },
+    {
+      "id": "des0",
+      "parent": "des",
+      "label": "Threat Assessment"
+    },
+    {
+      "id": "des1",
+      "parent": "des",
+      "label": "Security Requirements"
+    },
+    {
+      "id": "des2",
+      "parent": "des",
+      "label": "Secure Architecture"
+    },
+    {
+      "id": "imp",
+      "parent": "root",
+      "label": "Implementation"
+    },
+    {
+      "id": "imp0",
+      "parent": "imp",
+      "label": "Secure Build"
+    },
+    {
+      "id": "imp1",
+      "parent": "imp",
+      "label": "Secure Deployment"
+    },
+    {
+      "id": "imp2",
+      "parent": "imp",
+      "label": "Defect Management"
+    },
+    {
+      "id": "ver",
+      "parent": "root",
+      "label": "Verification"
+    },
+    {
+      "id": "ver0",
+      "parent": "ver",
+      "label": "Architecture Assessment"
+    },
+    {
+      "id": "ver1",
+      "parent": "ver",
+      "label": "Requirements-driven Testing"
+    },
+    {
+      "id": "ver2",
+      "parent": "ver",
+      "label": "Security Testing"
+    },
+    {
+      "id": "ops",
+      "parent": "root",
+      "label": "Operations"
+    },
+    {
+      "id": "ops0",
+      "parent": "ops",
+      "label": "Incident Management"
+    },
+    {
+      "id": "ops1",
+      "parent": "ops",
+      "label": "Environment Management"
+    },
+    {
+      "id": "ops2",
+      "parent": "ops",
+      "label": "Operational Management"
+    }
+  ]
+}

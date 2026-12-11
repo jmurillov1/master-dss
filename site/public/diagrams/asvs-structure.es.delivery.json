@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "8be6c014-1b2b-4a99-888c-4aa222d57182",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/asvs-structure/es.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/asvs-structure.es.html",
+  "specification": {
+    "sha256": "fb121384b09c45e64236a503ec5480bae7e351e3fca1cad7c807f3a4573b0954",
+    "bytes": 2969
+  },
+  "artifact": {
+    "sha256": "396d150d9affa1860f9658799b14727a3d0e8bfc8cbd94425ef19218b2bf8c87",
+    "bytes": 838878
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "diagram_type": "timeline",
+  "meta": {
+    "title": "Ciclo de vida de una brecha (promedio 2026)",
+    "locale": "es",
+    "output": "public/diagrams/breach-lifecycle.es.html",
+    "quality_profile": "showcase",
+    "subtitle": "Fechas hipotéticas; los 183 y 64 días son los promedios del informe IBM 2026.",
+    "evidence": "illustrative",
+    "timezone": "UTC"
+  },
+  "lanes": [
+    {
+      "id": "attacker",
+      "label": "Atacante"
+    },
+    {
+      "id": "defense",
+      "label": "Defensa"
+    }
+  ],
+  "events": [
+    {
+      "id": "start",
+      "at": "2026-01-01T00:00:00+00:00",
+      "title": "La brecha ocurre",
+      "detail": "Día 0: el atacante accede sin ser detectado.",
+      "lane": "attacker",
+      "kind": "alert"
+    },
+    {
+      "id": "identified",
+      "at": "2026-07-03T00:00:00+00:00",
+      "title": "Brecha identificada",
+      "detail": "Día 183: MTTI, tiempo medio para identificar.",
+      "lane": "defense",
+      "kind": "action"
+    },
+    {
+      "id": "contained",
+      "at": "2026-09-05T00:00:00+00:00",
+      "title": "Brecha contenida",
+      "detail": "Día 247: 64 días más (MTTC) y se cierra el ciclo.",
+      "lane": "defense",
+      "kind": "recovery"
+    }
+  ]
+}

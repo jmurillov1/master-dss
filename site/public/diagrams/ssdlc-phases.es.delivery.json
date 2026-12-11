@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "88bd5c19-9a69-49a0-a132-726f3d6290e5",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "/home/jmurillov1/master/module-7/site/diagrams/ssdlc-phases/es.json",
+  "output": "/home/jmurillov1/master/module-7/site/public/diagrams/ssdlc-phases.es.html",
+  "specification": {
+    "sha256": "b484c443ecdb0c8f2ea5bd8656d2e76507b5a6fa535fa8ab50739b61c66d91d7",
+    "bytes": 2518
+  },
+  "artifact": {
+    "sha256": "a9c187c8d464dae80eb6e4e66044ee2a775f59e9493a9623bc939afb158677a3",
+    "bytes": 814461
+  }
+}
