@@ -128,12 +128,13 @@ Severidad: alta para disponibilidad. Construir el ataque cuesta un archivo de te
 
 ## 7. Principios de diseño incumplidos
 
-Referencia: principios de Saltzer y Schroeder y OWASP Secure Design Principles.
+Principios de diseño seguro de la clase (con referencia a Saltzer y Schroeder y a OWASP Secure Design Principles).
 
 | Principio | Cómo se incumple |
 |---|---|
-| Validar la entrada / fail-safe defaults | Se usan los valores por defecto de `SAXParserFactory`, sin límites de tamaño, profundidad ni complejidad. |
-| Economía de mecanismo | Parser de propósito general con todo habilitado (DOCTYPE, entidades externas, anidamiento ilimitado) para una tarea que no lo necesita. |
+| Seguridad por defecto | Se usan los valores por defecto de `SAXParserFactory`, sin límites de tamaño, profundidad ni complejidad. |
+| Validación de datos de entrada | El archivo se procesa sin verificar su tamaño, su profundidad ni su estructura antes de consumir recursos. |
+| Minimizar el área de ataque | Parser de propósito general con todo habilitado (DOCTYPE, entidades externas, anidamiento ilimitado) para una tarea que no lo necesita. |
 | Defensa en profundidad | No hay una segunda barrera (timeout, límite de memoria) que contenga el daño. |
 
 ## 8. Técnicas de mitigación según marco de referencia
@@ -186,8 +187,17 @@ parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entitie
 Las propiedades `jdk.xml.*` deben fijarse **antes** de crear el `XMLReader`: Xerces las lee una sola vez al
 construirse y fijarlas después no tiene efecto.
 
-Con estos valores (profundidad 64, 100 expansiones de entidad, 100.000 bytes de entidades, 50 atributos) pasa
-`books.xml` (profundidad 4, sin entidades) y se rechaza `largeFile.xml`.
+Justificación de cada valor, tomando `books.xml` como documento legítimo de referencia (profundidad 4, sin
+entidades, hasta 2 atributos por elemento):
+
+| Propiedad | Valor | Justificación |
+|---|---|---|
+| `jdk.xml.maxElementDepth` | 64 | Deja un margen de 16 veces sobre la profundidad de `books.xml` y corta `largeFile.xml` en el elemento 64, mucho antes de agotar el heap. |
+| `jdk.xml.entityExpansionLimit` | 100 | `books.xml` no usa entidades; un tope bajo permite un uso normal y frena la expansión de entidades en cadena. |
+| `jdk.xml.totalEntitySizeLimit` | 100.000 | Limita a unos 100 KB el texto que pueden generar las entidades expandidas, holgado para un documento legítimo y muy inferior a lo que consume una bomba de entidades. |
+| `jdk.xml.elementAttributeLimit` | 50 | Supera con holgura los atributos por elemento de `books.xml` (dos como máximo) y evita elementos con miles de atributos. |
+
+Con estos valores pasa `books.xml` y se rechaza `largeFile.xml`.
 
 Las capturas de la sección 10 son de una versión anterior del archivo, sin las trazas `[mitigacion]` ni el
 `try/catch` del código de arriba; el comportamiento es el mismo y muestran el `SAXParseException` sin
@@ -236,8 +246,9 @@ JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" 
   <em>Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError</em>
 </p>
 
-El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado (64, no el 100 por defecto
-del JDK), sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2).
+El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado, sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2).
+
+<!-- PENDIENTE: captura 06-final-code-run.png con la ejecución del código final (trazas [mitigacion], books.xml y largeFile.xml), que evidencia el hilo con timeout. Insertar aquí el bloque de imagen. -->
 
 ## 11. Conclusiones y recomendaciones
 
