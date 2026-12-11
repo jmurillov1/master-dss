@@ -10,6 +10,10 @@ La aplicación Tic-Tac-Toe permite que un usuario autenticado lea y modifique la
 | Informe | [MD](report-workshop1-bac.md) · [Word](DSS_Taller01_Grupo01.docx) · [PDF](DSS_Taller01_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](tictactoe) |
 
+## Enunciado
+
+Diapositiva "Taller 1: A01 Broken Access Control". Tres fases: identificar las vulnerabilidades, explotar las vulnerabilidades y analizar opciones de mitigar las vulnerabilidades.
+
 ## Resumen del informe
 
 El servidor valida el token de la sesión, pero usa el parámetro `user` que envía el cliente sin compararlo con la identidad autenticada. Es un IDOR horizontal.
