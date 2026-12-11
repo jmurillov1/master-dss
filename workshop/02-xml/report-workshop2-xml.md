@@ -200,8 +200,7 @@ entidades, hasta 2 atributos por elemento):
 Con estos valores pasa `books.xml` y se rechaza `largeFile.xml`.
 
 Las capturas de la sección 10 son de una versión anterior del archivo, sin las trazas `[mitigacion]` ni el
-`try/catch` del código de arriba; el comportamiento es el mismo y muestran el `SAXParseException` sin
-capturar, con su traza completa.
+`try/catch` del código de arriba. Muestran el `SAXParseException` sin capturar, con su traza completa.
 
 ## 10. Pruebas de seguridad
 
@@ -248,7 +247,7 @@ JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" 
 
 El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado, sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2).
 
-<!-- PENDIENTE: captura 06-final-code-run.png con la ejecución del código final (trazas [mitigacion], books.xml y largeFile.xml), que evidencia el hilo con timeout. Insertar aquí el bloque de imagen. -->
+El hilo con timeout de 10 s está en el código entregado (`Mitigation/xmlParser.java`), pero la versión final no se ejecutó con captura, así que su efecto no se verificó en la VM. La evidencia de la mitigación son los límites JAXP (Capturas 4 y 5).
 
 ## 11. Conclusiones y recomendaciones
 
@@ -257,6 +256,6 @@ provocó la denegación de servicio del proceso y, según la guía, potencialmen
 una configuración insegura por omisión: `SAXParserFactory.newInstance()` no impone límites si no se piden.
 
 La corrección combina límites JAXP fijados antes de construir el parser, que cortan el ataque al
-excederlos, y un hilo con timeout de 10 segundos como respaldo. Se recomienda aplicar límites explícitos y
+excederlos, y un hilo con timeout de 10 segundos como respaldo (implementado en el código, no verificado con captura). Se recomienda aplicar límites explícitos y
 timeout a cualquier parser de datos no confiables (XML, JSON u otro), sin asumir que el valor por defecto de
 la librería es seguro.

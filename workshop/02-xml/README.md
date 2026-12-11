@@ -79,4 +79,4 @@ La causa fue una configuración insegura por omisión. Los límites explícitos 
 
 ## Notas
 
-No ejecute el ataque fuera de un entorno aislado: puede bloquear la máquina.
+El hilo con timeout está implementado en `Mitigation/xmlParser.java`, pero no se verificó con captura; la mitigación evidenciada son los límites JAXP. No ejecute el ataque fuera de un entorno aislado: puede bloquear la máquina.
