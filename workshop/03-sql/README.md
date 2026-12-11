@@ -10,6 +10,10 @@ El login de un programa Java permite entrar sin una contraseña válida.
 | Informe | [MD](report-workshop3-sql.md) · [Word](DSS_Taller03_Grupo01.docx) · [PDF](DSS_Taller03_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](3.8.1_sql_injections) |
 
+## Enunciado
+
+Diapositiva "Taller: SQL Injection, XML Injection y XSS". Tres fases: identificar las vulnerabilidades, explotar las vulnerabilidades y corregir.
+
 ## Resumen del informe
 
 La consulta se construye concatenando el usuario y la contraseña dentro del texto SQL.
