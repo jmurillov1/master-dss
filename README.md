@@ -31,6 +31,16 @@ Este repositorio reúne las tareas, los talleres y los casos de estudio de la as
 | [`case-studies/`](case-studies/) | Casos de estudio resueltos, en Word y PDF. |
 | [`docs/slides/`](docs/slides/) | Apuntes de clase (Unidad 1, días 1 a 4), base de los talleres y los casos de estudio. |
 
+## Sitio web
+
+El directorio [`site/`](site/) contiene un sitio de estudio (Astro Starlight) con **solo la teoría** de la materia, en español e inglés, con modo claro/oscuro y diagramas interactivos. Se publica en GitHub Pages: <https://jmurillov1.github.io/master-dss/>.
+
+```bash
+cd site && npm install && npm run dev
+```
+
+Los diagramas se generan con archify (`bash diagrams/run.sh`, desde `site/`).
+
 ## Talleres
 
 | Taller | Tema | Informe |

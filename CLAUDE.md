@@ -7,6 +7,7 @@ Repositorio de la asignatura Diseño y Desarrollo de Software Seguro (Maestría 
 - `docs/slides/` — apuntes de clase (Unidad 1, días 1 a 4). Es la fuente de verdad para terminología OWASP Top 10:2025, CWE y el contenido teórico: todo informe, infografía o README debe ser consistente con lo que dicen estos apuntes (p. ej. "A01:2025 Broken Access Control", no "A01:2021").
 - `case-studies/0N-*/` — cada caso tiene enunciado, fuentes, solución en Word/PDF, un README con resumen y diagramas Mermaid, y una `infographic.png`.
 - `workshop/0N-*/` — cada taller tiene el PDF del enunciado, la app vulnerable (`*-original`/`*-Original`) y la corregida, un informe (`report-workshopN-*.md`), un README, una `infographic.png` y una carpeta `evidence/` con las capturas.
+- `site/` — sitio Astro Starlight (ES/EN, claro/oscuro) con **solo la teoría** de `docs/slides/`: nunca se publican en él resoluciones de talleres, casos ni tareas. Los diagramas salen de `site/diagrams/build.py` + `run.sh` (archify) hacia `site/public/diagrams/`.
 - `tasks/01-cis/` — respuestas de la tarea CIS con su propio laboratorio y capturas.
 
 ## Convenciones ya establecidas
