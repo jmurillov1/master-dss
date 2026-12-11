@@ -1,0 +1,71 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import mermaid from 'astro-mermaid';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+
+export default defineConfig({
+  site: 'https://jmurillov1.github.io',
+  base: '/master-dss',
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
+  },
+  integrations: [
+    mermaid({ theme: 'default', autoTheme: true }),
+    starlight({
+      title: {
+        es: 'Desarrollo de Software Seguro',
+        en: 'Secure Software Development',
+      },
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'Español', lang: 'es' },
+        en: { label: 'English', lang: 'en' },
+      },
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/jmurillov1/master-dss' },
+      ],
+      head: [
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+          },
+        },
+      ],
+      customCss: ['./src/styles/custom.css'],
+      sidebar: [
+        {
+          label: 'Unidad 1',
+          translations: { en: 'Unit 1' },
+          items: [{ autogenerate: { directory: 'unit-1' } }],
+        },
+        {
+          label: 'OWASP Top 10:2025',
+          items: [{ autogenerate: { directory: 'owasp-top-10-2025' } }],
+        },
+        {
+          label: 'Unidad 2',
+          translations: { en: 'Unit 2' },
+          items: [{ autogenerate: { directory: 'unit-2' } }],
+        },
+        {
+          label: 'Unidad 3',
+          translations: { en: 'Unit 3' },
+          items: [{ autogenerate: { directory: 'unit-3' } }],
+        },
+        {
+          label: 'OWASP ASVS 5.0.0',
+          items: [{ autogenerate: { directory: 'asvs-5' } }],
+        },
+        {
+          label: 'Glosario',
+          translations: { en: 'Glossary' },
+          slug: 'glossary',
+        },
+      ],
+    }),
+  ],
+});
