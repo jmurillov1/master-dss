@@ -5,7 +5,7 @@ Ejercicio: `3.8.4_XML_Injections/Exercise_One`
 
 ## Infografía
 
-![Infografía resumen](infograf%C3%ADa.png)
+![Infografía resumen](infographic.png)
 
 ## 1. Introducción
 

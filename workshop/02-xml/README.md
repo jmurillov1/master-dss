@@ -1,4 +1,4 @@
-# Taller 2: Bomba XML (coercive parsing)
+# Taller 2: Bomba XML (coercive parsing) — A02:2025 Security Misconfiguration + A05:2025 Injection
 
 Un archivo XML con anidamiento extremo agota la memoria de un parser Java sin límites.
 
@@ -18,9 +18,34 @@ Con `largeFile.xml`, de 905 MB y 80 millones de etiquetas, el proceso terminó c
 
 La corrección fija límites JAXP antes de crear el parser, deshabilita DOCTYPE y entidades externas, y añade un hilo con tiempo máximo de 10 segundos. El archivo se rechaza en 61 milisegundos.
 
+## OWASP, propiedades y principios (detalle en el informe, §6 y §7)
+
+### OWASP Top 10:2025
+
+| Categoría | Nota |
+| --- | --- |
+| A02 – Configuración de seguridad incorrecta | 16 CWEs mapeadas, incluye `CWE-611` (XXE). El parser se usa sin configuración de seguridad. |
+| A05 – Inyección | 37 CWEs mapeadas. La entrada XML no confiable se procesa sin restricciones. |
+
+### Propiedades del software seguro vulneradas
+
+| Propiedad | Justificación |
+| --- | --- |
+| Disponibilidad (proceso) | Un solo archivo agota el heap y termina el proceso con `OutOfMemoryError`. |
+| Disponibilidad (máquina anfitriona) | El consumo de recursos no queda contenido al proceso: puede bloquear toda la máquina. |
+
+### Principios de diseño seguro incumplidos
+
+| Principio | Cómo lo restaura el parche |
+| --- | --- |
+| Minimizar el área de ataque | El parser tenía habilitadas capacidades que la tarea no necesita: DOCTYPE, entidades externas, anidamiento sin límite. El parche las deshabilita. |
+| Seguridad por defecto | El parser se crea con la configuración por defecto de `SAXParserFactory`, que no impone ningún límite. |
+| Validación de datos de entrada | El archivo se procesaba sin verificar su tamaño, profundidad o complejidad antes de consumir recursos. El parche lo rechaza en cuanto excede un límite. |
+| Defensa en profundidad | No había una segunda barrera (como un tiempo máximo) que contuviera el daño. El parche añade un hilo con límite de 10 segundos. |
+
 ## Infografía
 
-![Infografía de taller 2](infograf%C3%ADa.png)
+![Infografía de taller 2](infographic.png)
 
 ## Diagramas por pregunta
 
