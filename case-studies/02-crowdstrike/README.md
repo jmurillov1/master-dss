@@ -10,6 +10,14 @@ El 19 de julio de 2024 una actualización de contenido de CrowdStrike Falcon pro
 | Fuente: artículo de Computer Weekly | [PDF](Explicacio%CC%81n%20del%20caos%20de%20actualizaciones%20de%20CrowdStrike_%20Lo%20que%20necesita%20saber%20_%20Computer%20Weekly.pdf) |
 | Solución | [PDF](DSS_Caso_02_Grupo01.pdf) · [Word](DSS_Caso_02_Grupo01.docx) |
 
+## Enunciado
+
+Diapositiva "Caso de estudio 2: CrowdStrike". Tres actividades:
+
+1. Analizar causa e impacto.
+2. Identificar las propiedades de ciberseguridad que se vieron afectadas.
+3. Identificar los principios de diseño seguro que no se cumplieron a cabalidad.
+
 ## Resumen del informe
 
 La actualización defectuosa se distribuyó entre las 04:09 y las 05:27 UTC y afectó a unos 8,5 millones de dispositivos Windows, menos del 1 % del total. Mac y Linux no se vieron afectados. La causa fue un fallo de software de CrowdStrike: la plantilla definía 21 parámetros, el sensor proporcionaba 20 y la lectura del parámetro faltante bloqueó el sistema.
