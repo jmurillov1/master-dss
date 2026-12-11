@@ -7,7 +7,7 @@ El login de un programa Java permite entrar sin una contraseña válida.
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Workshop%203%20-%20SQL%20Injection.pdf) |
-| Informe | [MD](report-workshop3-sql.md) |
+| Informe | [MD](report-workshop3-sql.md) · [Word](DSS_Taller03_Grupo01.docx) · [PDF](DSS_Taller03_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](3.8.1_sql_injections) |
 
 ## Resumen del informe
