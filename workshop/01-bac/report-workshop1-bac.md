@@ -155,24 +155,23 @@ Severidad en este laboratorio: media-alta. El alcance es acotado (estadísticas)
 
 | Propiedad | Justificación |
 |---|---|
-| Confidencialidad | `GET /statistics/data?user=userLab2` entrega datos de `userLab2` a otro usuario (§4a). |
+| Confidencialidad | `GET /statistics/data?user=userLab2` entrega datos de `userLab2` a otro usuario (§4a). El servidor no aplica la regla "cada usuario accede solo a sus datos". |
 | Integridad | `POST /game` con `user=userLab2` modifica registros ajenos: pasaron de 2 a 7 juegos sin su participación (§4b). |
-| Autorización | La regla "cada usuario accede solo a sus datos" no se aplica en el servidor. |
 | Trazabilidad | Los datos cambiados quedan a nombre de `userLab2` aunque la acción vino de `userLab1`. |
 | Disponibilidad (secundaria) | Sin límite de tasa, la automatización (`evil.sh`) puede llenar el sistema de datos falsos. |
 
 ## 7. Principios de diseño incumplidos
 
-Referencia: principios de Saltzer y Schroeder y OWASP Secure Design Principles.
+Principios de diseño seguro de la clase (con referencia a Saltzer y Schroeder y a OWASP Secure Design Principles).
 
 | Principio | Cómo se incumple |
 |---|---|
-| Mediación completa | Se valida el token, pero no que el sujeto pueda acceder al recurso pedido (`user`). |
-| Denegar por defecto | Si `user` no coincide con la sesión, el servidor permite en lugar de denegar. |
-| Mínimo privilegio | Todo usuario autenticado puede leer y escribir los datos de todos los demás. |
-| No confiar en la entrada del cliente | La identidad del recurso viene de un parámetro editable y de un front que decodifica el JWT. |
-| Separación entre autenticación y autorización | `verifyJWT` solo autentica. No existe una capa de autorización. |
-| No seguridad por oscuridad | Se suponía que nadie conocería otros nombres de usuario, pero son enumerables. |
+| Seguridad por defecto | Si `user` no coincide con la sesión, el servidor permite en lugar de denegar. |
+| Privilegios mínimos | Todo usuario autenticado puede leer y escribir los datos de todos los demás. |
+| Validación de datos de entrada | Se valida el token, pero no que el sujeto pueda acceder al recurso pedido: la identidad viene de un parámetro editable (`user`) y de un front que decodifica el JWT. |
+| Defensa en profundidad | No hay una segunda barrera, como el registro de accesos rechazados o un límite de tasa. |
+| Separación de funciones | `verifyJWT` solo autentica. No existe una capa de autorización. |
+| Evitar la seguridad por oscuridad | Se suponía que nadie conocería otros nombres de usuario, pero son enumerables. |
 
 ## 8. Mitigación
 
