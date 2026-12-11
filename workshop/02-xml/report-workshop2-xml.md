@@ -1,7 +1,8 @@
 # Taller 2: XML Injection bomb attacks (Coercive Parsing)
 
-A02:2025 – Security Misconfiguration + A05:2025 – Injection
+A02:2025 Security Misconfiguration + A05:2025 Injection
 Ejercicio: `3.8.4_XML_Injections/Exercise_One`
+Repositorio: [github.com/jmurillov1/master-dss/workshop/02-xml](https://github.com/jmurillov1/master-dss/tree/main/workshop/02-xml)
 
 ## Infografía
 
@@ -10,16 +11,14 @@ Ejercicio: `3.8.4_XML_Injections/Exercise_One`
 ## 1. Introducción
 
 El ejercicio entrega un parser XML en Java (`xmlParser.java`, con `SAXParserFactory`/`XMLReader`) sin
-ningún límite de procesamiento configurado. Un *coercive parsing attack* le da a ese parser un archivo
-con etiquetas anidadas a mucha profundidad y sin cerrar. El parser intenta seguir ese anidamiento hasta
-agotar la memoria del proceso; el propio enunciado del taller advierte que puede afectar a toda la
-máquina, no solo al proceso.
+límites de procesamiento. Un *coercive parsing attack* le da un archivo con etiquetas anidadas a gran
+profundidad y sin cerrar; el parser sigue el anidamiento hasta agotar la memoria del proceso. El enunciado
+advierte que puede afectar a toda la máquina.
 
 ## 2. Preparación del ambiente
 
-Repositorio git local en `workshop/02-xml/3.8.4_XML_Injections/` (commit inicial con el material oficial
-del taller). Trabajo todo en la terminal de la máquina virtual de VirtualBox del taller
-(`security-exercises-s2021-finalcheck`), dentro de `~/Desktop/EXERCISES/3.8.4_XML_Injections/Exercise_One`.
+Todo se ejecuta en la terminal de la máquina virtual de VirtualBox del taller
+(`security-exercises-s2021-finalcheck`), en `~/Desktop/EXERCISES/3.8.4_XML_Injections/Exercise_One`.
 
 ```
 $ cd 3.8.4_XML_Injections/Exercise_One
@@ -60,21 +59,21 @@ xmlReader.setContentHandler(new MyContentHandler());
 xmlReader.parse(new InputSource(args[0]));
 ```
 
-`SAXParserFactory.newInstance()` se usa con su configuración por defecto: sin procesamiento seguro,
-sin límite de profundidad de anidamiento, sin límite de expansión de entidades ni de atributos. El parser
-confía en que el archivo de entrada es razonable y le dedica toda la memoria que pida.
+`SAXParserFactory.newInstance()` se usa con su configuración por defecto: sin procesamiento seguro y sin
+límites de profundidad, de expansión de entidades ni de atributos. El parser le dedica toda la memoria
+que el archivo pida.
 
 ### 3.1 Desde la perspectiva de cada actor
 
 | Actor | Cómo percibe/encuentra la vulnerabilidad |
 |---|---|
-| Atacante | No necesita credenciales ni acceso al código: le basta con que el sistema acepte y procese un archivo XML que él controla (subida de archivo, documento adjunto, respuesta de otro servicio). Generar el archivo malicioso es trivial (un bucle que imprime etiquetas de apertura). |
-| Operador/desarrollador del servicio | Usó una librería estándar (`javax.xml.parsers`) confiando en que es segura por defecto. No hay ninguna validación previa del tamaño o la estructura del archivo antes de pasarlo al parser. |
-| Otros procesos del mismo host | No participan en la decisión de aceptar el archivo, pero comparten CPU y memoria con el proceso que lo analiza. |
+| Atacante | Le basta con que el sistema procese un XML que él controla (subida, adjunto, respuesta de otro servicio). No necesita credenciales y el archivo se genera con un bucle que imprime etiquetas de apertura. |
+| Operador/desarrollador | Usó una librería estándar (`javax.xml.parsers`) asumiendo que es segura por defecto y no valida el tamaño ni la estructura antes de parsear. |
+| Otros procesos del host | No deciden aceptar el archivo, pero comparten CPU y memoria con el proceso que lo analiza. |
 
 ## 4. Explotación
 
-Prueba con un archivo válido, `books.xml` (depende únicamente del contenido, no hay nada malicioso):
+Prueba con un archivo válido, `books.xml`:
 
 ```
 $ java xmlParser books.xml
@@ -83,7 +82,7 @@ endElement:"book".
 endElement:"bookstore".
 ```
 
-Ataque contra `largeFile.xml`, con la JVM a su configuración por defecto (sin acotar el heap a mano):
+Ataque contra `largeFile.xml`, con la JVM por defecto:
 
 ```
 $ java xmlParser largeFile.xml
@@ -106,27 +105,26 @@ Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
   <em>Captura 2: terminal mostrando el OutOfMemoryError tras procesar largeFile.xml</em>
 </p>
 
-El proceso abrió más de 5,4 millones de las 80 millones de etiquetas del archivo (el último `startElement`
-impreso fue `A5437931`) antes de agotar el heap y morir con `OutOfMemoryError`. La guía original del
-taller advierte que, además, puede "bloquear la computadora" antes de que aparezca ese error.
+El proceso abrió más de 5,4 millones de las 80 millones de etiquetas (el último `startElement` fue
+`A5437931`) y murió con `OutOfMemoryError` al agotar el heap. La guía del taller advierte que además puede
+"bloquear la computadora".
 
 ## 5. Impacto
 
 | Actor | Impacto |
 |---|---|
-| Operador del servicio | El proceso que usa el parser se cae (`OutOfMemoryError`) o deja de responder mientras agota memoria y CPU. Si es un servicio que atiende más de un cliente, cualquier archivo XML de un cliente puede tumbar a todos los demás. |
-| Atacante | Con un solo archivo, generado con un script trivial, logra una denegación de servicio, sin necesitar autenticarse ni explotar lógica de negocio. |
-| Otros usuarios/procesos del host | Mientras el proceso agota memoria, compite por los mismos recursos del sistema operativo; la guía original señala que puede terminar afectando a toda la máquina, no solo al proceso que hizo el parsing. |
+| Operador del servicio | El proceso del parser se cae (`OutOfMemoryError`) o deja de responder. Si atiende a varios clientes, el XML de uno puede tumbar a todos. |
+| Atacante | Con un solo archivo logra una denegación de servicio, sin autenticarse ni explotar lógica de negocio. |
+| Otros usuarios/procesos del host | Compiten por los mismos recursos mientras el proceso agota la memoria; según la guía, puede afectar a toda la máquina. |
 
-Severidad: alta para disponibilidad. El costo de construir el ataque es mínimo (un archivo de texto) frente
-al impacto (caída del servicio o de la máquina completa).
+Severidad: alta para disponibilidad. Construir el ataque cuesta un archivo de texto; el impacto es la caída del servicio o de la máquina.
 
 ## 6. Propiedades del software vulneradas
 
 | Propiedad | Justificación |
 |---|---|
 | Disponibilidad (proceso) | Un solo archivo agota el heap del proceso Java y lo termina con `OutOfMemoryError` (§4). |
-| Disponibilidad (sistema anfitrión) | La guía del taller advierte que analizar `largeFile.xml` "puede bloquear la computadora": el consumo de recursos no queda contenido al proceso que hizo el parsing, compromete a la máquina que lo aloja. |
+| Disponibilidad (sistema anfitrión) | La guía advierte que analizar `largeFile.xml` "puede bloquear la computadora": el consumo no queda contenido en el proceso. |
 
 ## 7. Principios de diseño incumplidos
 
@@ -134,20 +132,20 @@ Referencia: principios de Saltzer y Schroeder y OWASP Secure Design Principles.
 
 | Principio | Cómo se incumple |
 |---|---|
-| Validar la entrada / fail-safe defaults | El parser se configura con los valores por defecto de `SAXParserFactory`, que no imponen ningún límite de tamaño, profundidad o complejidad antes de empezar a consumir recursos. |
-| Economía de mecanismo | Se usa un parser de propósito general con todas sus capacidades habilitadas (DOCTYPE, entidades externas, anidamiento ilimitado) para una tarea que no las necesita, ampliando la superficie de ataque sin necesidad. |
-| Defensa en profundidad | No existe una segunda barrera (un timeout, un límite de memoria del proceso) que contenga el daño si el parser decide procesar un archivo peligroso. |
+| Validar la entrada / fail-safe defaults | Se usan los valores por defecto de `SAXParserFactory`, sin límites de tamaño, profundidad ni complejidad. |
+| Economía de mecanismo | Parser de propósito general con todo habilitado (DOCTYPE, entidades externas, anidamiento ilimitado) para una tarea que no lo necesita. |
+| Defensa en profundidad | No hay una segunda barrera (timeout, límite de memoria) que contenga el daño. |
 
 ## 8. Técnicas de mitigación según marco de referencia
 
-Marco: OWASP XML External Entity (XXE) Prevention Cheat Sheet (configuración seguro de `SAXParserFactory`
-y límites JAXP) y CWE-400 (Uncontrolled Resource Consumption), que recomienda acotar con un tiempo
-máximo cualquier operación sobre datos no confiables.
+Marco: OWASP XML External Entity (XXE) Prevention Cheat Sheet (configuración segura de `SAXParserFactory`
+y límites JAXP) y CWE-400 (Uncontrolled Resource Consumption), que recomienda acotar con un tiempo máximo
+cualquier operación sobre datos no confiables.
 
 | # | Técnica | Marco | Por qué mitiga |
 |---|---|---|---|
-| 1 | Límites de procesamiento JAXP fijados **antes** de crear el parser (profundidad máxima de anidamiento, expansión de entidades, tamaño total de entidades, atributos por elemento), `FEATURE_SECURE_PROCESSING`, y deshabilitar DOCTYPE/entidades externas | OWASP XXE Prevention Cheat Sheet | El parser rechaza el archivo en cuanto se excede un límite razonable, en vez de seguir intentando construir una estructura de millones de niveles. |
-| 2 | Aislar el parsing en un hilo separado, con el hilo principal esperando un máximo de 10 segundos (`join(TIMEOUT_MS)`) | CWE-400 / buena práctica de acotar toda operación sobre entrada no confiable con un tiempo límite | Defensa en profundidad: si por algún motivo el hardening de JAXP no detiene un archivo malicioso (p. ej. un parser mal configurado en otra parte del sistema), el proceso principal recupera el control igual, en vez de quedarse bloqueado indefinidamente. |
+| 1 | Límites de procesamiento JAXP fijados **antes** de crear el parser (profundidad máxima de anidamiento, expansión de entidades, tamaño total de entidades, atributos por elemento), `FEATURE_SECURE_PROCESSING`, y deshabilitar DOCTYPE/entidades externas | OWASP XXE Prevention Cheat Sheet | El parser rechaza el archivo al exceder el límite, en vez de construir millones de niveles. |
+| 2 | Aislar el parsing en un hilo separado, con el hilo principal esperando un máximo de 10 segundos (`join(TIMEOUT_MS)`) | CWE-400 | Defensa en profundidad: si los límites JAXP no detienen el archivo (p. ej. un parser mal configurado en otra parte), el proceso principal recupera el control. |
 
 ## 9. Implementación de la mitigación
 
@@ -185,23 +183,19 @@ parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entitie
   <em>Captura 3: Mitigation/xmlParser.java abierto en nano, con los limites JAXP recien agregados antes de construir el parser</em>
 </p>
 
-Las propiedades `jdk.xml.*` deben fijarse **antes** de crear el `XMLReader`
-(`SAXParserFactory.newSAXParser().getXMLReader()`): Xerces las lee una sola vez al construirse, así que
-fijarlas después no tiene ningún efecto.
+Las propiedades `jdk.xml.*` deben fijarse **antes** de crear el `XMLReader`: Xerces las lee una sola vez al
+construirse y fijarlas después no tiene efecto.
 
-Los valores elegidos (profundidad máxima 64, 100 expansiones de entidad, 100.000 bytes de entidades
-totales, 50 atributos por elemento) dejan pasar sin problema a `books.xml`, con una profundidad real de 4
-niveles y sin entidades, y rechazan de inmediato cualquier archivo con un anidamiento muy por encima de
-lo normal para un documento real, como `largeFile.xml`.
+Con estos valores (profundidad 64, 100 expansiones de entidad, 100.000 bytes de entidades, 50 atributos) pasa
+`books.xml` (profundidad 4, sin entidades) y se rechaza `largeFile.xml`.
 
-Las capturas de la sección 10 son de una versión un poco anterior de este archivo, antes de agregar las
-trazas `[mitigacion]` y el `try/catch` que se ven arriba: muestran el `OutOfMemoryError` y el
-`SAXParseException` sin capturar, con su traza completa. El comportamiento de fondo es el mismo: los
-límites JAXP cortan el archivo malicioso antes de que se agote el heap.
+Las capturas de la sección 10 son de una versión anterior del archivo, sin las trazas `[mitigacion]` ni el
+`try/catch` del código de arriba; el comportamiento es el mismo y muestran el `SAXParseException` sin
+capturar, con su traza completa.
 
 ## 10. Pruebas de seguridad
 
-Compilación y prueba con el archivo válido (debe seguir funcionando igual que antes de la mitigación):
+Compilación y prueba con el archivo válido (debe funcionar igual que antes):
 
 ```
 $ cd Mitigation && make
@@ -242,33 +236,16 @@ JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" 
   <em>Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError</em>
 </p>
 
-El archivo de 905 MB se rechaza al llegar al elemento número 64, citando el límite configurado (el 64
-que fijamos, no el 100 que trae el JDK por defecto), sin que el heap llegue a agotarse. El rechazo sale
-como una excepción no capturada (`SAXParseException` con su traza completa), así que el hardening de
-JAXP corta el ataque antes de que el hilo con timeout (técnica 2) tenga que intervenir.
+El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado (64, no el 100 por defecto
+del JDK), sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2).
 
 ## 11. Conclusiones y recomendaciones
 
-El parser vulnerable confiaba en que cualquier archivo XML de entrada era razonable y le dedicaba
-recursos sin límite. Eso convirtió un archivo de texto trivial de generar en una denegación de servicio
-completa del proceso, y según la guía, potencialmente de la máquina. La causa no fue un error de lógica
-sino una configuración insegura por omisión: `SAXParserFactory.newInstance()` no impone ningún límite
-salvo que se le pida explícitamente.
+El parser vulnerable dedicaba recursos sin límite a cualquier XML, por lo que un archivo de texto trivial
+provocó la denegación de servicio del proceso y, según la guía, potencialmente de la máquina. La causa es
+una configuración insegura por omisión: `SAXParserFactory.newInstance()` no impone límites si no se piden.
 
-La corrección combinó dos técnicas independientes: límites de procesamiento JAXP fijados antes de
-construir el parser (que cortan el ataque en cuanto se excede el límite configurado) y un hilo con
-timeout de 10 segundos como respaldo. Se recomienda aplicar esta misma disciplina (límites explícitos +
-timeout) a cualquier parser que procese datos de un origen no confiable, sea XML, JSON o cualquier otro
-formato, en vez de asumir que la configuración por defecto de la librería ya es segura.
-
-## Evidencia capturada
-
-Las capturas están en `workshop/02-xml/evidence/`:
-
-1. `01-make-vulnerable.png`: terminal con `make` compilando la versión vulnerable (§2).
-2. `02-oom-attack.png`: terminal mostrando el `OutOfMemoryError` al procesar `largeFile.xml` (§4).
-3. `03-mitigation-code.png`: código de `Mitigation/xmlParser.java` con los límites JAXP recién
-   agregados (§9).
-4. `04-books-test-ok.png`: `books.xml` procesado correctamente después de la mitigación (§10).
-5. `05-largefile-rejected.png`: `largeFile.xml` rechazado al llegar al límite de profundidad
-   configurado, sin `OutOfMemoryError` (§10).
+La corrección combina límites JAXP fijados antes de construir el parser, que cortan el ataque al
+excederlos, y un hilo con timeout de 10 segundos como respaldo. Se recomienda aplicar límites explícitos y
+timeout a cualquier parser de datos no confiables (XML, JSON u otro), sin asumir que el valor por defecto de
+la librería es seguro.

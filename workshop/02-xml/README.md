@@ -1,4 +1,4 @@
-# Taller 2: Bomba XML (coercive parsing) — A02:2025 Security Misconfiguration + A05:2025 Injection
+# Taller 2: Bomba XML (coercive parsing), A02:2025 Security Misconfiguration + A05:2025 Injection
 
 Un archivo XML con anidamiento extremo agota la memoria de un parser Java sin límites.
 
@@ -7,7 +7,7 @@ Un archivo XML con anidamiento extremo agota la memoria de un parser Java sin l�
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Workshop%202%20-%20XML%20Injection%20bomb%20attacks.pdf) |
-| Informe | [MD](report-workshop2-xml.md) |
+| Informe | [MD](report-workshop2-xml.md) · [Word](DSS_Taller02_Grupo01.docx) · [PDF](DSS_Taller02_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](3.8.4_XML_Injections) |
 
 ## Resumen del informe
