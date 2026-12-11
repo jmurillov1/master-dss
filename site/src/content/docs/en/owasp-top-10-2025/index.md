@@ -30,7 +30,7 @@ OWASP (*Open Web Application Security Project*) is a non-profit foundation worki
 | A09 | Logging & Alerting Failures | [View](a09-logging-alerting-failures/) |
 | A10 | Mishandling of Exceptional Conditions | [View](a10-mishandling-exceptional-conditions/) |
 
-Pages A01 to A05 are the most detailed; A06 to A10 are short and rely on the [ASVS mapping](../unit-2/security-requirements-asvs/).
+Each page includes 2025 metrics, CWEs, how to prevent it and an attack scenario. To relate them to ASVS, see the [mapping](../unit-2/security-requirements-asvs/); for real attack vectors, see [vectors and trends](../unit-1/attack-vectors/).
 
 ## Changes between 2021 and 2025
 

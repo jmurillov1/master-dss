@@ -33,3 +33,7 @@ description: Terms and acronyms used on this site.
 | **STRIDE** | Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege. |
 | **XSS** | *Cross-Site Scripting* (`CWE-79`). |
 | **XXE** | *XML External Entity* (`CWE-611`). |
+| **MFA** | Multi-factor authentication. |
+| **Credential stuffing** | Automated use of credentials leaked from other sites. |
+| **SIEM** | Platform that centralizes and correlates security logs. |
+| **Fail-closed / fail-open** | On error, deny (safe) / allow (unsafe). |

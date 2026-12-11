@@ -33,3 +33,7 @@ description: Términos y siglas usados en este sitio.
 | **STRIDE** | Spoofing, Tampering, Repudiation, Information disclosure, DoS, Elevation of privilege. |
 | **XSS** | *Cross-Site Scripting* (`CWE-79`). |
 | **XXE** | *XML External Entity* (`CWE-611`). |
+| **MFA** | Autenticación multifactor. |
+| **Credential stuffing** | Uso automatizado de credenciales filtradas en otros sitios. |
+| **SIEM** | Plataforma que centraliza y correlaciona registros de seguridad. |
+| **Fail-closed / fail-open** | Ante un error, denegar (seguro) / permitir (inseguro). |
