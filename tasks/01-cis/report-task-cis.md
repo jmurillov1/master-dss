@@ -77,7 +77,7 @@ Todas son de evaluación automatizada. El apéndice *Change History* de la v3.0.
 ### 1.5 Pasos de aplicación
 
 1. **Preparación.** Respaldar `/etc/pam.d` y `/etc/security` y mantener una sesión root abierta en otra terminal: un error de sintaxis en PAM puede impedir iniciar sesión.
-2. **Auditoría inicial.** Se comprueban los cuatro controles con los comandos del benchmark. En una imagen limpia de Ubuntu 20.04.6 ninguno pasa.
+2. **Auditoría inicial.** Se comprueban los cuatro controles con comprobaciones basadas en las auditorías del benchmark (`lab/audit-cis-v3.sh`). En una imagen limpia de Ubuntu 20.04.6 ninguno pasa.
 3. **Parámetros** en `/etc/security/faillock.conf`: `deny = 5`, `unlock_time = 900`, `fail_interval = 900`, `even_deny_root`, `root_unlock_time = 60`.
 4. **Activación** con `pam-auth-update --enable faillock` y `pam-auth-update --enable faillock_notify`, el método que exige la v3.0.0 (el sistema ordena las líneas de PAM).
 5. **Verificación y administración:** `faillock --user <usuario>` muestra los fallos y `faillock --user <usuario> --reset` desbloquea.
@@ -103,6 +103,8 @@ Se probó en un contenedor Docker con Ubuntu 20.04.6 y `pamtester` (carpeta [`la
 | 5.3.3.1.3 | FAIL | PASS |
 
 Una primera versión de la edición manual (método alternativo) tenía una línea mal escrita que bloqueaba incluso la contraseña correcta. La evidencia está en `lab/evidence/error-wrong-jump.txt`; se corrigió antes de dar por buena la configuración.
+
+`even_deny_root` y `root_unlock_time` se configuraron, pero la prueba de bloqueo se hizo con una cuenta de usuario normal; el bloqueo de root no se probó.
 
 ### 1.7 Segunda recomendación para PAM: calidad e historial de contraseñas
 
