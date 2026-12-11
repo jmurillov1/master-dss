@@ -95,4 +95,4 @@ La autenticación no reemplaza a la autorización. Conviene eliminar el parámet
 
 ## Notas
 
-La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Tras el parche solo se verificó el `GET`; el `POST` usa la misma comprobación pero no se repitió. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
