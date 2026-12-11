@@ -1,4 +1,4 @@
-# Taller 3: Inyección SQL
+# Taller 3: Inyección SQL (A05:2025 Injection)
 
 El login de un programa Java permite entrar sin una contraseña válida.
 
@@ -18,9 +18,31 @@ La contraseña `' OR '1'='1` hace que la condición siempre sea verdadera, inclu
 
 La corrección usa `PreparedStatement` y valida el nombre de usuario con una lista blanca.
 
+## OWASP, propiedades y principios (detalle en el informe, §6 y §7)
+
+### OWASP Top 10:2025
+
+| Categoría | Nota |
+| --- | --- |
+| A05 – Inyección | 37 CWEs mapeadas, incluye `CWE-89` (SQL Injection). Máxima tasa de incidencia 13.77 %. |
+
+### Propiedades del software seguro vulneradas
+
+| Propiedad | Justificación |
+| --- | --- |
+| Confidencialidad | Con `UNION SELECT` se podría leer la tabla completa de usuarios, incluidas las contraseñas. |
+| Integridad | El login se evade por completo: se actúa con una identidad no verificada, sin la contraseña real ni, en algunos casos, un usuario real. |
+
+### Principios de diseño seguro incumplidos
+
+| Principio | Cómo lo restaura el parche |
+| --- | --- |
+| Validación de datos de entrada | No había ninguna validación de lo que el usuario escribe antes de usarlo para construir la consulta. El parche usa `PreparedStatement` (el valor viaja siempre como dato, nunca como texto SQL) y valida el usuario contra una lista blanca. |
+| Defensa en profundidad | No existía ninguna otra barrera que frenara la inyección si la construcción de la consulta fallaba. La lista blanca ahora actúa como segunda capa. |
+
 ## Infografía
 
-![Infografía de taller 3](infograf%C3%ADa.png)
+![Infografía de taller 3](infographic.png)
 
 ## Diagramas por pregunta
 

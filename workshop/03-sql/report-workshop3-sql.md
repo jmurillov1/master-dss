@@ -5,7 +5,7 @@ Ejercicio: `3.8.1_sql_injections`
 
 ## Infografía
 
-![Infografía resumen](infograf%C3%ADa.png)
+![Infografía resumen](infographic.png)
 
 ## 1. Introducción
 
