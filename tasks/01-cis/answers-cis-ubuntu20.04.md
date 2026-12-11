@@ -1,5 +1,9 @@
 # CIS Ubuntu Linux 20.04 LTS: múltiples intentos fallidos de inicio de sesión
 
+## Infografía
+
+![Infografía resumen](infograf%C3%ADa.png)
+
 ## 1. Requerimiento
 
 Se pide:
