@@ -11,6 +11,10 @@ Un comentario con un script se ejecuta en el navegador de cualquier visitante.
 | Aplicación corregida | [Carpeta](comment-killer) |
 | Capturas de evidencia | [Carpeta](evidence) |
 
+## Enunciado
+
+Diapositiva "Taller: SQL Injection, XML Injection y XSS". Tres fases: identificar las vulnerabilidades, explotar las vulnerabilidades y corregir.
+
 ## Resumen del informe
 
 `Comment.js` toma el texto de cada comentario y lo ejecuta con `eval()`, aunque React ya lo mostraba escapado.
