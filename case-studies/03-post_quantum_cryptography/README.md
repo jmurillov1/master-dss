@@ -9,6 +9,10 @@ El caso plantea dos situaciones sobre la transición a criptografía resistente 
 | Enunciado: base de conocimiento y preguntas | [PDF](Caso%203%20-%20Criptografia%20post-cuantica.pdf) |
 | Solución | [PDF](DSS_Caso_03_Grupo01.pdf) · [Word](DSS_Caso_03_Grupo01.docx) |
 
+## Enunciado
+
+Diapositiva "Caso de estudio 3: Criptografía post-cuántica". Planteamiento: el gobierno de Estados Unidos pidió que las organizaciones cambien sus sistemas a los nuevos algoritmos de NIST, que resisten a las computadoras cuánticas, y que lo hagan cuanto antes; las empresas firmaron para apoyar el cambio. Fases: Interpretación de datos y Análisis de decisión. El detalle de las preguntas está en el PDF del caso de la carpeta.
+
 ## Resumen del informe
 
 El banco regional tiene 1,8 millones de clientes, certificados RSA-2048 y datos hipotecarios que debe conservar 20 años. Con 5 años de migración, la regla de Mosca (`x + y > z`) da 25 años, así que hay riesgo en cualquier escenario con z menor que 25 y no conviene esperar hasta 2030. Solo está inventariado el 60 % de los servicios.
