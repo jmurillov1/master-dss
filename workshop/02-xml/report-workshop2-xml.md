@@ -3,6 +3,10 @@
 A02:2025 – Security Misconfiguration + A05:2025 – Injection
 Ejercicio: `3.8.4_XML_Injections/Exercise_One`
 
+## Infografía
+
+![Infografía resumen](infograf%C3%ADa.png)
+
 ## 1. Introducción
 
 El ejercicio entrega un parser XML en Java (`xmlParser.java`, con `SAXParserFactory`/`XMLReader`) sin
