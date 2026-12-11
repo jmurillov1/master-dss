@@ -11,6 +11,13 @@ Pasos para aplicar en Ubuntu 20.04 la recomendación CIS ante intentos fallidos 
 | Laboratorio en Docker | [Carpeta](lab) |
 | Capturas | [Carpeta](screenshots) |
 
+## Enunciado
+
+Diapositiva "Tarea 1: Implementación de CIS Benchmarks". Preguntas:
+
+1. ¿Cuáles son los pasos para aplicar la recomendación CIS para múltiples intentos fallidos de inicio de sesión en Ubuntu Linux? Indique la versión de CIS Benchmark utilizada y la recomendación específica para Ubuntu Linux 20.04.
+2. ¿Qué otra recomendación usted sugeriría implementar al PAM (Pluggable Authentication Modules)?
+
 ## Resumen del informe
 
 Se toma el benchmark CIS Ubuntu Linux 20.04 LTS v3.0.0. El bloqueo se aplica con `pam_faillock` (controles 5.3.2.2 y 5.3.3.1.1 a 5.3.3.1.3).
