@@ -39,6 +39,8 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
 <p align="center">
   <img src="evidence/02-two-users-login.png" alt="Captura 2: registro y login de los dos usuarios en Firefox" width="700">
   <br>
+  <img src="evidence/02-1-two-users-login.png" alt="Captura 3: registro y login de los dos usuarios en Firefox" width="700">
+  <br>
   <em>Captura 2: registro y login de los dos usuarios en Firefox</em>
 </p>
 
