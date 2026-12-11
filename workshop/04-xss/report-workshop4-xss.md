@@ -87,13 +87,7 @@ cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a3/comment-killer/ev
 go run main.go
 ```
 
-<p align="center">
-  <img src="evidence/04-evil-api-running.png" alt="Captura 4: `evil-api` corriendo en el puerto 9051" width="700">
-  <br>
-  <em>Captura 4: `evil-api` corriendo en el puerto 9051</em>
-</p>
-
-En el campo de comentarios se pega el payload del PDF:
+El servidor queda escuchando en el puerto 9051 (visible en la Captura 5). En el campo de comentarios se pega el payload del PDF:
 
 ```html
 <script>
@@ -109,14 +103,14 @@ En el campo de comentarios se pega el payload del PDF:
 Al recargar la página (o abrirla en otra pestaña, como otro usuario) aparece el diálogo pidiendo el correo.
 
 <p align="center">
-  <img src="evidence/05-email-prompt.png" alt="Captura 5: diálogo `prompt()` pidiendo el correo" width="700">
+  <img src="evidence/04-email-prompt.png" alt="Captura 4: diálogo `prompt()` pidiendo el correo" width="700">
   <br>
-  <em>Captura 5: diálogo `prompt()` pidiendo el correo</em>
+  <em>Captura 4: diálogo `prompt()` pidiendo el correo</em>
 </p>
 <p align="center">
-  <img src="evidence/06-evil-api-email-received.png" alt="Captura 6: terminal de `evil-api` con el correo recibido" width="700">
+  <img src="evidence/05-evil-api-email-received.png" alt="Captura 5: terminal de `evil-api`, escuchando en el puerto 9051, con el correo recibido" width="700">
   <br>
-  <em>Captura 6: terminal de `evil-api` con el correo recibido</em>
+  <em>Captura 5: terminal de `evil-api` (puerto 9051) con el correo recibido</em>
 </p>
 
 Un visitante que solo quería leer el blog termina enviando un dato suyo a un servidor ajeno al sitio.
@@ -190,57 +184,30 @@ cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a3/comment-killer
 docker-compose -f deployments/docker-compose.yml -p secdevlabs up -d --build app
 ```
 
-<p align="center">
-  <img src="evidence/07-edited-code.png" alt="Captura 7: código editado (`Comment.js` e `index.html`)" width="700">
-  <br>
-  <em>Captura 7: código editado (`Comment.js` e `index.html`)</em>
-</p>
-
 ## 9. Pruebas de seguridad empleadas para validar la corrección
 
-Sin borrar los comentarios maliciosos guardados en la sección 3, se recarga la página y se repite lo mismo:
+Sin borrar los comentarios maliciosos guardados en la sección 3, se recarga la página:
 
 <p align="center">
-  <img src="evidence/08-after-no-dialog.png" alt="Captura 8: página cargando normal tras el parche, sin diálogo; el comentario malicioso se ve como texto plano" width="700">
+  <img src="evidence/06-after-no-dialog.png" alt="Captura 6: página cargando normal tras el parche, sin diálogo; el comentario malicioso se ve como texto plano" width="700">
   <br>
-  <em>Captura 8: página cargando normal tras el parche, sin diálogo; el comentario malicioso se ve como texto plano</em>
-</p>
-<p align="center">
-  <img src="evidence/09-evil-api-no-new-lines.png" alt="Captura 9: terminal de `evil-api` sin líneas nuevas tras recargar varias veces" width="700">
-  <br>
-  <em>Captura 9: terminal de `evil-api` sin líneas nuevas tras recargar varias veces</em>
-</p>
-<p align="center">
-  <img src="evidence/10-console-no-csp-errors.png" alt="Captura 10: consola de Firefox (F12) sin errores de CSP" width="700">
-  <br>
-  <em>Captura 10: consola de Firefox (F12) sin errores de CSP</em>
+  <em>Captura 6: tras el parche la página carga sin diálogo y el comentario malicioso se ve como texto plano</em>
 </p>
 
-| Prueba | Antes | Después |
-|---|---|---|
-| Diálogo al cargar la página | aparece `alert`/`prompt` sin interacción | no aparece ningún diálogo |
-| Terminal de `evil-api` al recargar | recibe el correo ingresado | sin nuevas líneas |
-| `GET /comments` | devuelve el payload sin cambios | el comentario malicioso sigue ahí, pero se muestra como texto plano |
+| Prueba | Antes | Después | Evidencia |
+|---|---|---|---|
+| Diálogo al cargar la página | aparece `alert`/`prompt` sin interacción | no aparece ningún diálogo | Capturas 3, 4 y 6 |
+| Comentario malicioso guardado | se ejecuta | sigue guardado, pero se muestra como texto plano | Captura 6 |
+| Envío del correo a `evil-api` | llega (Captura 5) | no se capturó la terminal de `evil-api` tras el parche | Sin captura |
+
+Como el `eval()` ya no se ejecuta, el `prompt()` no aparece y el `fetch` hacia `evil-api` nunca se alcanza. La
+Content-Security-Policy se aplicó, pero su efecto no se probó por separado: la corrección verificada es la
+eliminación del `eval()`.
 
 ## 10. Conclusiones y recomendaciones
 
 1. El código ejecuta con `eval()` el texto de cualquier comentario y deshace el escape automático de React. Un sanitizador adicional no habría servido mientras el `eval()` siguiera ahí.
 2. La víctima solo tiene que cargar la página: el comentario se ejecuta al listar los comentarios existentes.
-3. Se confirmaron dos consecuencias, con evidencia antes y después del parche: bloqueo del render por el diálogo nativo (disponibilidad) y exfiltración de datos a un servidor externo (confidencialidad).
-4. Eliminar el `eval()` basta para detener el ataque. La Content-Security-Policy es una segunda capa por si se reintroduce un sink parecido.
-5. Recomendación: una prueba automatizada (como la de la sección 9) que falle si algún comentario se ejecuta como código.
-
-## Checklist de evidencia
-
-Capturas en `workshop/04-xss/evidence/`. Pendientes: 07, 09 y 10.
-
-- [x] `evidence/01-make-install.png`: `make install` terminado en la terminal.
-- [x] `evidence/02-blog-loaded.png`: blog cargado en Firefox.
-- [x] `evidence/03-alert-detected.png`: `alert(1)` disparándose solo.
-- [x] `evidence/04-evil-api-running.png`: `evil-api` corriendo (`go run main.go`).
-- [x] `evidence/05-email-prompt.png`: diálogo `prompt()` pidiendo el correo.
-- [x] `evidence/06-evil-api-email-received.png`: terminal de `evil-api` con el correo recibido.
-- [ ] `evidence/07-edited-code.png`: código editado (`Comment.js` e `index.html`).
-- [x] `evidence/08-after-no-dialog.png`: página cargando normal tras el parche, sin diálogo.
-- [ ] `evidence/09-evil-api-no-new-lines.png`: `evil-api` sin líneas nuevas tras el parche.
-- [ ] `evidence/10-console-no-csp-errors.png`: consola de Firefox sin errores de CSP.
+3. Se demostraron dos consecuencias antes del parche: bloqueo del render por el diálogo nativo (disponibilidad) y envío de datos a un servidor externo (confidencialidad). Tras el parche se verificó la ausencia del diálogo, no el tráfico hacia `evil-api`.
+4. Eliminar el `eval()` detiene la ejecución del comentario. La Content-Security-Policy es una segunda capa por si se reintroduce un sink parecido; falta probarla por separado.
+5. Recomendación: una prueba automatizada que falle si algún comentario se ejecuta como código, e incluir en ella la comprobación de que `evil-api` no recibe peticiones.

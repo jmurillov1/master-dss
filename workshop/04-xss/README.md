@@ -82,4 +82,4 @@ La corrección de más impacto es eliminar el `eval()`.
 
 ## Notas
 
-Faltan 3 de las 10 capturas que cita el informe (07, 09 y 10); hay que agregarlas en `evidence/` antes de entregar. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Tras el parche solo se verificó la ausencia del diálogo (Captura 6); no se capturó la terminal de `evil-api` ni el efecto de la CSP por separado. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
