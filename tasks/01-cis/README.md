@@ -6,7 +6,8 @@ Pasos para aplicar en Ubuntu 20.04 la recomendación CIS ante intentos fallidos 
 
 | Documento | Enlace |
 | --- | --- |
-| Respuestas | [MD](answers-cis-ubuntu20.04.md) |
+| Informe (para entregar, según rúbrica) | [MD](report-task-cis.md) · [Word](DSS_Tarea01_Grupo01.docx) · [PDF](DSS_Tarea01_Grupo01.pdf) |
+| Respuestas (detalle técnico completo) | [MD](answers-cis-ubuntu20.04.md) |
 | Laboratorio en Docker | [Carpeta](lab) |
 | Capturas | [Carpeta](screenshots) |
 
