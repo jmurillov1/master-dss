@@ -22,7 +22,7 @@ No se cumplieron la validación de entrada ni el error seguro, la defensa en pro
 
 ## Infografía
 
-![Infografía del caso 2](infograf%C3%ADa.png)
+![Infografía del caso 2](infographic.png)
 
 ## Diagramas por pregunta
 
