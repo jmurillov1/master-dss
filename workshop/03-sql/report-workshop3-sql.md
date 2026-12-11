@@ -17,7 +17,8 @@ objetivo es lograr un "Login Successful" sin conocer una contraseña válida, e 
 ## 2. Preparación del ambiente
 
 Todo se ejecuta en la terminal de la máquina virtual de VirtualBox del taller
-(`security-exercises-s2021-finalcheck`), en `~/Desktop/EXERCISES/3.8.1_sql_injections`.
+(`security-exercises-s2021-finalcheck`), en `~/Desktop/EXERCISES/3.8.1_sql_injections`. La VM se ejecuta
+en un equipo macOS, por lo que las capturas muestran el entorno de ese equipo alrededor de la VM.
 
 ```
 $ cd 3.8.1_sql_injections
@@ -113,17 +114,16 @@ Severidad: alta. El ataque cuesta una cadena de texto y evade por completo el co
 
 | Propiedad | Justificación |
 |---|---|
-| Autenticación | El login se evade: no hace falta la contraseña real ni, en algunos casos, un usuario real (§4). |
+| Integridad | El login se evade con una identidad no verificada: no hace falta la contraseña real ni, en algunos casos, un usuario real (§4). |
 | Confidencialidad | Con `UNION SELECT` se expone toda la tabla `USERS`, contraseñas incluidas. |
 
 ## 7. Principios de diseño incumplidos
 
-Referencia: principios de Saltzer y Schroeder y OWASP Secure Design Principles.
+Principios de diseño seguro de la clase (con referencia a Saltzer y Schroeder y a OWASP Secure Design Principles).
 
 | Principio | Cómo se incumple |
 |---|---|
-| Separación entre código y datos | Usuario y contraseña (datos) se insertan en el texto de la instrucción SQL (código). |
-| No confiar en la entrada del usuario | No se valida la entrada antes de construir la consulta. |
+| Validación de datos de entrada | No se valida la entrada antes de construir la consulta: usuario y contraseña (datos) se insertan en el texto de la instrucción SQL (código). |
 | Defensa en profundidad | No hay otra barrera (validación de formato, lista blanca) si falla la construcción de la consulta. |
 
 ## 8. Técnicas de mitigación según marco de referencia
@@ -168,12 +168,13 @@ if (!VALID_USERNAME.matcher(username).matches()) {
 
 ## 10. Pruebas de seguridad
 
-Tres pruebas seguidas en la misma sesión. La inyección del §4 en el campo password ahora falla:
+Tres pruebas seguidas en la misma sesión. La inyección del §4 en el campo password, escrita ahora sin espacios
+(`' OR '1'='1`, equivalente a la de §4), falla:
 
 ```
 $ java Main
 username: some_guy
-password: ' OR '1' = '1
+password: ' OR '1'='1
 Login Failure.
 ```
 
