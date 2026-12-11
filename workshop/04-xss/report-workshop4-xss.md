@@ -136,9 +136,8 @@ Un visitante que solo quería leer el blog termina enviando un dato suyo a un se
 
 | Principio | Cómo se incumple |
 |---|---|
-| No confiar en la entrada del usuario | Un comentario escrito por cualquiera se ejecuta como código de confianza. |
-| Output encoding | React ya escapa el texto en `Card.jsx`; `Comment.js` deshace esa protección ejecutando el mismo texto con `eval()`. |
-| Evitar funciones peligrosas | `eval()` ejecuta cualquier cadena; el linter de React (ESLint, regla `no-eval`) ya marcaba esta línea en el build. |
+| Validación de datos de entrada | Un comentario escrito por cualquiera se ejecuta como código de confianza. React ya escapa el texto en `Card.jsx`; `Comment.js` deshace esa protección ejecutando el mismo texto con `eval()`. |
+| Minimizar el área de ataque | `eval()` ejecuta cualquier cadena y no es necesario para mostrar comentarios; el linter de React (ESLint, regla `no-eval`) ya marcaba esta línea en el build. |
 | Defensa en profundidad | Ninguna otra capa (política de contenido, validación en el servidor) frenaba la ejecución. |
 
 ## 7. Técnicas de mitigación según marco de referencia
