@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-> The class notes do not detail metrics or CWEs for this category; this page only covers what they do say.
+> Short page: it covers the change from 2021 and how it relates to other topics on this site.
 
 - **Change from 2021:** a **new category** in 2025.
 - **What it covers:** errors that leave the system open or reveal internal information.

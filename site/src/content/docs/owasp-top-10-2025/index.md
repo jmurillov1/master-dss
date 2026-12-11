@@ -30,7 +30,7 @@ OWASP (*Open Web Application Security Project*) es una fundación sin fines de l
 | A09 | Logging & Alerting Failures | [Ver](a09-logging-alerting-failures/) |
 | A10 | Mishandling of Exceptional Conditions | [Ver](a10-mishandling-exceptional-conditions/) |
 
-Las fichas A01 a A05 siguen el detalle de los apuntes; A06 a A10 son más breves porque los apuntes las tratan sobre todo a través del [mapeo con ASVS](../unit-2/security-requirements-asvs/).
+Las fichas A01 a A05 son las más detalladas; A06 a A10 son breves y se apoyan en el [mapeo con ASVS](../unit-2/security-requirements-asvs/).
 
 ## Cambios entre 2021 y 2025
 

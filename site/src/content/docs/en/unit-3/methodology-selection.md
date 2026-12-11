@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-The methodologies in this unit ([SAMM](../owasp-samm/), [Correctness by Construction](../correctness-by-construction/), [Microsoft SDL](../microsoft-sdl/) and [DevSecOps](../devsecops-toolchain/)) are not interchangeable. To choose one:
+The methodologies in this section ([SAMM](../owasp-samm/), [Correctness by Construction](../correctness-by-construction/), [Microsoft SDL](../microsoft-sdl/) and [DevSecOps](../devsecops-toolchain/)) are not interchangeable. To choose one:
 
 1. Read the project's environment information.
 2. Do a comparative analysis of the methodologies.
@@ -14,7 +14,7 @@ The methodologies in this unit ([SAMM](../owasp-samm/), [Correctness by Construc
 
 ## What to look at in the environment
 
-The notes illustrate the criteria with a scenario: a state-owned fuel company wants software to record and report tanker truck control analyses. Facts that weigh in the decision:
+A scenario illustrates the criteria: a state-owned fuel company wants software to record and report tanker truck control analyses. Facts that weigh in the decision:
 
 - Similar software already exists in other areas and plants of the same industry.
 - There were no substantial changes in the practices or the analytical calculations, which are standardized by international and government regulations.
@@ -30,4 +30,4 @@ In other words, ask about the **stability of requirements**, the system's **crit
 | **Microsoft SDL** | Security controls per phase, with 16 practices. | There is a defined development cycle to reinforce. |
 | **DevSecOps** | Automate security inside the CI/CD flow. | Delivery is continuous and agile. |
 
-*The "Fits best when" column is a study synthesis based on the purposes described in the notes, not a literal quote.*
+*The "Fits best when" column is a study synthesis based on the purposes described on each methodology page, not a literal quote.*

@@ -30,7 +30,7 @@ OWASP (*Open Web Application Security Project*) is a non-profit foundation worki
 | A09 | Logging & Alerting Failures | [View](a09-logging-alerting-failures/) |
 | A10 | Mishandling of Exceptional Conditions | [View](a10-mishandling-exceptional-conditions/) |
 
-Pages A01 to A05 follow the detail in the class notes; A06 to A10 are shorter because the notes cover them mostly through the [ASVS mapping](../unit-2/security-requirements-asvs/).
+Pages A01 to A05 are the most detailed; A06 to A10 are short and rely on the [ASVS mapping](../unit-2/security-requirements-asvs/).
 
 ## Changes between 2021 and 2025
 

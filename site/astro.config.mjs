@@ -41,10 +41,9 @@ export default defineConfig({
       ],
       customCss: ['./src/styles/custom.css'],
       sidebar: [
-        { label: 'Sobre la materia', translations: { en: 'About the course' }, slug: 'about' },
         {
-          label: 'Unidad 1',
-          translations: { en: 'Unit 1' },
+          label: 'Fundamentos',
+          translations: { en: 'Fundamentals' },
           items: [{ autogenerate: { directory: 'unit-1' } }],
         },
         {
@@ -52,13 +51,13 @@ export default defineConfig({
           items: [{ autogenerate: { directory: 'owasp-top-10-2025' } }],
         },
         {
-          label: 'Unidad 2',
-          translations: { en: 'Unit 2' },
+          label: 'Ciclo de vida seguro',
+          translations: { en: 'Secure lifecycle' },
           items: [{ autogenerate: { directory: 'unit-2' } }],
         },
         {
-          label: 'Unidad 3',
-          translations: { en: 'Unit 3' },
+          label: 'Metodologías',
+          translations: { en: 'Methodologies' },
           items: [{ autogenerate: { directory: 'unit-3' } }],
         },
         {
@@ -70,6 +69,7 @@ export default defineConfig({
           translations: { en: 'Glossary' },
           slug: 'glossary',
         },
+        { label: 'Referencias', translations: { en: 'References' }, slug: 'references' },
       ],
     }),
   ],

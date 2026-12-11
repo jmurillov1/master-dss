@@ -1,11 +1,11 @@
 ---
 title: Secure Software Development
-description: Study guide for the course theory.
+description: Theory guide to secure software design and development.
 template: splash
 hero:
-  tagline: Study guide for the theory of Secure Software Design and Development (Master in Software, UPS).
+  tagline: Theory guide to secure software design and development.
   actions:
-    - text: Start with Unit 1
+    - text: Start with the fundamentals
       link: unit-1/web-architecture/
       icon: right-arrow
     - text: OWASP Top 10:2025
@@ -15,25 +15,25 @@ hero:
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
 
-This site gathers **theory only**, with interactive diagrams to make it easier to understand. It follows the terminology of the class notes (for example, "A01:2025 Broken Access Control").
+This site explains the fundamentals of secure software development with interactive diagrams. It uses OWASP Top 10:2025 terminology (for example, "A01:2025 Broken Access Control").
 
 <CardGrid stagger>
-  <Card title="Unit 1: Fundamentals" icon="open-book">
+  <Card title="Fundamentals" icon="open-book">
     Web architecture, the CIA triad, defense in depth, the 8 secure design principles and vibe coding. [Open](unit-1/web-architecture/)
   </Card>
   <Card title="OWASP Top 10:2025" icon="warning">
     Categories A01 to A05 with their CWEs, prevention and examples, and the changes since 2021. [Open](owasp-top-10-2025/)
   </Card>
-  <Card title="Unit 2: Secure lifecycle" icon="setting">
+  <Card title="Secure lifecycle" icon="setting">
     Cost of breaches, ROSI, SSDLC, requirements with ASVS, risk and DevSecOps. [Open](unit-2/breach-landscape/)
   </Card>
-  <Card title="Unit 3: Methodologies" icon="rocket">
+  <Card title="Methodologies" icon="rocket">
     OWASP SAMM, Correctness by Construction, Microsoft SDL and the DevSecOps toolchain. [Open](unit-3/owasp-samm/)
   </Card>
   <Card title="OWASP ASVS 5.0.0" icon="approve-check">
     Scope, levels L1 to L3 and the 17 chapters of the standard. [Open](asvs-5/)
   </Card>
   <Card title="Glossary" icon="pen">
-    Acronyms and terms used in the class notes. [Open](glossary/)
+    Acronyms and terms used on this site. [Open](glossary/)
   </Card>
 </CardGrid>

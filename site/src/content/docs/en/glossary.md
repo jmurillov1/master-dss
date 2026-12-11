@@ -1,6 +1,6 @@
 ---
 title: Glossary
-description: Terms and acronyms used in the class notes.
+description: Terms and acronyms used on this site.
 ---
 
 | Term | Meaning |

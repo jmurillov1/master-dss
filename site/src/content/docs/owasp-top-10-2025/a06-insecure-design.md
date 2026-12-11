@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-> Los apuntes de clase no detallan métricas ni CWEs de esta categoría; esta ficha recoge solo lo que sí dicen.
+> Ficha breve: recoge el cambio frente a 2021 y su relación con otros temas del sitio.
 
 - **Cambio frente a 2021:** era A04 y baja al puesto #6.
 - **Relación con ASVS:** capítulo **V2 Validation and Business Logic** (nivel 1: `2.1.1`, `2.2.1`, `2.2.2`, `2.3.1`; niveles 2 y 3: `2.3.3`, `2.3.4`, `2.4.1`, `2.3.5`).

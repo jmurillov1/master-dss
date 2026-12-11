@@ -5,7 +5,7 @@ sidebar:
   order: 10
 ---
 
-> Los apuntes de clase no detallan métricas ni CWEs de esta categoría; esta ficha recoge solo lo que sí dicen.
+> Ficha breve: recoge el cambio frente a 2021 y su relación con otros temas del sitio.
 
 - **Cambio frente a 2021:** **categoría nueva** en 2025.
 - **Qué revisa:** errores que dejan el sistema abierto o revelan información interna.

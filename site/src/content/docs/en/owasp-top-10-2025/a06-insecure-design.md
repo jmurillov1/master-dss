@@ -5,7 +5,7 @@ sidebar:
   order: 6
 ---
 
-> The class notes do not detail metrics or CWEs for this category; this page only covers what they do say.
+> Short page: it covers the change from 2021 and how it relates to other topics on this site.
 
 - **Change from 2021:** it was A04 and drops to #6.
 - **Relation to ASVS:** chapter **V2 Validation and Business Logic** (level 1: `2.1.1`, `2.2.1`, `2.2.2`, `2.3.1`; levels 2 and 3: `2.3.3`, `2.3.4`, `2.4.1`, `2.3.5`).

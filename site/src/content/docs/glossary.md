@@ -1,6 +1,6 @@
 ---
 title: Glosario
-description: Términos y siglas usados en los apuntes.
+description: Términos y siglas usados en este sitio.
 ---
 
 | Término | Significado |

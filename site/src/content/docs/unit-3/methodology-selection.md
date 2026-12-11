@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-Las metodologías de esta unidad ([SAMM](../owasp-samm/), [Correctness by Construction](../correctness-by-construction/), [Microsoft SDL](../microsoft-sdl/) y [DevSecOps](../devsecops-toolchain/)) no son intercambiables. Para elegir una:
+Las metodologías de esta sección ([SAMM](../owasp-samm/), [Correctness by Construction](../correctness-by-construction/), [Microsoft SDL](../microsoft-sdl/) y [DevSecOps](../devsecops-toolchain/)) no son intercambiables. Para elegir una:
 
 1. Leer la información del entorno del proyecto.
 2. Hacer un análisis comparativo de las metodologías.
@@ -14,7 +14,7 @@ Las metodologías de esta unidad ([SAMM](../owasp-samm/), [Correctness by Constr
 
 ## Qué mirar en el entorno
 
-Los apuntes ilustran el criterio con un escenario: una empresa estatal de combustibles quiere un software para registrar y reportar controles de cisternas. Datos que pesan en la decisión:
+Un escenario ilustra el criterio: una empresa estatal de combustibles quiere un software para registrar y reportar controles de cisternas. Datos que pesan en la decisión:
 
 - Ya existe software similar en otras áreas y plantas del mismo rubro.
 - No hubo cambios sustanciales en las prácticas ni en los cálculos analíticos, estandarizados por reglamentos internacionales y gubernamentales.
@@ -30,4 +30,4 @@ Es decir, conviene preguntarse por la **estabilidad de los requisitos**, la **cr
 | **Microsoft SDL** | Controles de seguridad por fase, con 16 procedimientos. | Hay un ciclo de desarrollo definido que reforzar. |
 | **DevSecOps** | Automatizar la seguridad dentro del flujo CI/CD. | Se entrega de forma continua y ágil. |
 
-*La columna "Encaja mejor cuando" es una síntesis de estudio a partir de los propósitos descritos en los apuntes, no una cita literal.*
+*La columna "Encaja mejor cuando" es una síntesis de estudio a partir de los propósitos descritos en la página de cada metodología, no una cita literal.*
