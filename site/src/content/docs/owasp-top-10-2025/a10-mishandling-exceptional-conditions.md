@@ -39,4 +39,4 @@ sidebar:
 
 ## Relación con otros temas
 
-Capítulo **V16 Security Logging and Error Handling** de ASVS (sección `V16.5`) y el principio de [control seguro de errores](../../unit-1/secure-design-principles/).
+Capítulo **V16 Security Logging and Error Handling** de ASVS (sección `V16.5`) y el principio de [control seguro de errores](../../fundamentals/secure-design-principles/).

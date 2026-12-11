@@ -30,7 +30,7 @@ OWASP (*Open Web Application Security Project*) es una fundación sin fines de l
 | A09 | Logging & Alerting Failures | [Ver](a09-logging-alerting-failures/) |
 | A10 | Mishandling of Exceptional Conditions | [Ver](a10-mishandling-exceptional-conditions/) |
 
-Cada ficha incluye métricas 2025, CWEs, cómo prevenirla y un escenario de ataque. Para relacionarlas con ASVS, ver el [mapeo](../unit-2/security-requirements-asvs/); para los vectores reales de ataque, ver [vectores y tendencias](../unit-1/attack-vectors/).
+Cada ficha incluye métricas 2025, CWEs, cómo prevenirla y un escenario de ataque. Para relacionarlas con ASVS, ver el [mapeo](../secure-lifecycle/security-requirements-asvs/); para los vectores reales de ataque, ver [vectores y tendencias](../fundamentals/attack-vectors/).
 
 ## Cambios entre 2021 y 2025
 

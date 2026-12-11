@@ -37,7 +37,7 @@ sidebar:
 | A07 Authentication Failures | V6, V7 |
 | A10 Mishandling of Exceptional Conditions | V16 |
 
-*Las filas de A01, A02, A06, A07 y A10 provienen del mapeo de [requerimientos con ASVS](../../unit-2/security-requirements-asvs/); V11/V12 con A04 y V1 con A05 se deducen de los objetivos de cada capítulo.*
+*Las filas de A01, A02, A06, A07 y A10 provienen del mapeo de [requerimientos con ASVS](../../secure-lifecycle/security-requirements-asvs/); V11/V12 con A04 y V1 con A05 se deducen de los objetivos de cada capítulo.*
 
 ## Apéndice C: estándares de criptografía
 

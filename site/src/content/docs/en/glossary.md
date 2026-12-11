@@ -5,7 +5,7 @@ description: Terms and acronyms used on this site.
 
 | Term | Meaning |
 | --- | --- |
-| **ALE / SLE / ARO** | Annualized loss expectancy / single loss expectancy / annualized rate of occurrence. The basis of [ROSI](../unit-2/security-economics-rosi/). |
+| **ALE / SLE / ARO** | Annualized loss expectancy / single loss expectancy / annualized rate of occurrence. The basis of [ROSI](../secure-lifecycle/security-economics-rosi/). |
 | **Allowlist** | A list of permitted values; everything else is rejected. |
 | **ASVS** | OWASP's Application Security Verification Standard. See [ASVS 5.0.0](../asvs-5/). |
 | **BOLA / BOPLA / IDOR** | Authorization flaws at object level, property level and insecure direct object references. |

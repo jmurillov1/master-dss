@@ -38,4 +38,4 @@ Uso automatizado de listas de usuarios y contraseñas filtradas en otros sitios 
 
 ## Relación con ASVS
 
-Capítulos **V6 Authentication** y **V7 Session Management**; ejemplos de controles en [requerimientos con ASVS](../../unit-2/security-requirements-asvs/). Mismo puesto (#7) que en 2021, con nombre simplificado.
+Capítulos **V6 Authentication** y **V7 Session Management**; ejemplos de controles en [requerimientos con ASVS](../../secure-lifecycle/security-requirements-asvs/). Mismo puesto (#7) que en 2021, con nombre simplificado.

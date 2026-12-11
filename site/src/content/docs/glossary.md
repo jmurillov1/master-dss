@@ -5,7 +5,7 @@ description: Términos y siglas usados en este sitio.
 
 | Término | Significado |
 | --- | --- |
-| **ALE / SLE / ARO** | Pérdida anual esperada / pérdida por evento / frecuencia anual esperada. Base del [ROSI](../unit-2/security-economics-rosi/). |
+| **ALE / SLE / ARO** | Pérdida anual esperada / pérdida por evento / frecuencia anual esperada. Base del [ROSI](../secure-lifecycle/security-economics-rosi/). |
 | **Allowlist** | Lista de valores permitidos; todo lo demás se rechaza. |
 | **ASVS** | Application Security Verification Standard de OWASP. Ver [ASVS 5.0.0](../asvs-5/). |
 | **BOLA / BOPLA / IDOR** | Fallos de autorización a nivel de objeto, de propiedad y referencias directas a objetos inseguras. |

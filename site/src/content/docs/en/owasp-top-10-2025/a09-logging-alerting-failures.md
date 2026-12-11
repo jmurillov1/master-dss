@@ -36,4 +36,4 @@ Data leak in Ecuador (VPNMentor, 2019): a database with about 20.8 million citiz
 
 ## Relation to other topics
 
-**Traceability** requires recording security-relevant actions ([properties](../../unit-1/cia-and-properties/)); it is a detective control ([defense in depth](../../unit-1/defense-in-depth/)).
+**Traceability** requires recording security-relevant actions ([properties](../../fundamentals/cia-and-properties/)); it is a detective control ([defense in depth](../../fundamentals/defense-in-depth/)).

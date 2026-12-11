@@ -42,4 +42,4 @@ sidebar:
 - **Técnicas asistidas por IA generativa como acceso inicial (n = 837):** phishing 44 %, explotación 32 %, abuso de credenciales 21 %, terceros 3.0 %.
 - **Tendencia en brechas (n = 22,624, 2026):** *System Intrusion* lidera con más del 60 %, seguido por *Social Engineering* (~17 %), *Basic Web Application Attacks* (~10 %) y *Miscellaneous Errors* (~8 %).
 
-Más datos del mismo informe en el [panorama de brechas](../../unit-2/breach-landscape/).
+Más datos del mismo informe en el [panorama de brechas](../../secure-lifecycle/breach-landscape/).

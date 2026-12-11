@@ -42,4 +42,4 @@ sidebar:
 - **Generative-AI-assisted techniques as initial access (n = 837):** phishing 44%, exploit 32%, credential abuse 21%, third parties 3.0%.
 - **Breach trend (n = 22,624, 2026):** *System Intrusion* leads with over 60%, followed by *Social Engineering* (~17%), *Basic Web Application Attacks* (~10%) and *Miscellaneous Errors* (~8%).
 
-More data from the same report in the [breach landscape](../../unit-2/breach-landscape/).
+More data from the same report in the [breach landscape](../../secure-lifecycle/breach-landscape/).

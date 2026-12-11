@@ -38,4 +38,4 @@ Automated use of lists of usernames and passwords leaked from other sites to get
 
 ## Relation to ASVS
 
-Chapters **V6 Authentication** and **V7 Session Management**; example controls in [requirements with ASVS](../../unit-2/security-requirements-asvs/). Same position (#7) as in 2021, with a simplified name.
+Chapters **V6 Authentication** and **V7 Session Management**; example controls in [requirements with ASVS](../../secure-lifecycle/security-requirements-asvs/). Same position (#7) as in 2021, with a simplified name.

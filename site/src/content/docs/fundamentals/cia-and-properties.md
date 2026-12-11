@@ -21,4 +21,4 @@ La seguridad de la información se apoya en la **tríada CIA**: confidencialidad
 
 ## Cómo se ve en una brecha
 
-El informe DBIR 2026 de Verizon (ver [panorama de brechas](../../unit-2/breach-landscape/)) mide qué atributos se afectan en los incidentes: confidencialidad 83 %, integridad 64 % y disponibilidad 53 %.
+El informe DBIR 2026 de Verizon (ver [panorama de brechas](../../secure-lifecycle/breach-landscape/)) mide qué atributos se afectan en los incidentes: confidencialidad 83 %, integridad 64 % y disponibilidad 53 %.

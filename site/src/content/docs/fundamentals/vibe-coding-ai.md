@@ -17,7 +17,7 @@ Construir software describiendo en lenguaje natural lo que se quiere para que la
 
 *Fuente: Taimur Ijlal (2025), The Secure Vibe Coding Handbook.*
 
-Como contramedida, la sección de ciclo de vida seguro presenta el [Spec-Driven Development](../../unit-2/ssdlc-and-sdd/), que introduce especificaciones y seguridad desde el inicio.
+Como contramedida, la sección de ciclo de vida seguro presenta el [Spec-Driven Development](../../secure-lifecycle/ssdlc-and-sdd/), que introduce especificaciones y seguridad desde el inicio.
 
 ## 2026 GenAI Code Security Report (Veracode)
 

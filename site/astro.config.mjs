@@ -44,7 +44,7 @@ export default defineConfig({
         {
           label: 'Fundamentos',
           translations: { en: 'Fundamentals' },
-          items: [{ autogenerate: { directory: 'unit-1' } }],
+          items: [{ autogenerate: { directory: 'fundamentals' } }],
         },
         {
           label: 'OWASP Top 10:2025',
@@ -53,12 +53,12 @@ export default defineConfig({
         {
           label: 'Ciclo de vida seguro',
           translations: { en: 'Secure lifecycle' },
-          items: [{ autogenerate: { directory: 'unit-2' } }],
+          items: [{ autogenerate: { directory: 'secure-lifecycle' } }],
         },
         {
           label: 'Metodologías',
           translations: { en: 'Methodologies' },
-          items: [{ autogenerate: { directory: 'unit-3' } }],
+          items: [{ autogenerate: { directory: 'methodologies' } }],
         },
         {
           label: 'OWASP ASVS 5.0.0',

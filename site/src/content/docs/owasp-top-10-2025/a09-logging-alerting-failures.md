@@ -36,4 +36,4 @@ Filtración de datos en Ecuador (VPNMentor, 2019): una base de datos con unos 20
 
 ## Relación con otros temas
 
-La **trazabilidad** exige registrar las acciones relevantes de seguridad ([propiedades](../../unit-1/cia-and-properties/)); es un control de detección ([defensa en profundidad](../../unit-1/defense-in-depth/)).
+La **trazabilidad** exige registrar las acciones relevantes de seguridad ([propiedades](../../fundamentals/cia-and-properties/)); es un control de detección ([defensa en profundidad](../../fundamentals/defense-in-depth/)).

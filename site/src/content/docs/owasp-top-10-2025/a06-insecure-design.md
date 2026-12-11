@@ -26,8 +26,8 @@ Riesgos de defectos de diseño y arquitectura, con énfasis en el modelado de am
 
 ## ¿Cómo prevenirlo?
 
-- Establecer y usar un ciclo de vida de desarrollo seguro ([SSDLC](../../unit-2/ssdlc-and-sdd/)).
-- Usar patrones de diseño seguros y modelado de amenazas (ver [STRIDE](../../unit-3/microsoft-sdl/)).
+- Establecer y usar un ciclo de vida de desarrollo seguro ([SSDLC](../../secure-lifecycle/ssdlc-and-sdd/)).
+- Usar patrones de diseño seguros y modelado de amenazas (ver [STRIDE](../../methodologies/microsoft-sdl/)).
 - Escribir pruebas unitarias y de integración que validen que los flujos críticos resisten el modelo de amenazas.
 - Mantener segregación en las capas de sistema y de red.
 - Limitar el consumo de recursos por usuario o servicio.

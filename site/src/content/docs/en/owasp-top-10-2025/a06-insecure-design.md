@@ -26,8 +26,8 @@ Risks from design and architecture flaws, with emphasis on threat modeling, secu
 
 ## How to prevent it
 
-- Establish and use a secure development lifecycle ([SSDLC](../../unit-2/ssdlc-and-sdd/)).
-- Use secure design patterns and threat modeling (see [STRIDE](../../unit-3/microsoft-sdl/)).
+- Establish and use a secure development lifecycle ([SSDLC](../../secure-lifecycle/ssdlc-and-sdd/)).
+- Use secure design patterns and threat modeling (see [STRIDE](../../methodologies/microsoft-sdl/)).
 - Write unit and integration tests that validate that critical flows resist the threat model.
 - Keep segregation across system and network layers.
 - Limit resource consumption per user or service.

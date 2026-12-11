@@ -39,4 +39,4 @@ sidebar:
 
 ## Relation to other topics
 
-ASVS chapter **V16 Security Logging and Error Handling** (section `V16.5`) and the [fail securely](../../unit-1/secure-design-principles/) principle.
+ASVS chapter **V16 Security Logging and Error Handling** (section `V16.5`) and the [fail securely](../../fundamentals/secure-design-principles/) principle.

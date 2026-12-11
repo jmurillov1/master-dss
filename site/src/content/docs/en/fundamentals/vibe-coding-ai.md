@@ -17,7 +17,7 @@ Building software by describing in natural language what you want so that AI gen
 
 *Source: Taimur Ijlal (2025), The Secure Vibe Coding Handbook.*
 
-As a countermeasure, the secure lifecycle section presents [Spec-Driven Development](../../unit-2/ssdlc-and-sdd/), which brings specifications and security in from the start.
+As a countermeasure, the secure lifecycle section presents [Spec-Driven Development](../../secure-lifecycle/ssdlc-and-sdd/), which brings specifications and security in from the start.
 
 ## 2026 GenAI Code Security Report (Veracode)
 

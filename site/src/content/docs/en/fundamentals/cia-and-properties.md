@@ -21,4 +21,4 @@ Information security rests on the **CIA triad**: confidentiality, integrity and 
 
 ## What it looks like in a breach
 
-Verizon's 2026 DBIR (see the [breach landscape](../../unit-2/breach-landscape/)) measures which attributes are affected in incidents: confidentiality 83%, integrity 64% and availability 53%.
+Verizon's 2026 DBIR (see the [breach landscape](../../secure-lifecycle/breach-landscape/)) measures which attributes are affected in incidents: confidentiality 83%, integrity 64% and availability 53%.
