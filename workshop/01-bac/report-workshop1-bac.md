@@ -4,6 +4,10 @@ Asignatura: Diseño y Desarrollo de Software Seguro
 Aplicación objetivo: Tic-Tac-Toe (secDevLabs, `a1/tictactoe`), Node.js/Express + MySQL 5.7
 Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
 
+## Infografía
+
+![Infografía resumen](infograf%C3%ADa.png)
+
 ## 1. Introducción
 
 Hay Broken Access Control (A01 del OWASP Top 10) cuando el sistema no aplica los límites de lo que un usuario
