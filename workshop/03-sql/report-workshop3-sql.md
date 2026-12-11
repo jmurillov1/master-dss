@@ -3,6 +3,10 @@
 A05:2025 – Injection
 Ejercicio: `3.8.1_sql_injections`
 
+## Infografía
+
+![Infografía resumen](infograf%C3%ADa.png)
+
 ## 1. Introducción
 
 El ejercicio entrega un programa de línea de comandos en Java (`Main.java`) que pide un usuario y una
