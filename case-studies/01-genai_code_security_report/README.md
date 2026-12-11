@@ -10,6 +10,10 @@ El Banco Meridiano, ficticio, quiere usar asistentes de código en su módulo de
 | Fuente: captura de la página del informe de Veracode | [PDF](GenAI%20Code%20Security%20Report%202026%20-%20veracode.pdf) |
 | Solución | [PDF](DSS_Caso_01_Grupo01.pdf) · [Word](DSS_Caso_01_Grupo01.docx) |
 
+## Enunciado
+
+Diapositiva "Caso de estudio 1: GenAI Code Security Report" (Veracode). Fases: Interpretación de datos y Análisis de decisión. El detalle de las preguntas está en el PDF del caso de la carpeta.
+
 ## Resumen del informe
 
 La seguridad promedio del código generado por IA subió del 56 % al 62 %, pero Java (31 %) y la inyección de logs (12,55 %) siguen siendo un riesgo alto para el módulo de transferencias. El cross-site scripting, con una media del 18 %, afecta al frontend en JavaScript.
