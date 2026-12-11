@@ -7,7 +7,7 @@ La aplicación Tic-Tac-Toe permite que un usuario autenticado lea y modifique la
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Workshop%201-%20Broken%20Access%20Control.pdf) |
-| Informe | [MD](report-workshop1-bac.md) |
+| Informe | [MD](report-workshop1-bac.md) · [Word](DSS_Taller01_Grupo01.docx) · [PDF](DSS_Taller01_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](tictactoe) |
 
 ## Resumen del informe

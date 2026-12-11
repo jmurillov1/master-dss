@@ -3,6 +3,7 @@
 Asignatura: Diseño y Desarrollo de Software Seguro
 Aplicación objetivo: Tic-Tac-Toe (secDevLabs, `a1/tictactoe`), Node.js/Express + MySQL 5.7
 Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
+Repositorio: [github.com/jmurillov1/master-dss/workshop/01-bac](https://github.com/jmurillov1/master-dss/tree/main/workshop/01-bac)
 
 ## Infografía
 
@@ -10,8 +11,8 @@ Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller
 
 ## 1. Introducción
 
-Hay Broken Access Control (A01 del OWASP Top 10) cuando el sistema no aplica los límites de lo que un usuario
-autenticado puede hacer. Aquí el servidor autentica (valida el JWT de la cookie `tictacsession`) pero no
+Hay Broken Access Control (A01 del OWASP Top 10) cuando el sistema no aplica los límites de lo que puede hacer
+un usuario autenticado. Aquí el servidor autentica (valida el JWT de la cookie `tictacsession`) pero no
 autoriza: acepta el nombre de usuario que envía el cliente. Cualquier usuario autenticado puede leer y
 modificar los datos de otro (IDOR, escalada horizontal de privilegios).
 
@@ -19,17 +20,15 @@ modificar los datos de otro (IDOR, escalada horizontal de privilegios).
 
 Pasos según el PDF, en la máquina virtual (VirtualBox):
 
-1. Instalar VirtualBox (<https://www.virtualbox.org/wiki/Downloads>) y verificar la instalación.
-2. Descargar la imagen de la VM (10.2 GB) e importarla con *Import Appliance…*.
-3. Abrir una terminal en la VM y entrar al directorio del ejercicio:
+1. Instalar VirtualBox, descargar la imagen de la VM (10.2 GB) e importarla con *Import Appliance…*.
+2. Abrir una terminal en la VM y entrar al directorio del ejercicio:
    ```bash
    cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a1/tictactoe
    make install
    ```
-   Esto levanta dos servicios con docker-compose: la API Tic-Tac-Toe (puerto 10005) y la base de datos
-   MySQL.
-4. Abrir Firefox y registrar una cuenta en `http://localhost.:10005/create`, para confirmar que el alta
-   de usuarios funciona antes de pasar al ataque.
+   Esto levanta con docker-compose la API Tic-Tac-Toe (puerto 10005) y MySQL.
+3. Abrir Firefox y registrar una cuenta en `http://localhost.:10005/create` para confirmar que el alta
+   funciona.
 
 <p align="center">
   <img src="evidence/01-make-install.png" alt="Captura 1: terminal con `make install` terminado" width="700">
@@ -42,8 +41,7 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
   <img src="evidence/02-1-two-users-login.png" alt="Captura 2: mismo formulario con el usuario de prueba `user4321`" width="700">
   <br>
   <em>Captura 2: dos pruebas del formulario de registro en Firefox, con nombres de cuenta de prueba. Las
-  cuentas que se usan en el resto del informe (`userLab1`, `userLab2`) se crean después, por línea de
-  comandos (sección 4).</em>
+  cuentas del resto del informe (`userLab1`, `userLab2`) se crean después (sección 4).</em>
 </p>
 
 ## 3. Reconocimiento: superficie y vector de ataque
@@ -63,16 +61,14 @@ Con la pestaña Network de Firefox y el código fuente del cliente:
 | GET | `/statistics/data` | JWT | `user` (query) |
 | POST | `/game` | JWT | `user`, `result` (body) |
 
-- La cookie `tictacsession` es un JWT HS256 con payload `{"username":"…","iat":…,"exp":…}`, confirmado
-  después al decodificarlo por terminal (Captura 4).
-- El front (`sender.js`, `statistics.js`) decodifica el JWT en el navegador y envía el `username` como
-  parámetro. El servidor lo usa sin verificarlo.
-- Superficie: `GET /statistics/data` y `POST /game`.
-- Vector: `user` llega directo a `SELECT … FROM Statistics WHERE username=?` y a
-  `INSERT … ON DUPLICATE KEY UPDATE`.
+- La cookie `tictacsession` es un JWT HS256 con payload `{"username":"…","iat":…,"exp":…}`.
+- El front (`sender.js`, `statistics.js`) decodifica el JWT y envía el `username` como parámetro; el
+  servidor lo usa sin verificarlo.
+- Superficie: `GET /statistics/data` y `POST /game`. El parámetro `user` llega directo a
+  `SELECT … FROM Statistics WHERE username=?` y a `INSERT … ON DUPLICATE KEY UPDATE`.
 
 Causa raíz en `src/app.js`: `verifyJWT` solo llama a `next()` si el token es válido y no guarda quién es el
-usuario. `POST /game` usa `req.body.user` y `GET /statistics/data` usa `req.query.user`, ninguno comparado
+usuario. `POST /game` usa `req.body.user` y `GET /statistics/data` usa `req.query.user`, sin compararlos
 con la sesión.
 
 ### 3.1 La vulnerabilidad según cada actor
@@ -87,8 +83,7 @@ con la sesión.
 
 ## 4. Explotación (antes del parche)
 
-En una terminal de la VM, con los dos usuarios ya creados desde el navegador (sección 2), capturar sus
-cookies de sesión por línea de comandos:
+Con `userLab1` y `userLab2` ya creados, se capturan sus cookies de sesión:
 
 ```bash
 BASE='http://localhost.:10005'
@@ -137,8 +132,8 @@ curl -s -b cookies1.txt "$BASE/statistics/data?user=userLab2"
   <em>Captura 5: terminal mostrando las 5 derrotas inyectadas y las estadísticas de `userLab2` alteradas</em>
 </p>
 
-Resultado: `userLab1` leyó y alteró las estadísticas de `userLab2`, que pasaron de 2 juegos y 1 derrota a
-7 juegos y 6 derrotas. El script `evil.sh` del repositorio repite esto 100 veces. Con las cadenas del PDF:
+Resultado: las estadísticas de `userLab2` pasaron de 2 juegos y 1 derrota a 7 juegos y 6 derrotas. El script
+`evil.sh` del repositorio repite la escritura 100 veces. Con las cadenas del PDF:
 
 ```bash
 curl -s 'http://localhost.:10005/statistics/data?user=userLilian1' -b 'tictacsession=<JWT_USUARIO_1>'
@@ -154,8 +149,7 @@ curl -s -b 'tictacsession=<JWT_USUARIO_1>' 'http://localhost.:10005/game' --data
 | Operador | Pierde la integridad de la base de datos y la confianza en las estadísticas. Es difícil de detectar porque las peticiones parecen legítimas. Según los datos, podría haber incumplimiento de normas de protección de datos. |
 | Otros usuarios | Si las estadísticas alimentaran rankings o premios, el atacante podría manipular la competencia. |
 
-Severidad en este laboratorio: media-alta. El alcance es acotado (estadísticas), pero el control de acceso queda
-anulado para una escritura sobre datos ajenos. Con datos sensibles sería alta.
+Severidad en este laboratorio: media-alta. El alcance es acotado (estadísticas), pero se puede escribir sobre datos ajenos. Con datos sensibles sería alta.
 
 ## 6. Propiedades del software vulneradas
 
@@ -206,22 +200,21 @@ El front no cambia: ya envía su propio `username`.
 
 ### 8.2 Verificación después del parche
 
-En la VM, tras editar `src/app.js`, reconstruir solo la API y conservar la base de datos:
+Tras editar `src/app.js`, se reconstruye solo la API y se conserva la base de datos:
 
 ```bash
 cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a1/tictactoe
 docker-compose -f deployments/docker-compose.yml up -d --build api
 ```
 
-Repetí la lectura cruzada desde la sesión de `userLab1`, y después pedí sus propios datos:
+Se repite la lectura cruzada desde la sesión de `userLab1` y se piden sus propios datos:
 
 | Prueba | Resultado |
 |---|---|
 | `GET /statistics/data?user=userLab2` (sesión userLab1) | `Forbidden` (403) |
 | `GET /statistics/data?user=userLab1` (propio, sesión userLab1) | 200, con sus propios datos |
 
-No volví a ejecutar el `POST` de escritura después del parche, pero usa la misma comprobación
-`user !== req.user` que el `GET`, así que el bloqueo aplica igual.
+El `POST` de escritura no se repitió tras el parche; usa la misma comprobación `user !== req.user` que el `GET`.
 
 <p align="center">
   <img src="evidence/07-after-403.png" alt="Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`" width="700">
@@ -268,17 +261,3 @@ Recomendaciones, por prioridad:
    el error reaparezca.
 2. Centralizar la autorización en un middleware y cubrirla con pruebas de dos usuarios.
 3. Registrar los 403 y limitar la tasa de peticiones.
-
-## Evidencia capturada
-
-Todas las capturas están en `workshop/01-bac/evidence/`:
-
-- [x] `evidence/01-make-install.png`: `make install` terminado en la terminal.
-- [x] `evidence/02-two-users-login.png`, `evidence/02-1-two-users-login.png`: formulario de registro
-      probado con dos cuentas de prueba.
-- [x] `evidence/03-devtools-jwt-cookie.png`: pestaña Network de Firefox sobre `/home`.
-- [x] `evidence/04-get-read-attack.png`: lectura cruzada de las estadísticas de `userLab2` con la sesión de `userLab1`.
-- [x] `evidence/05-post-write-attack.png`: las 5 derrotas inyectadas y las estadísticas alteradas de `userLab2`.
-- [x] `evidence/06-patched-code.png`: `src/app.js` editado con la comprobación `user !== req.user`.
-- [x] `evidence/07-after-403.png`: la lectura cruzada repetida tras el parche, bloqueada con `Forbidden`.
-- [x] `evidence/08-legitimate-use-ok.png`: la lectura de los propios datos de `userLab1` sigue en 200 tras el parche.
