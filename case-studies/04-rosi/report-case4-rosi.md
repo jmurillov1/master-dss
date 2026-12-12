@@ -69,7 +69,7 @@ Tomados por separado, cada escenario carga el costo completo de la solución con
 
 ### 4.2 ¿Qué mitigación necesita el escenario 2 para pagarse?
 
-En el punto de equilibrio Savings = TCO, es decir, ALE × factor = TCO. Entonces, factor mínimo = TCO / ALE.
+La pregunta busca el punto de equilibrio, por eso se toma un ROSI de 0 %. En ese punto, el ahorro esperado por la reducción del riesgo es igual al costo anual de la solución (Savings = TCO), sin beneficio ni pérdida neta. Como Savings = ALE × factor de mitigación, la condición queda ALE × factor = TCO y, al despejar, factor mínimo = TCO / ALE.
 
 | Escenario | Cálculo | Factor mínimo |
 | --- | --- | ---: |
