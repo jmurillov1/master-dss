@@ -5,8 +5,6 @@ sidebar:
   order: 1
 ---
 
-import Diagram from '../../../../components/Diagram.astro';
-
 ## High-impact historical incidents
 
 | Year | Incident | Impact |
@@ -72,4 +70,14 @@ Compromised remote access: VPN 44%, RDP 35%, SSO 3.2%, ProxyShell 1.3%, RMM 1.3%
 - Contain (**MTTC**): 64 days.
 - Total breach lifecycle: **247 days**.
 
-<Diagram slug="breach-lifecycle" title="Breach lifecycle: 183 days to identify + 64 to contain" />
+```mermaid
+%%{init: {"gantt": {"barHeight": 30, "fontSize": 14, "sectionFontSize": 14, "leftPadding": 90, "useWidth": 720, "topPadding": 40}}}%%
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %b
+  section Attacker
+    Undetected breach (183 days) :crit, a1, 2026-01-01, 183d
+  section Defense
+    Identify · MTTI (183 days) :a2, 2026-01-01, 183d
+    MTTC · 64 days :done, a3, after a2, 64d
+```

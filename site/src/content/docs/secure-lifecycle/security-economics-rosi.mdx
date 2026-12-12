@@ -5,8 +5,6 @@ sidebar:
   order: 2
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 ## Software Security vs. Application Security
 
 - **Software Security:** enfoque holístico y de largo plazo, basado en personas, procesos y tecnología a lo largo de todo el ciclo de vida (análisis de causa raíz y cambio organizacional).
@@ -60,4 +58,15 @@ $$
 
 El cociente exacto es 2.1875; truncado a dos decimales se expresa como 2.18 (218 % de retorno).
 
-<Diagram slug="rosi-calculation" title="Cadena de cálculo: AV × EF = SLE → SLE × ARO = ALE → ROSI" />
+```mermaid
+flowchart LR
+  AV["AV<br/>valor del activo"] --> SLE["SLE = AV × EF<br/>pérdida por evento"]
+  EF["EF<br/>factor de exposición"] --> SLE
+  SLE --> ALE["ALE = SLE × ARO<br/>pérdida anual"]
+  ARO["ARO<br/>frecuencia anual"] --> ALE
+  ALE --> AH["Ahorro = ALE × mitigación − costo"]
+  MF["Mitigación"] --> AH
+  CS["Costo de la solución"] --> AH
+  AH --> ROSI(["ROSI = ahorro ÷ costo"])
+  CS --> ROSI
+```

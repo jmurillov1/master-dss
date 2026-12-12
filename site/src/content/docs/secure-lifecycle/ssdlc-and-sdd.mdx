@@ -5,8 +5,6 @@ sidebar:
   order: 3
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 ## SDLC
 
 - **Modelos:** Waterfall, RAD, Spiral, V-Model, Incremental, Agile, Iterative y Big Bang.
@@ -25,7 +23,10 @@ import Diagram from '../../../components/Diagram.astro';
 
 Conjunto de principios y buenas prácticas integradas en **cada fase** del SDLC: requerimientos de seguridad, diseño seguro, análisis de código seguro, *penetration testing* y DAST/SAST, para obtener software robusto y confiable.
 
-<Diagram slug="ssdlc-phases" title="SDLC con los controles de seguridad de cada fase" />
+```mermaid
+flowchart LR
+  A["<b>Análisis</b><br/>Requerimientos<br/>de seguridad"] --> D["<b>Diseño</b><br/>Diseño<br/>seguro"] --> V["<b>Desarrollo</b><br/>Análisis de<br/>código seguro"] --> T["<b>Pruebas</b><br/>Pentesting<br/>DAST · SAST"] --> O["<b>Operaciones</b>"]
+```
 
 ## Spec-Driven Development (SDD)
 

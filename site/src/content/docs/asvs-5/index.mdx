@@ -5,8 +5,6 @@ sidebar:
   order: 0
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 **Publicación:** mayo de 2025 · **Licencia:** CC BY-SA 4.0 · **Líderes de proyecto:** Elar Lang, Josh C Grossman, Jim Manico, Daniel Cuthbert.
 
 El **Application Security Verification Standard (ASVS)** define unos 345 a 350 requisitos de seguridad verificables, organizados en **17 capítulos**, para ayudar a arquitectos, desarrolladores, *testers*, profesionales de seguridad y compradores a definir, construir, probar y verificar aplicaciones y servicios web seguros.
@@ -31,6 +29,14 @@ El **Application Security Verification Standard (ASVS)** define unos 345 a 350 r
 
 **Formato de referencia:** `v5.0.0-<capítulo>.<sección>.<requisito>`, por ejemplo `v5.0.0-1.2.5`.
 
-<Diagram slug="asvs-structure" title="Estructura de ASVS 5.0.0: 17 capítulos y niveles L1 a L3" height={620} />
+```mermaid
+flowchart TB
+  R["OWASP ASVS 5.0.0 · 17 capítulos · 3 niveles<br/>L1 ~20 % · L2 ~70 % · L3 100 %"]
+  R --> G1["Entradas y superficie web"] & G2["Identidad y acceso"] & G3["Criptografía, datos y configuración"] & G4["Arquitectura y operación"]
+  G1 --- c1["V1 Encoding · V2 Validation<br/>V3 Frontend · V4 API · V5 Files"]
+  G2 --- c2["V6 Authentication · V7 Session<br/>V8 Authorization · V9 Tokens<br/>V10 OAuth/OIDC"]
+  G3 --- c3["V11 Cryptography · V12 Communication<br/>V13 Configuration · V14 Data Protection"]
+  G4 --- c4["V15 Coding & Architecture<br/>V16 Logging & Errors<br/>V17 WebRTC"]
+```
 
 Continúa en el [resumen de los 17 capítulos](chapters/) y en cómo [adaptar ASVS a un proyecto](../secure-lifecycle/security-requirements-asvs/).

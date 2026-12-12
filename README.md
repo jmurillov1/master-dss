@@ -33,13 +33,11 @@ Este repositorio reúne las tareas, los talleres y los casos de estudio de la as
 
 ## Sitio web
 
-El directorio [`site/`](site/) contiene un sitio de estudio (Astro Starlight) con **solo la teoría** de la materia, en español e inglés, con modo claro/oscuro y diagramas interactivos. Se publica en GitHub Pages: <https://jmurillov1.github.io/master-dss/>.
+El directorio [`site/`](site/) contiene un sitio de estudio (Astro Starlight) con **solo la teoría** de la materia, en español e inglés, con modo claro/oscuro y diagramas Mermaid. Se publica en GitHub Pages: <https://jmurillov1.github.io/master-dss/>.
 
 ```bash
 cd site && pnpm install && pnpm dev
 ```
-
-Los diagramas se generan con archify (`bash diagrams/run.sh`, desde `site/`).
 
 ## Talleres
 

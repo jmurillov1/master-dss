@@ -5,8 +5,6 @@ sidebar:
   order: 1
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 **OWASP SAMM** (*Software Assurance Maturity Model*) es un marco de referencia para medir, gestionar y mejorar la madurez de seguridad del desarrollo, adaptado a los riesgos de cada organización ([owaspsamm.org/model](https://owaspsamm.org/model/)).
 
 **Propósito:** evaluar la madurez, mejorar de forma continua, integrarse en cada fase del desarrollo y adaptarse a cualquier organización (caso de uso citado: Dell, Inc.).
@@ -21,7 +19,30 @@ import Diagram from '../../../components/Diagram.astro';
 | **Verification** (Verificación) | Architecture Assessment · Requirements-driven Testing · Security Testing |
 | **Operations** (Operaciones) | Incident Management · Environment Management · Operational Management |
 
-<Diagram slug="samm-structure" title="Estructura de OWASP SAMM: 5 funciones y 15 prácticas" />
+```mermaid
+mindmap
+  root((OWASP SAMM))
+    Governance
+      Strategy & Metrics
+      Policy & Compliance
+      Education & Guidance
+    Design
+      Threat Assessment
+      Security Requirements
+      Secure Architecture
+    Implementation
+      Secure Build
+      Secure Deployment
+      Defect Management
+    Verification
+      Architecture Assessment
+      Requirements-driven Testing
+      Security Testing
+    Operations
+      Incident Management
+      Environment Management
+      Operational Management
+```
 
 ## Niveles de madurez (ejemplo: Implementación → Seguridad en la construcción)
 

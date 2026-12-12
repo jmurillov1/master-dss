@@ -5,11 +5,20 @@ sidebar:
   order: 3
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 Metodología de **16 procedimientos** en **7 fases**, aplicable en versión rígida (secuencial) o ágil (incremental, con seguimiento más frecuente).
 
-<Diagram slug="microsoft-sdl" title="Microsoft SDL: 7 fases y 16 procedimientos" height={640} />
+```mermaid
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    F1["1 Entrenamiento<br/>proc. 1"] --> F2["2 Requerimientos<br/>proc. 2–4"] --> F3["3 Diseño<br/>proc. 5–7"] --> F4["4 Implementación<br/>proc. 8–10"]
+  end
+  subgraph R2[" "]
+    direction LR
+    F5["5 Verificación<br/>proc. 11–13"] --> F6["6 Lanzamiento<br/>proc. 14–16"] --> F7["7 Respuesta<br/>plan de respuesta"]
+  end
+  R1 --> R2
+```
 
 ## Fase 1: Entrenamiento
 

@@ -5,8 +5,6 @@ sidebar:
   order: 3
 ---
 
-import Diagram from '../../../../components/Diagram.astro';
-
 ## Defense in depth
 
 A **concentric layers** approach around the *Mission Critical Assets*:
@@ -19,7 +17,18 @@ A **concentric layers** approach around the *Mission Critical Assets*:
 | **Network Security** | NAC, web proxy filtering, enterprise IDS/IPS, wireless security, secure remote access. |
 | **Perimeter Security** | Perimeter firewall, secure DMZs, perimeter IDS/IPS, honeypots. |
 
-<Diagram slug="defense-layers" title="Defense-in-depth layers" height={640} />
+```mermaid
+flowchart TB
+  subgraph P["Perimeter: Firewall · DMZ · Honeypots"]
+    subgraph N["Network: NAC · IDS/IPS · Secure Wi-Fi"]
+      subgraph E["Endpoint: Host IDS/IPS · Antimalware · Patching"]
+        subgraph A["Application: SAST · DAST · WAF"]
+          DT[("Data: PKI · IAM · Encryption · DLP")]
+        end
+      end
+    end
+  end
+```
 
 Cross-cutting layers: **prevention and policy management** (governance, threat modeling, risk management, training) and **operations, monitoring and response** (24x7 SOC/NOC, SIEM, CIRT, digital forensics).
 

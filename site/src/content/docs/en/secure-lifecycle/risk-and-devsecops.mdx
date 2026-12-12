@@ -5,8 +5,6 @@ sidebar:
   order: 5
 ---
 
-import Diagram from '../../../../components/Diagram.astro';
-
 ## Risk management
 
 $$
@@ -20,7 +18,12 @@ $$
 | **Transfer / share** | Contract third parties or buy insurance. |
 | **Avoid** | Remove the exposure or the feature. |
 
-<Diagram slug="risk-treatment" title="Risk treatment strategies" height={420} />
+```mermaid
+flowchart TB
+  P["Probability<br/>of the threat"] --> R{{"Risk = P × I"}}
+  I["Impact<br/>of the damage"] --> R
+  R --> A["Accept<br/>low risk"] & M["Mitigate<br/>controls"] & T["Transfer<br/>insurance, third parties"] & E["Avoid<br/>remove exposure"]
+```
 
 ## DevSecOps and code analysis
 

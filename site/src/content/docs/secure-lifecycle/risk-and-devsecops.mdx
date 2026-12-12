@@ -5,8 +5,6 @@ sidebar:
   order: 5
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 ## Gestión de riesgos
 
 $$
@@ -20,7 +18,12 @@ $$
 | **Transferir / compartir** | Contratar con terceros o contratar seguros. |
 | **Evitar** | Eliminar la exposición o la funcionalidad. |
 
-<Diagram slug="risk-treatment" title="Estrategias de tratamiento del riesgo" height={420} />
+```mermaid
+flowchart TB
+  P["Probabilidad<br/>de la amenaza"] --> R{{"Riesgo = P × I"}}
+  I["Impacto<br/>del daño"] --> R
+  R --> A["Aceptar<br/>riesgo bajo"] & M["Mitigar<br/>controles"] & T["Transferir<br/>seguros, terceros"] & E["Evitar<br/>eliminar exposición"]
+```
 
 ## DevSecOps y análisis de código
 

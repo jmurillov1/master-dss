@@ -5,8 +5,6 @@ sidebar:
   order: 3
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 ## Defensa en profundidad
 
 Enfoque por **capas concéntricas** alrededor de los activos críticos (*Mission Critical Assets*):
@@ -19,7 +17,18 @@ Enfoque por **capas concéntricas** alrededor de los activos críticos (*Mission
 | **Network Security** | NAC, filtrado web por proxy, IDS/IPS empresarial, seguridad inalámbrica, acceso remoto seguro. |
 | **Perimeter Security** | Firewall perimetral, DMZ seguras, IDS/IPS perimetral, honeypots. |
 
-<Diagram slug="defense-layers" title="Capas de la defensa en profundidad" height={640} />
+```mermaid
+flowchart TB
+  subgraph P["Perimeter: Firewall · DMZ · Honeypots"]
+    subgraph N["Network: NAC · IDS/IPS · Wi-Fi seguro"]
+      subgraph E["Endpoint: Host IDS/IPS · Antimalware · Parches"]
+        subgraph A["Application: SAST · DAST · WAF"]
+          DT[("Data: PKI · IAM · Cifrado · DLP")]
+        end
+      end
+    end
+  end
+```
 
 Capas transversales: **prevención y gestión de políticas** (gobernanza, modelado de amenazas, gestión de riesgos, capacitación) y **operaciones, monitoreo y respuesta** (SOC/NOC 24x7, SIEM, CIRT, forense digital).
 

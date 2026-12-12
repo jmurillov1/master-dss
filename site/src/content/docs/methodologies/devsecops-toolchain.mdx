@@ -5,8 +5,6 @@ sidebar:
   order: 4
 ---
 
-import Diagram from '../../../components/Diagram.astro';
-
 Integra desarrollo, seguridad, operaciones e infraestructura en un ciclo continuo y automatizado, desplazando la seguridad hacia etapas tempranas.
 
 ## 4 claves de MITRE SecDevOps
@@ -18,7 +16,18 @@ Integra desarrollo, seguridad, operaciones e infraestructura en un ciclo continu
 
 ## Toolchain de 10 etapas
 
-<Diagram slug="devsecops-toolchain" title="DevSecOps Toolchain: de Plan a Adapt" height={480} />
+```mermaid
+flowchart TB
+  subgraph S1["Desarrollo y entrega"]
+    direction LR
+    p1["1 Plan"] --> p2["2 Create"] --> p3["3 Verify"] --> p4["4 Preprod"] --> p5["5 Release"]
+  end
+  subgraph S2["Operación y mejora (10 Adapt vuelve a 1 Plan)"]
+    direction LR
+    p6["6 Prevent"] --> p7["7 Detect"] --> p8["8 Respond"] --> p9["9 Predict"] --> p10["10 Adapt"]
+  end
+  S1 --> S2
+```
 
 | # | Etapa | Actividades y herramientas |
 | --- | --- | --- |

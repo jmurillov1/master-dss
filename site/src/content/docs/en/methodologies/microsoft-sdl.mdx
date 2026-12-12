@@ -5,11 +5,20 @@ sidebar:
   order: 3
 ---
 
-import Diagram from '../../../../components/Diagram.astro';
-
 A methodology of **16 practices** in **7 phases**, applicable in a rigid (sequential) or agile (incremental, with more frequent follow-up) version.
 
-<Diagram slug="microsoft-sdl" title="Microsoft SDL: 7 phases and 16 practices" height={640} />
+```mermaid
+flowchart TB
+  subgraph R1[" "]
+    direction LR
+    F1["1 Training<br/>pract. 1"] --> F2["2 Requirements<br/>pract. 2–4"] --> F3["3 Design<br/>pract. 5–7"] --> F4["4 Implementation<br/>pract. 8–10"]
+  end
+  subgraph R2[" "]
+    direction LR
+    F5["5 Verification<br/>pract. 11–13"] --> F6["6 Release<br/>pract. 14–16"] --> F7["7 Response<br/>response plan"]
+  end
+  R1 --> R2
+```
 
 ## Phase 1: Training
 
