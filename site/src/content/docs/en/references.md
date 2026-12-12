@@ -14,6 +14,15 @@ sidebar:
 - Ortega Candel J. M. (2020). *Desarrollo seguro en ingeniería de software*. Marcombo.
 - Taimur Ijlal (2025). *The Secure Vibe Coding Handbook*.
 
+**Official online sources**
+
+- [OWASP Top 10:2025](https://top10.owasp.org/2025/): the ten categories, with their metrics and CWEs.
+- [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) and its [repository](https://github.com/OWASP/ASVS).
+- [OWASP SAMM](https://owaspsamm.org/model/): the maturity model.
+- [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/): practical prevention guides.
+- [MITRE CWE](https://cwe.mitre.org/): dictionary of software weaknesses.
+- [CVE](https://www.cve.org/) and [NVD](https://nvd.nist.gov/): concrete vulnerabilities and their scoring.
+
 **Recommended reading**
 
 - NIST. *AI 600-1: AI Risk Management Framework, Generative AI Profile*. July 2024.
