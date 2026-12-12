@@ -36,12 +36,11 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
   <em>Captura 1: terminal con `make install` terminado</em>
 </p>
 <p align="center">
-  <img src="evidence/02-two-users-login.png" alt="Captura 2: formulario &quot;Create account&quot; con el usuario de prueba `uner1`" width="700">
+  <img src="evidence/02-1-two-users-login.png" alt="Captura 2: formulario &quot;Create account&quot; con el usuario de prueba `uner1`" width="700">
   <br>
-  <img src="evidence/02-1-two-users-login.png" alt="Captura 2: mismo formulario con el usuario de prueba `user4321`" width="700">
+  <img src="evidence/02-two-users-login.png" alt="Captura 2: mismo formulario con el usuario de prueba `user4321`" width="700">
   <br>
-  <em>Captura 2: dos pruebas del formulario de registro en Firefox, con nombres de cuenta de prueba. Las
-  cuentas del resto del informe (`userLab1`, `userLab2`) se crean después (sección 4).</em>
+  <em>Captura 2: dos pruebas del formulario de registro en Firefox, con nombres de cuenta de prueba (`userLab1`, `userLab2`).</em>
 </p>
 
 ## 3. Reconocimiento: superficie y vector de ataque
@@ -217,6 +216,7 @@ El `POST` de escritura no se repitió tras el parche; usa la misma comprobación
 
 <p align="center">
   <img src="evidence/07-after-403.png" alt="Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`" width="700">
+  <br><img src="evidence/07-1-after-403.png" alt="Captura 7: terminal repitiendo la escritura cruzada tras el parche, bloqueada con `Forbidden` en cada intento" width="700">
   <br>
   <em>Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`</em>
 </p>
