@@ -32,6 +32,32 @@ OWASP (*Open Web Application Security Project*) es una fundación sin fines de l
 
 Cada ficha incluye métricas 2025, CWEs, cómo prevenirla y un escenario de ataque. Para relacionarlas con ASVS, ver el [mapeo](../secure-lifecycle/security-requirements-asvs/); para los vectores reales de ataque, ver [vectores y tendencias](../fundamentals/attack-vectors/).
 
+## Metodología y cómo leer las métricas
+
+La edición 2025 es la octava del Top 10. Combina datos de más de 2.8 millones de aplicaciones aportados por organizaciones de seguridad con una encuesta a la comunidad: ocho categorías se eligen por los datos y dos por la encuesta (A03, la cadena de suministro, fue la más votada: la mitad de los respondientes la puso en primer lugar). Las diez categorías agrupan 248 CWEs.
+
+| Columna | Qué mide |
+| --- | --- |
+| **Incidencia máx. / prom.** | Tasa de incidencia: porcentaje de aplicaciones probadas que tienen al menos una instancia de alguna CWE de la categoría (máximo y promedio entre sus CWEs). |
+| **Cobertura máx. / prom.** | Cobertura: porcentaje de aplicaciones que las organizaciones probaron para esas CWEs. |
+| **Explotación / impacto** | Puntajes promedio ponderados de explotabilidad e impacto, tomados de los CVSS v2 y v3 de los CVE asociados. |
+| **Ocurrencias / CVEs** | Total de instancias reportadas y de CVE asignados a las CWEs de la categoría. |
+
+| # | Categoría | CWEs | Inc. máx. | Ocurrencias | CVEs |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A01 | [Broken Access Control](a01-broken-access-control/) | 40 | 20.15 % | 1,839,701 | 32,654 |
+| A02 | [Security Misconfiguration](a02-security-misconfiguration/) | 16 | 27.70 % | 719,084 | 1,375 |
+| A03 | [Software Supply Chain Failures](a03-software-supply-chain-failures/) | 6 | 9.56 % | 215,248 | 11 |
+| A04 | [Cryptographic Failures](a04-cryptographic-failures/) | 32 | 13.77 % | 1,665,348 | 2,185 |
+| A05 | [Injection](a05-injection/) | 37 | 13.77 % | 1,404,249 | 62,445 |
+| A06 | [Insecure Design](a06-insecure-design/) | 39 | 22.18 % | 729,882 | 7,647 |
+| A07 | [Authentication Failures](a07-authentication-failures/) | 36 | 15.80 % | 1,120,673 | 7,147 |
+| A08 | [Software or Data Integrity Failures](a08-software-data-integrity-failures/) | 14 | 8.98 % | 501,327 | 3,331 |
+| A09 | [Logging & Alerting Failures](a09-logging-alerting-failures/) | 5 | 11.33 % | 260,288 | 723 |
+| A10 | [Mishandling of Exceptional Conditions](a10-mishandling-exceptional-conditions/) | 24 | 20.67 % | 769,581 | 3,416 |
+
+*Fuente: [OWASP Top 10:2025](https://top10.owasp.org/2025/) y su [introducción](https://top10.owasp.org/2025/0x00_2025-Introduction/).*
+
 ## Cambios entre 2021 y 2025
 
 | OWASP 2021 | OWASP 2025 | Cambio |
