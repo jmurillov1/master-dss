@@ -28,7 +28,7 @@ Después se reemplazó el contenido de `App.java` por el código del enunciado (
 
 ### 1.2 Hallazgos reportados
 
-SonarQube analizó `App.java` sin ejecutarlo y reportó 10 hallazgos en el panel *SonarQube Findings (All Findings)* (paso 5).
+SonarQube analizó `App.java` sin ejecutarlo y reportó 10 hallazgos en el panel *SonarQube Findings (All Findings)* (paso 5). La pestaña *Problems* marca 12 porque suma dos avisos de la extensión de Java.
 
 ![Los 10 hallazgos de App.java](evidence/05-findings-panel-original.png)
 
@@ -83,7 +83,7 @@ S2245, generador pseudoaleatorio (Vulnerabilidad, antes Hotspot). Clasificación
 | Contraseña en el código (S1068, línea 12) | La deja escrita por comodidad | Quien lea el repositorio, el historial de git o el binario la obtiene (CWE-798) | Sin efecto directo, hasta que se use | No se puede rotar sin recompilar y redesplegar |
 | Recursos sin cerrar, `System.out`, excepciones genéricas | Código más difícil de mantener y depurar | Agotamiento de conexiones (indisponibilidad) | Servicio lento o caído | Logs no controlados y errores difíciles de diagnosticar |
 
-Lo que SonarQube señala con "Make sure…" son puntos sensibles que piden revisión, no explotaciones confirmadas. Que no se reporte la inyección SQL como confirmada no significa que no lo sea: requiere revisión humana.
+Los avisos "Make sure…" piden que una persona revise el código. SonarQube no confirma ahí la explotación, y la inyección SQL de `login()` sí es explotable.
 
 ## 3. Técnicas de mitigación según el marco de referencia
 
@@ -103,7 +103,7 @@ Decisión sobre MD5: la primera opción de OWASP es Argon2id, pero no está en l
 
 ## 4. Implementación y evidencia de la corrección
 
-El archivo `AppFixed.java` aplica las técnicas anteriores y deja el `App.java` original intacto, para que el análisis y las capturas de la sección 1 sigan siendo válidos.
+El archivo `AppFixed.java` aplica las técnicas anteriores y deja intacto el `App.java` original.
 
 | Hallazgo original | Corrección en `AppFixed.java` |
 |-------------------|-------------------------------|
@@ -124,9 +124,7 @@ Pruebas realizadas:
 - Una prueba aparte comprobó que `verify` acepta la contraseña correcta y rechaza una incorrecta.
 - No se probó `login()` ni `register()` contra una base de datos real, porque `lib/` no incluye el driver SQLite y el taller no lo requiere.
 
-Al aplicar la corrección de S106 apareció un hallazgo nuevo, `java:S2629`: la concatenación en `LOG.info("Bienvenido " + user)` se evalúa aunque el nivel de log no la muestre. Se corrigió con formato diferido: `LOG.log(Level.INFO, "Bienvenido {0}", user)`.
-
-SonarQube for IDE no reporta ningún hallazgo en `AppFixed.java`:
+SonarQube for IDE no reporta ningún hallazgo en `AppFixed.java`. Los dos avisos que quedan en *Problems* son de la extensión de Java sobre `App.java`.
 
 ![AppFixed.java sin hallazgos](evidence/08-findings-panel-fixed.png)
 
@@ -184,8 +182,8 @@ Alternativa: un algoritmo de hash de contraseñas lento y con sal, como Argon2id
 
 ## 6. Conclusión
 
-SonarQube for IDE reportó 10 hallazgos en segundos y sin ejecutar el programa: 3 Vulnerabilidades (SQL dinámico, MD5 y `Random`) y 7 Code Smells. Esto confirma que el análisis estático local permite corregir al escribir el código, antes del commit, y que cada alerta trae su explicación, un ejemplo de corrección y, en las de seguridad, la referencia OWASP/CWE.
+SonarQube for IDE reportó 10 hallazgos en segundos y sin ejecutar el programa: 3 Vulnerabilidades (SQL dinámico, MD5 y `Random`) y 7 Code Smells. El análisis local permite corregir mientras se escribe, antes del commit. En las dos reglas que se abrieron, S1220 y S2245, la herramienta explica el problema y da un ejemplo de corrección, y en la de seguridad añade referencias OWASP y CWE.
 
 La herramienta también tiene límites: no marcó la contraseña fija como credencial, no reportó los recursos sin cerrar y señaló la inyección SQL solo como "asegúrate de que es seguro". Por eso no basta con "limpiar el panel": ese aviso exige que una persona decida si hay riesgo, y los defectos que la herramienta no ve se detectan con revisión de código y con el análisis del servidor de integración continua.
 
-Se recomienda: usar consultas parametrizadas siempre que haya entrada de usuario, guardar contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible, sacar los secretos del código, y mantener SonarQube en el IDE y también en integración continua con un quality gate. La corrección de `AppFixed.java` lo respalda, ya que quedó sin hallazgos: cada técnica responde a un hallazgo concreto, y al corregir S106 se introdujo S2629, lo que muestra que cada cambio debe volver a analizarse.
+Se recomienda: usar consultas parametrizadas siempre que haya entrada de usuario, guardar contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible, sacar los secretos del código, y mantener SonarQube en el IDE y también en integración continua con un quality gate. La corrección de `AppFixed.java` lo respalda, ya que quedó sin hallazgos: cada técnica responde a un hallazgo concreto.
