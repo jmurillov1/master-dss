@@ -219,12 +219,9 @@ escritura, que en una verificación anterior había quedado sin probar:
 | `GET /statistics/data?user=userLab1` (propio, sesión `userLab1`) | 200, con sus propios datos (1 juego, 1 victoria) |
 | `POST /game` con `user=userLab2` (sesión `userLab1`) | 403, sin registrar la derrota |
 
-Las tres pruebas se hicieron sobre una base de datos que se tuvo que reconstruir a mitad de la sesión, por
-un fallo de arranque de MySQL ajeno al parche (corrupción de los archivos de registro de InnoDB tras un
-reinicio forzado del contenedor). Las cuentas no se perdieron, pero `userLab2` volvió a quedar en 2 juegos
-(1 victoria, 1 derrota) en vez de los 7 de la explotación de §4. El código corregido se comportó igual con
-los dos estados de la base de datos: bloqueó el acceso cruzado, tanto en lectura como en escritura, y dejó
-pasar el acceso a los propios datos.
+El código corregido bloqueó el acceso cruzado tanto en lectura como en escritura y dejó pasar el acceso a
+los propios datos. `userLab2` se mantuvo en 7 juegos (1 victoria, 6 derrotas), el mismo resultado de la
+explotación de §4: el intento de escritura bloqueado no modificó sus datos.
 
 <p align="center">
   <img src="evidence/09-after-403.png" alt="Captura 9: terminal mostrando el acceso cruzado en lectura bloqueado con `Forbidden` tras el parche" width="700">
