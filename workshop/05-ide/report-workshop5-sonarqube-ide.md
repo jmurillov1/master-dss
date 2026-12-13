@@ -4,7 +4,7 @@ Asignatura: Diseño y Desarrollo de Software Seguro
 Herramientas: Visual Studio Code 1.150.0, SonarQube for IDE 6.5.0 y Extension Pack for Java 0.31.2
 Lenguaje: Java, sin herramientas de build
 Ambiente: Visual Studio Code sobre Windows, conectado a WSL (Ubuntu 24.04), donde corren las extensiones. El análisis es local, sin modo conectado a un servidor. Este taller no usa la VM de VirtualBox ni Docker.
-Código: `taller-sonarqube/src/App.java` (original del enunciado) y `taller-sonarqube/src/ec/edu/ups/taller/AppFixed.java` (corregido)
+Código: `taller-sonarqube/src/App.java` (original del enunciado) y `taller-sonarqube-fixed/src/ec/edu/ups/taller/AppFixed.java` (corregido)
 
 ## 1. Preparación del ambiente y recorrido de las alertas
 
@@ -103,7 +103,7 @@ Decisión sobre MD5: la primera opción de OWASP es Argon2id, pero no está en l
 
 ## 4. Implementación y evidencia de la corrección
 
-El archivo `AppFixed.java` aplica las técnicas anteriores y deja intacto el `App.java` original.
+El archivo `AppFixed.java`, en la carpeta `taller-sonarqube-fixed/`, aplica las técnicas anteriores y deja intacto el `App.java` original de `taller-sonarqube/`. Para analizarlo se copió al proyecto de práctica, por eso la última captura muestra los dos archivos.
 
 | Hallazgo original | Corrección en `AppFixed.java` |
 |-------------------|-------------------------------|
