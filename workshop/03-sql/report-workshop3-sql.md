@@ -80,9 +80,9 @@ Login Successful! Welcome some_guy
 ```
 
 <p align="center">
-  <img src="evidence/02-password-injection.png" alt="Captura 2: login exitoso usando la inyeccion en el campo password, sin la contraseña real" width="700">
+  <img src="evidence/02-password-injection.png" alt="Captura 2: login exitoso usando la inyección en el campo password, sin la contraseña real" width="700">
   <br>
-  <em>Captura 2: login exitoso usando la inyeccion en el campo password, sin la contraseña real</em>
+  <em>Captura 2: login exitoso usando la inyección en el campo password, sin la contraseña real</em>
 </p>
 
 La misma inyección funciona con un usuario que no existe en la base de datos:
@@ -161,9 +161,9 @@ if (!VALID_USERNAME.matcher(username).matches()) {
 ```
 
 <p align="center">
-  <img src="evidence/04-mitigation-code.png" alt="Captura 4: codigo de Main.java editado, con PreparedStatement y la validacion de username" width="700">
+  <img src="evidence/04-mitigation-code.png" alt="Captura 4: código de Main.java editado, con PreparedStatement y la validación de username" width="700">
   <br>
-  <em>Captura 4: codigo de Main.java editado, con PreparedStatement y la validacion de username</em>
+  <em>Captura 4: código de Main.java editado, con PreparedStatement y la validación de username</em>
 </p>
 
 ## 10. Pruebas de seguridad
@@ -187,9 +187,9 @@ Login Successful! Welcome some_guy
 ```
 
 <p align="center">
-  <img src="evidence/05-legitimate-login-ok.png" alt="Captura 5: la inyeccion en password fallando y el login legitimo funcionando, en la misma sesion" width="700">
+  <img src="evidence/05-legitimate-login-ok.png" alt="Captura 5: la inyección en password fallando y el login legítimo funcionando, en la misma sesión" width="700">
   <br>
-  <em>Captura 5: la inyeccion en password fallando y el login legitimo funcionando, en la misma sesion</em>
+  <em>Captura 5: la inyección en password fallando y el login legítimo funcionando, en la misma sesión</em>
 </p>
 
 La inyección en el campo username la bloquea la lista blanca antes de llegar a la base:
@@ -202,9 +202,9 @@ Login Failure.
 ```
 
 <p align="center">
-  <img src="evidence/06-injection-blocked.png" alt="Captura 6: las tres pruebas anteriores en la misma sesion, con las dos inyecciones fallando" width="700">
+  <img src="evidence/06-injection-blocked.png" alt="Captura 6: las tres pruebas anteriores en la misma sesión, con las dos inyecciones fallando" width="700">
   <br>
-  <em>Captura 6: las tres pruebas anteriores en la misma sesion, con las dos inyecciones fallando</em>
+  <em>Captura 6: las tres pruebas anteriores en la misma sesión, con las dos inyecciones fallando</em>
 </p>
 
 ## 11. Conclusiones y recomendaciones
