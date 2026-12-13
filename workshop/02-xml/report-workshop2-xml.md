@@ -92,7 +92,7 @@ startElement:"A2".
 ...
 startElement:"A5437929".
 startElement:"A5437930".
-startElement:"A5437931".
+startElement:"A5437933".
 Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
     at java.base/java.nio.CharBuffer.wrap(CharBuffer.java:393)
     ...
@@ -106,7 +106,7 @@ Exception in thread "main" java.lang.OutOfMemoryError: Java heap space
 </p>
 
 El proceso abrió más de 5,4 millones de las 80 millones de etiquetas (el último `startElement` fue
-`A5437931`) y murió con `OutOfMemoryError` al agotar el heap. La guía del taller advierte que además puede
+`A5437933`) y murió con `OutOfMemoryError` al agotar el heap. La guía del taller advierte que además puede
 "bloquear la computadora".
 
 ## 5. Impacto
@@ -179,9 +179,9 @@ parserFactory.setFeature("http://xml.org/sax/features/external-parameter-entitie
 ```
 
 <p align="center">
-  <img src="evidence/03-mitigation-code.png" alt="Captura 3: Mitigation/xmlParser.java abierto en nano, con los limites JAXP recien agregados antes de construir el parser" width="700">
+  <img src="evidence/03-mitigation-code.png" alt="Captura 3: Mitigation/xmlParser.java abierto en VS Code, con los límites JAXP recién agregados antes de construir el parser" width="700">
   <br>
-  <em>Captura 3: Mitigation/xmlParser.java abierto en nano, con los limites JAXP recien agregados antes de construir el parser</em>
+  <em>Captura 3: Mitigation/xmlParser.java abierto en VS Code, con los límites JAXP recién agregados antes de construir el parser</em>
 </p>
 
 Las propiedades `jdk.xml.*` deben fijarse **antes** de crear el `XMLReader`: Xerces las lee una sola vez al
@@ -199,9 +199,6 @@ entidades, hasta 2 atributos por elemento):
 
 Con estos valores pasa `books.xml` y se rechaza `largeFile.xml`.
 
-Las capturas de la sección 10 son de una versión anterior del archivo, sin las trazas `[mitigacion]` ni el
-`try/catch` del código de arriba. Muestran el `SAXParseException` sin capturar, con su traza completa.
-
 ## 10. Pruebas de seguridad
 
 Compilación y prueba con el archivo válido (debe funcionar igual que antes):
@@ -212,42 +209,69 @@ compile xmlParser.java
 javac xmlParser.java
 
 $ java xmlParser ../books.xml
+[mitigacion] limites JAXP configurados (maxElementDepth=64, entityExpansionLimit=100, totalEntitySizeLimit=100000, elementAttributeLimit=50)
+[mitigacion] iniciando hilo de parsing con timeout de 10000 ms
+[mitigacion] parsing iniciado: ../books.xml
 ...
 endElement:"book".
 endElement:"bookstore".
+[mitigacion] parsing completado: ../books.xml
+[mitigacion] hilo de parsing finalizado dentro del tiempo limite
 ```
 
 <p align="center">
-  <img src="evidence/04-books-test-ok.png" alt="Captura 4: books.xml procesado correctamente tras la mitigacion, sin cortes ni errores" width="700">
+  <img src="evidence/04-books-test-ok.png" alt="Captura 4: books.xml procesado correctamente tras la mitigacion, con las trazas [mitigacion] y sin cortes ni errores" width="700">
   <br>
-  <em>Captura 4: books.xml procesado correctamente tras la mitigacion, sin cortes ni errores</em>
+  <em>Captura 4: books.xml procesado correctamente tras la mitigacion, con las trazas [mitigacion] y sin cortes ni errores</em>
 </p>
 
 Prueba con el archivo malicioso (debe rechazarse sin `OutOfMemoryError`):
 
 ```
 $ java xmlParser ../largeFile.xml
-startElement:"A38".
+[mitigacion] limites JAXP configurados (maxElementDepth=64, entityExpansionLimit=100, totalEntitySizeLimit=100000, elementAttributeLimit=50)
+[mitigacion] iniciando hilo de parsing con timeout de 10000 ms
+[mitigacion] parsing iniciado: ../largeFile.xml
+startElement:"A0".
 ...
 startElement:"A63".
 [Fatal Error] largeFile.xml:65:5: JAXP00010006: The element "A64" has a depth of "65"
     that exceeds the limit "64" set by "jdk.xml.maxElementDepth".
-org.xml.sax.SAXParseException; systemId: file:///.../largeFile.xml; lineNumber: 65; columnNumber: 5;
-JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" set by
-"maxElementDepth".
-    at ...
-    at xmlParser.main(xmlParser.java:38)
+[mitigacion] parsing rechazado: JAXP00010006: The element "A64" has a depth of "65" that exceeds the limit "64" set by "maxElementDepth".
+[mitigacion] hilo de parsing finalizado dentro del tiempo limite
 ```
 
 <p align="center">
-  <img src="evidence/05-largefile-rejected.png" alt="Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError" width="700">
+  <img src="evidence/05-largefile-rejected.png" alt="Captura 5: largeFile.xml rechazado en el elemento 64 citando el límite configurado, sin llegar a OutOfMemoryError" width="700">
   <br>
-  <em>Captura 5: largeFile.xml rechazado en el elemento 64 citando el limite configurado, sin llegar a OutOfMemoryError</em>
+  <em>Captura 5: largeFile.xml rechazado en el elemento 64 citando el límite configurado, sin llegar a OutOfMemoryError</em>
 </p>
 
-El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado, sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2).
+El archivo de 905 MB se rechaza en el elemento 64, citando el límite configurado, sin agotar el heap. Los límites JAXP cortan el ataque antes de que intervenga el timeout (técnica 2): el hilo termina "dentro del tiempo límite" en ambas pruebas.
 
-El hilo con timeout de 10 s está en el código entregado (`Mitigation/xmlParser.java`), pero la versión final no se ejecutó con captura, así que su efecto no se verificó en la VM. La evidencia de la mitigación son los límites JAXP (Capturas 4 y 5).
+Para comprobar que el hilo con timeout funciona de verdad y no solo que está en el código, se bajó `TIMEOUT_MS` a 1 ms de forma temporal y se corrió contra `books.xml`, un archivo legítimo que de otro modo pasa sin problema:
+
+```
+$ sed -i 's/TIMEOUT_MS = 10000/TIMEOUT_MS = 1/' xmlParser.java
+$ grep -n "TIMEOUT_MS =" xmlParser.java
+25:    private static final int TIMEOUT_MS = 1;
+$ make
+compile xmlParser.java
+javac xmlParser.java
+
+$ java xmlParser ../books.xml
+[mitigacion] limites JAXP configurados (maxElementDepth=64, entityExpansionLimit=100, totalEntitySizeLimit=100000, elementAttributeLimit=50)
+[mitigacion] iniciando hilo de parsing con timeout de 1 ms
+[mitigacion] TIMEOUT: el parsing supero 1 ms, se aborta el proceso (posible archivo malicioso).
+```
+
+<p align="center">
+  <img src="evidence/06-timeout-triggered.png" alt="Captura 6: timeout forzado a 1 ms, el hilo aborta el parsing de books.xml antes de completarlo" width="700">
+  <br>
+  <em>Captura 6: timeout forzado a 1 ms, el hilo aborta el parsing de books.xml antes de completarlo</em>
+</p>
+
+Con el timeout en 1 ms, el proceso principal recupera el control antes de que el hilo termine de parsear incluso un archivo válido, confirmando que la segunda barrera (técnica 2) sí se activa cuando el tiempo se agota. Después se revirtió `TIMEOUT_MS` a 10000 y se recompiló, confirmando que `books.xml` vuelve a procesarse completo.
 
 ## 11. Conclusiones y recomendaciones
 
@@ -256,6 +280,7 @@ provocó la denegación de servicio del proceso y, según la guía, potencialmen
 una configuración insegura por omisión: `SAXParserFactory.newInstance()` no impone límites si no se piden.
 
 La corrección combina límites JAXP fijados antes de construir el parser, que cortan el ataque al
-excederlos, y un hilo con timeout de 10 segundos como respaldo (implementado en el código, no verificado con captura). Se recomienda aplicar límites explícitos y
+excederlos, y un hilo con timeout de 10 segundos como respaldo, verificado forzándolo a 1 ms contra un
+archivo legítimo (§10, Captura 6). Se recomienda aplicar límites explícitos y
 timeout a cualquier parser de datos no confiables (XML, JSON u otro), sin asumir que el valor por defecto de
 la librería es seguro.
