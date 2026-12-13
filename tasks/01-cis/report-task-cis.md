@@ -65,14 +65,14 @@ Se revisaron la v2.0.1 y la v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS. Se 
 | Aspecto | v2.0.1 | v3.0.0 |
 | --- | --- | --- |
 | Recomendación | 4.4.2 *Ensure lockout for failed password attempts is configured* | 5.3.2.2 *Ensure pam_faillock module is enabled* (L1)<br>5.3.3.1.1 *Ensure password failed attempts lockout is configured* (L1)<br>5.3.3.1.2 *Ensure password unlock time is configured* (L1)<br>5.3.3.1.3 *Ensure password failed attempts lockout includes root account* (L2) |
-| `deny` | (\*) | 5 o menos (por defecto: 3) |
-| `unlock_time` | (\*) | 0 (nunca) o 900 s o más (por defecto: 600) |
-| root | (\*) | `even_deny_root` y/o `root_unlock_time`; si se define, 60 s o más |
-| Activación | (\*) | Perfiles de `pam-auth-update` |
+| Módulo | `pam_tally2` | `pam_faillock` |
+| `deny` | 5 o menos | 5 o menos (por defecto: 3) |
+| `unlock_time` | Sin valor exigido (el ejemplo usa 900) | 0 (nunca) o 900 s o más (por defecto: 600) |
+| root | No lo contempla | `even_deny_root` y/o `root_unlock_time`; si se define, 60 s o más |
+| Activación | Edición manual de `common-auth` y `common-account` | Perfiles de `pam-auth-update` |
 
-Todas son de evaluación automatizada. El apéndice *Change History* de la v3.0.0 confirma que el control 4.4.2 de la v2.0.1 se dividió en estos cuatro.
+Todas son de evaluación automatizada. El apéndice *Change History* de la v3.0.0 confirma que el control 4.4.2 de la v2.0.1 se dividió en estos cuatro. La diferencia principal es el módulo: la v2.0.1 usa `pam_tally2` y la v3.0.0, `pam_faillock`. El laboratorio aplica la v3.0.0; el procedimiento con `pam_tally2` no se probó.
 
-> (\*) No se contrastó contra el PDF de la v2.0.1; pendiente de verificar en [CIS Workbench](https://workbench.cisecurity.org/).
 
 ### 1.5 Pasos de aplicación
 
@@ -133,5 +133,6 @@ Recomendaciones:
 ## Referencias
 
 - CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0, 31-03-2025 (sección 5.3 y *Appendix: Change History*)
+- CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 (control 4.4.2, pp. 566-568)
 - [`answers-cis-ubuntu20.04.md`](answers-cis-ubuntu20.04.md): detalle técnico de cada paso y archivo de configuración
 - [`lab/`](lab): laboratorio Docker de las pruebas, con evidencias en `lab/evidence/`

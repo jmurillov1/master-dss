@@ -1,5 +1,5 @@
 #!/bin/bash
-# Variante v2.0.1: edición directa de common-auth y common-account
+# Método alternativo: edición manual de common-auth y common-account con pam_faillock
 set -e
 cp -n /etc/pam.d/common-auth /etc/pam.d/common-auth.bak
 cp -n /etc/pam.d/common-account /etc/pam.d/common-account.bak

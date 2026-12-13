@@ -78,4 +78,4 @@ El bloqueo limita los intentos en línea. La calidad, el historial y MFA cubren 
 
 ## Notas
 
-Los valores de la v2.0.1 no se contrastaron con su PDF. El bloqueo de root y el desbloqueo automático no se probaron.
+El procedimiento de la v2.0.1 (`pam_tally2`), el bloqueo de root y el desbloqueo automático no se probaron.

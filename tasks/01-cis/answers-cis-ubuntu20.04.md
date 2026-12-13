@@ -22,16 +22,17 @@ Se analizaron **CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 y v3.0.0**. Se toma 
 | Aspecto | v2.0.1 | v3.0.0 |
 |---|---|---|
 | Recomendación | 4.4.2 *Ensure lockout for failed password attempts is configured* | 5.3.2.2 *Ensure pam_faillock module is enabled* (L1)<br>5.3.3.1.1 *Ensure password failed attempts lockout is configured* (L1)<br>5.3.3.1.2 *Ensure password unlock time is configured* (L1)<br>5.3.3.1.3 *Ensure password failed attempts lockout includes root account* (L2) |
-| `deny` | (\*) | 5 o menos (por defecto: 3) |
-| `unlock_time` | (\*) | 0 (nunca) o 900 s o más (por defecto: 600) |
-| root | (\*) | `even_deny_root` y/o `root_unlock_time`; si se define, 60 s o más |
-| Activación | (\*) | Perfiles de `pam-auth-update` |
+| Módulo | `pam_tally2` | `pam_faillock` |
+| `deny` | 5 o menos | 5 o menos (por defecto: 3) |
+| `unlock_time` | Sin valor exigido (el ejemplo usa 900) | 0 (nunca) o 900 s o más (por defecto: 600) |
+| root | No lo contempla | `even_deny_root` y/o `root_unlock_time`; si se define, 60 s o más |
+| Activación | Edición manual de `common-auth` y `common-account` | Perfiles de `pam-auth-update` |
 
 Todas son de evaluación automatizada (*Automated*). L1 y L2 indican el nivel de perfil, tanto en servidor como en estación de trabajo.
 
 **Cambio entre versiones.** El historial de cambios de la v3.0.0 indica que la 4.4.2 de la v2.0.1 se eliminó y se sustituyó por controles nuevos y separados bajo 5.3. De igual modo se eliminaron la 4.4.1 (requisitos de creación de contraseñas) y la 4.4.3 (reutilización).
 
-> **Alcance de la verificación.** Los datos de la v3.0.0 y la numeración de la v2.0.1 se tomaron del PDF oficial de la v3.0.0. No se revisó el PDF de la v2.0.1, por lo que sus valores y su procedimiento (\*) quedan pendientes de contrastar en [CIS Workbench](https://workbench.cisecurity.org/).
+> **Alcance de la verificación.** Los datos de la v2.0.1 se tomaron del control 4.4.2 de su PDF (pp. 566-568) y los de la v3.0.0, de su propio PDF. El procedimiento de la v2.0.1, con `pam_tally2`, no se probó.
 
 ## 3. Pasos de aplicación
 
@@ -263,4 +264,5 @@ Como mejora adicional, fuera del alcance probado, conviene añadir **MFA** en SS
 ## 7. Referencias
 
 - CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0, 31-03-2025 (secciones 5.3 y *Appendix: Change History*): <https://workbench.cisecurity.org/>
+- CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1, control 4.4.2 (pp. 566-568).
 - Páginas de manual: `man pam_faillock`, `man faillock.conf`, `man pam_pwquality`, `man pam_pwhistory`, `man pam-auth-update`
