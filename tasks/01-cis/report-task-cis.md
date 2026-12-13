@@ -60,7 +60,7 @@ Los valores de los controles 5.3.3.1.1 a 5.3.3.1.3 (`deny`, `unlock_time`, `root
 
 ### 1.4 Versión del benchmark y recomendación específica
 
-Se revisaron la v2.0.1 y la v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025) por ser la más reciente.
+Se revisaron la v2.0.1 y la v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025). Es la actualización final del benchmark para Ubuntu 20.04, reemplaza el control 4.4.2 por cuatro controles que se auditan por separado y usa `pam_faillock` en lugar de `pam_tally2`, un módulo que Linux-PAM retiró en la versión 1.5.0.
 
 | Aspecto | v2.0.1 | v3.0.0 |
 | --- | --- | --- |
@@ -134,5 +134,6 @@ Recomendaciones:
 
 - CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0, 31-03-2025 (sección 5.3 y *Appendix: Change History*)
 - CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 (control 4.4.2, pp. 566-568)
+- Linux-PAM 1.5.0, anuncio de la versión (noviembre de 2020): <https://listman.redhat.com/archives/pam-list/2020-November/002980.html>
 - [`answers-cis-ubuntu20.04.md`](answers-cis-ubuntu20.04.md): detalle técnico de cada paso y archivo de configuración
 - [`lab/`](lab): laboratorio Docker de las pruebas, con evidencias en `lab/evidence/`

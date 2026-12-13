@@ -17,7 +17,7 @@ El riesgo que se trata es la fuerza bruta y el *password spraying*: sin un lími
 
 ## 2. Versión del benchmark y recomendación específica
 
-Se analizaron **CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 y v3.0.0**. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025), por ser la más reciente.
+Se analizaron **CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 y v3.0.0**. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025). Es la actualización final del benchmark para Ubuntu 20.04, reemplaza el control 4.4.2 por cuatro controles que se auditan por separado y usa `pam_faillock` en lugar de `pam_tally2`, un módulo que Linux-PAM retiró en la versión 1.5.0.
 
 | Aspecto | v2.0.1 | v3.0.0 |
 |---|---|---|
@@ -265,4 +265,5 @@ Como mejora adicional, fuera del alcance probado, conviene añadir **MFA** en SS
 
 - CIS Ubuntu Linux 20.04 LTS Benchmark v3.0.0, 31-03-2025 (secciones 5.3 y *Appendix: Change History*): <https://workbench.cisecurity.org/>
 - CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1, control 4.4.2 (pp. 566-568).
+- Linux-PAM 1.5.0, anuncio de la versión (noviembre de 2020): <https://listman.redhat.com/archives/pam-list/2020-November/002980.html>
 - Páginas de manual: `man pam_faillock`, `man faillock.conf`, `man pam_pwquality`, `man pam_pwhistory`, `man pam-auth-update`
