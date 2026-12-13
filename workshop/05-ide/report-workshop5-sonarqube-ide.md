@@ -4,7 +4,7 @@ Asignatura: Diseño y Desarrollo de Software Seguro
 Herramientas: Visual Studio Code 1.150.0, SonarQube for IDE 6.5.0 y Extension Pack for Java 0.31.2
 Lenguaje: Java, sin herramientas de build
 Ambiente: Visual Studio Code sobre Windows, conectado a WSL (Ubuntu 24.04), donde corren las extensiones. El análisis es local, sin modo conectado a un servidor. Este taller no usa la VM de VirtualBox ni Docker.
-Código: `taller-sonarqube/src/App.java` (original del enunciado) y `taller-sonarqube-fixed/src/ec/edu/ups/taller/AppFixed.java` (corregido)
+Código: `taller-sonarqube/src/App.java` (original del enunciado) y `taller-sonarqube-fixed/src/AppFixed.java` (corregido)
 
 ## 1. Preparación del ambiente y recorrido de las alertas
 
@@ -49,8 +49,8 @@ En total son 3 Vulnerabilidades (S2245, S2077, S4790) y 7 Code Smells. No aparec
 
 Observaciones sobre lo que la herramienta no reportó:
 
-- La contraseña fija no sale como credencial expuesta: SonarQube solo avisa de que `ADMIN_PASSWORD` no se usa (S1068).
-- La inyección SQL (S2077) se reporta con el mensaje "Make sure…", que pide revisar si la consulta es segura, y no como inyección confirmada: el análisis de flujo de datos (`S3649`) no existe en la edición Community.
+- La contraseña fija no sale como credencial expuesta: el único aviso sobre `ADMIN_PASSWORD` es que no se usa (S1068).
+- La inyección SQL (S2077) se reporta con el mensaje "Make sure…", que solo pide revisar si la consulta es segura. La regla que la confirmaría mediante análisis de flujo de datos (`S3649`) no existe en la edición Community.
 - No se reportan los recursos JDBC sin cerrar (`Connection`, `Statement`, `ResultSet`), aunque son un defecto real.
 
 ### 1.3 Información que entrega la herramienta por cada hallazgo
@@ -103,11 +103,11 @@ Decisión sobre MD5: la primera opción de OWASP es Argon2id, pero no está en l
 
 ## 4. Implementación y evidencia de la corrección
 
-El archivo `AppFixed.java`, en la carpeta `taller-sonarqube-fixed/`, aplica las técnicas anteriores y deja intacto el `App.java` original de `taller-sonarqube/`. Para analizarlo se copió al proyecto de práctica, por eso la última captura muestra los dos archivos.
+El archivo `AppFixed.java`, en la carpeta `taller-sonarqube-fixed/`, aplica las técnicas anteriores y deja intacto el `App.java` original de `taller-sonarqube/`. Corrige 9 de los 10 hallazgos.
 
 | Hallazgo original | Corrección en `AppFixed.java` |
 |-------------------|-------------------------------|
-| S1220 | `package ec.edu.ups.taller;` |
+| S1220 | No se corrige: el archivo queda directo en `src`, sin paquete |
 | S1068 | Se elimina `ADMIN_PASSWORD` |
 | S2245 | `SecureRandom` |
 | S106 ×3 | `java.util.logging.Logger` |
@@ -124,9 +124,9 @@ Pruebas realizadas:
 - Una prueba aparte comprobó que `verify` acepta la contraseña correcta y rechaza una incorrecta.
 - No se probó `login()` ni `register()` contra una base de datos real, porque `lib/` no incluye el driver SQLite y el taller no lo requiere.
 
-SonarQube for IDE no reporta ningún hallazgo en `AppFixed.java`. Los dos avisos que quedan en *Problems* son de la extensión de Java sobre `App.java`.
+SonarQube for IDE reporta un solo hallazgo en `AppFixed.java`: `java:S1220`, mover el archivo a un paquete con nombre. Queda porque el archivo está directo en `src`; es de mantenibilidad. Las 3 vulnerabilidades ya no aparecen.
 
-![AppFixed.java sin hallazgos](evidence/08-findings-panel-fixed.png)
+![AppFixed.java: solo queda S1220](evidence/08-findings-panel-fixed.png)
 
 ## 5. Preguntas de control
 
@@ -134,7 +134,7 @@ SonarQube for IDE no reporta ningún hallazgo en `AppFixed.java`. Los dos avisos
 
 Los subrayados aparecen a los pocos segundos de abrir o guardar el archivo, mientras se escribe. El análisis es local y solo mira el archivo abierto.
 
-En un servidor de integración continua el análisis corre sobre el proyecto completo después de un commit o pull request. Aplica el quality gate, puede bloquear el merge y guarda el historial. El IDE da retroalimentación inmediata al desarrollador y el servidor es la verificación obligatoria y compartida por el equipo. La inyección SQL por flujo de datos tampoco la confirma Community Build: en el IDE solo salió el aviso S2077.
+En un servidor de integración continua el análisis corre sobre el proyecto completo después de un commit o pull request. Aplica el quality gate, puede bloquear el merge y guarda el historial. El IDE da retroalimentación inmediata al desarrollador y el servidor es la verificación obligatoria y compartida por el equipo. En este taller, la consulta vulnerable solo produjo en el IDE el aviso S2077, y Community Build tampoco analiza el flujo de datos para confirmar la inyección.
 
 ### 2. Bug, Vulnerabilidad, Security Hotspot y Code Smell
 
@@ -151,9 +151,9 @@ Aparece el nombre y código de la regla, su clasificación y tres pestañas: por
 
 ### 4. ¿Por qué se marca la contraseña escrita en el código aunque el programa funcione?
 
-SonarQube hace análisis estático: no ejecuta el programa, revisa cómo está escrito. En esta ejecución el IDE marcó `ADMIN_PASSWORD` (línea 12) como campo privado sin usar (S1068), no como credencial expuesta.
+SonarQube revisa cómo está escrito el código sin ejecutarlo, así que puede avisar aunque el programa funcione. En esta ejecución el IDE marcó `ADMIN_PASSWORD` (línea 12) como campo privado sin usar (S1068) y no la señaló como credencial expuesta.
 
-Aun así, la contraseña escrita en el código es un riesgo aunque el programa funcione: queda visible para cualquiera con acceso al repositorio, persiste en el historial de git, viaja en el binario compilado y no se puede cambiar sin recompilar y redesplegar (CWE-798). Debe leerse de una variable de entorno o de un gestor de secretos.
+La contraseña escrita en el código sigue siendo un riesgo: queda visible para cualquiera con acceso al repositorio, persiste en el historial de git, viaja en el binario compilado y no se puede cambiar sin recompilar y redesplegar (CWE-798). Debe leerse de una variable de entorno o de un gestor de secretos.
 
 ### 5. ¿Por qué la consulta SQL es vulnerable a inyección? ¿Qué cambio propone?
 
@@ -176,7 +176,7 @@ Los datos ya no se interpretan como SQL, y `try-with-resources` cierra los recur
 
 ### 6. ¿Por qué no usar MD5 para contraseñas? ¿Qué alternativa propone?
 
-SonarQube lo marca con S4790 (línea 42, Vulnerabilidad). MD5 es rápido, y eso es lo contrario de lo que se necesita: una GPU prueba miles de millones de hashes por segundo. Tiene colisiones conocidas, no incluye sal (dos usuarios con la misma contraseña dan el mismo hash) y es vulnerable a tablas rainbow (A04:2025 Cryptographic Failures).
+SonarQube lo marca con S4790 (línea 42, Vulnerabilidad). MD5 es demasiado rápido para este uso: una GPU prueba miles de millones de hashes por segundo. Tiene colisiones conocidas, no incluye sal (dos usuarios con la misma contraseña dan el mismo hash) y es vulnerable a tablas rainbow (A04:2025 Cryptographic Failures).
 
 Alternativa: un algoritmo de hash de contraseñas lento y con sal, como Argon2id (primera opción de OWASP), bcrypt o scrypt. Con la biblioteca estándar de Java, PBKDF2-HMAC-SHA256 con sal e iteraciones altas, que es lo implementado en `AppFixed.java`.
 
@@ -184,6 +184,6 @@ Alternativa: un algoritmo de hash de contraseñas lento y con sal, como Argon2id
 
 SonarQube for IDE reportó 10 hallazgos en segundos y sin ejecutar el programa: 3 Vulnerabilidades (SQL dinámico, MD5 y `Random`) y 7 Code Smells. El análisis local permite corregir mientras se escribe, antes del commit. En las dos reglas que se abrieron, S1220 y S2245, la herramienta explica el problema y da un ejemplo de corrección, y en la de seguridad añade referencias OWASP y CWE.
 
-La herramienta también tiene límites: no marcó la contraseña fija como credencial, no reportó los recursos sin cerrar y señaló la inyección SQL solo como "asegúrate de que es seguro". Por eso no basta con "limpiar el panel": ese aviso exige que una persona decida si hay riesgo, y los defectos que la herramienta no ve se detectan con revisión de código y con el análisis del servidor de integración continua.
+La herramienta también tiene límites: no marcó la contraseña fija como credencial, no reportó los recursos sin cerrar y señaló la inyección SQL solo como "asegúrate de que es seguro". Un panel limpio tampoco basta: alguien tiene que decidir si cada aviso es un riesgo, y los defectos que la herramienta no ve se buscan con revisión de código y con el análisis en integración continua.
 
-Se recomienda: usar consultas parametrizadas siempre que haya entrada de usuario, guardar contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible, sacar los secretos del código, y mantener SonarQube en el IDE y también en integración continua con un quality gate. La corrección de `AppFixed.java` lo respalda, ya que quedó sin hallazgos: cada técnica responde a un hallazgo concreto.
+Se recomienda: usar consultas parametrizadas siempre que haya entrada de usuario, guardar contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible, sacar los secretos del código, y mantener SonarQube en el IDE y también en integración continua con un quality gate. En `AppFixed.java` estas correcciones hacen desaparecer las 3 vulnerabilidades; solo queda `S1220`.

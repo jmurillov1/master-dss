@@ -18,7 +18,7 @@ Instalar Visual Studio Code y las extensiones, crear un proyecto Java sin herram
 
 ## Resumen del informe
 
-`App.java` tiene 3 Vulnerabilidades (`S2077`, `S4790` y `S2245`) y 7 Code Smells. `AppFixed.java` queda sin hallazgos.
+`App.java` tiene 3 Vulnerabilidades (`S2077`, `S4790` y `S2245`) y 7 Code Smells. `AppFixed.java` corrige 9 de los 10, incluidas las 3 vulnerabilidades; queda `S1220`, de mantenibilidad.
 
 ## OWASP (detalle en el informe, §2 y §3)
 
