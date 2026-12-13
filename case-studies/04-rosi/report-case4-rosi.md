@@ -39,11 +39,11 @@ Datos comunes: AV = USD 20,000,000; factor de mitigación = 0.30; TCO = USD 250,
 
 ## 3. Resultados por escenario
 
-| Escenario | EF | SLE (USD) | ARO | ALE (USD) | Savings (USD) | TCO (USD) | ROSI |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1. Sin IA | 0.25 | 5,000,000 | 0.15 | 750,000 | 225,000 | 250,000 | −10 % |
-| 2. Con IA | 0.30 | 6,000,000 | 0.05 | 300,000 | 90,000 | 250,000 | −64 % |
-| 3. Ambos | 0.2625* | 5,250,000* | 0.20 | 1,050,000 | 315,000 | 250,000 | 26 % |
+| Escenario | AV (USD) | EF | SLE (USD) | ARO | ALE (USD) | Factor de mitigación | Savings (USD) | TCO (USD) | ROSI |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1. Sin IA | 20,000,000 | 0.25 | 5,000,000 | 0.15 | 750,000 | 0.30 | 225,000 | 250,000 | −10 % |
+| 2. Con IA | 20,000,000 | 0.30 | 6,000,000 | 0.05 | 300,000 | 0.30 | 90,000 | 250,000 | −64 % |
+| 3. Ambos | 20,000,000 | 0.2625* | 5,250,000* | 0.20 | 1,050,000 | 0.30 | 315,000 | 250,000 | 26 % |
 
 \* En el escenario 3 la ALE es la suma de las ALE de los escenarios 1 y 2. El SLE y el EF son valores equivalentes que se obtienen al dividir: SLE = 1,050,000 / 0.20 y EF = 5,250,000 / 20,000,000. Es el promedio de los SLE ponderado por ARO.
 
@@ -96,11 +96,11 @@ La propuesta se justifica solo al cubrir ambos escenarios: evita USD 315,000 al 
 
 - **IBM (2026).** Fig. 22: USD 5.03 M (sin IA) y USD 6.04 M (con IA). Fig. 20: 25 % de los ataques maliciosos con IA, 64 % sin IA y 11 % indeterminados; el caso simplifica a 25 % y 75 % y conserva el ARO del enunciado. Fig. 34: USD 5.93 M frente a USD 4.00 M (reducción de 32.55 %). P. 6: 92 % sin controles de acceso adecuados.
 - **Verizon (2026).** P. 10 y fig. 5: la explotación de vulnerabilidades es el vector inicial más frecuente (31 %).
-- **Veracode (2026).** El archivo adjunto es el *GenAI Code Security Report* (Fall 2026): tasa media de aprobación de seguridad de 62 %. El 82 % de organizaciones con deuda de seguridad que cita el enunciado proviene de otro informe (*State of Software Security 2026*, p. 7) que no se adjuntó; no se verificó ni se usó en los cálculos.
+- **Veracode (2026).** *State of Software Security 2026*, p. 7: el 82 % de las organizaciones tiene deuda de seguridad, es decir, vulnerabilidades conocidas sin corregir por más de un año. La cifra se usa como contexto y no entra en los cálculos.
 
 ## Referencias
 
 [1] Universidad Politécnica Salesiana. (s. f.). *Caso de estudio: ¿Se justifica invertir en seguridad? Caso 4: ROSI*. Material de clase.
 [2] IBM. (2026). *Cost of a Data Breach Report 2026: The AI tipping point*.
 [3] Verizon. (2026). *2026 Data Breach Investigations Report*.
-[4] Veracode. (2026). *GenAI Code Security Report: Assessing the security of using LLMs for coding* (Fall 2026).
+[4] Veracode. (2026). *2026 State of Software Security Report: Prioritize, Protect, Prove*. https://www.veracode.com/wp-content/uploads/2026-State-of-Software-Security-Report.pdf

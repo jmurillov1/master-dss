@@ -7,7 +7,7 @@ Financiera Andina S.A., ficticia, tiene una aplicación de banca móvil con 1,2 
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Caso%204_%20ROSI.pdf) |
-| Fuentes | [IBM, Cost of a Data Breach 2026](cost-of-a-data-breach-report-2026.pdf) · [Verizon, DBIR 2026](2026-dbir-data-breach-investigations-report.pdf) · [Veracode, GenAI Code Security Report](GenAI%20Code%20Security%20Report%202026%20-%20veracode.ceros.site.pdf) |
+| Fuentes | [IBM, Cost of a Data Breach 2026](cost-of-a-data-breach-report-2026.pdf) · [Verizon, DBIR 2026](2026-dbir-data-breach-investigations-report.pdf) · [Veracode, State of Software Security 2026](https://www.veracode.com/wp-content/uploads/2026-State-of-Software-Security-Report.pdf) |
 | Solución | [PDF](DSS_Caso_04_Grupo01.pdf) · [Word](DSS_Caso_04_Grupo01.docx) · [Reporte en Markdown](report-case4-rosi.md) |
 
 ## Enunciado
@@ -39,11 +39,11 @@ flowchart LR
     TCO["TCO<br/>250.000"] --> ROSI
 ```
 
-| Escenario | ALE (USD) | Savings (USD) | ROSI |
-| --- | ---: | ---: | ---: |
-| 1. Sin IA | 750.000 | 225.000 | −10 % |
-| 2. Con IA | 300.000 | 90.000 | −64 % |
-| 3. Ambos | 1.050.000 | 315.000 | 26 % |
+| Escenario | AV (USD) | ALE (USD) | Factor de mitigación | Savings (USD) | ROSI |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1. Sin IA | 20.000.000 | 750.000 | 0,30 | 225.000 | −10 % |
+| 2. Con IA | 20.000.000 | 300.000 | 0,30 | 90.000 | −64 % |
+| 3. Ambos | 20.000.000 | 1.050.000 | 0,30 | 315.000 | 26 % |
 
 ### 7.1 ¿Por qué solo el escenario 3 justifica la inversión?
 
@@ -82,4 +82,4 @@ La inversión se justifica solo al cubrir ambos escenarios: ROSI de 26 % y benef
 
 ## Notas
 
-El documento sigue el formato de ejemplo de la universidad. AV, ARO, TCO y factor de mitigación son supuestos del enunciado. El 82 % de organizaciones con deuda de seguridad (Veracode, *State of Software Security 2026*) proviene de un informe que no se adjuntó y no se usó en los cálculos.
+El documento sigue el formato de ejemplo de la universidad. AV, ARO, TCO y factor de mitigación son supuestos del enunciado. El 82 % de organizaciones con deuda de seguridad (Veracode, *State of Software Security 2026*, p. 7) se usa como contexto y no entra en los cálculos.
