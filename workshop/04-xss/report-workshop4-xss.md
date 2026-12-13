@@ -2,7 +2,7 @@
 
 Asignatura: Diseño y Desarrollo de Software Seguro
 Aplicación objetivo: comment-killer (secDevLabs), React + API en Go (Echo)
-Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller. Las capturas son de la pantalla completa de la VM Kali (barra superior de Kali), por eso no aparece la barra de tareas del equipo anfitrión.
+Ambiente: máquina virtual de VirtualBox indicada en el PDF del taller. Las capturas muestran la pantalla completa del equipo anfitrión (Windows, con su barra de tareas) y la VM de Kali abierta en VirtualBox.
 Repositorio: [github.com/jmurillov1/master-dss/workshop/04-xss](https://github.com/jmurillov1/master-dss/tree/main/workshop/04-xss)
 
 ## Infografía
@@ -113,6 +113,8 @@ Al recargar la página (o abrirla en otra pestaña, como otro usuario) aparece e
   <em>Captura 5: terminal de `evil-api` (puerto 9051) con el correo recibido</em>
 </p>
 
+La terminal de `evil-api` registra tres peticiones: dos con el valor por defecto del diálogo (email@example.com) y una con el correo de prueba testuser@lab.test.
+
 Un visitante que solo quería leer el blog termina enviando un dato suyo a un servidor ajeno al sitio.
 
 ## 4. Impacto
@@ -159,6 +161,12 @@ export function Parse(comment) {
 }
 ```
 
+<p align="center">
+  <img src="evidence/06-patched-comment-js.png" alt="Captura 6: Comment.js corregido, Parse ya no ejecuta el comentario" width="700">
+  <br>
+  <em>Captura 6: Comment.js corregido, Parse ya no ejecuta el comentario</em>
+</p>
+
 Técnica 2, en `app/public/index.html`, dentro de `<head>`:
 
 ```html
@@ -176,37 +184,82 @@ Técnica 2, en `app/public/index.html`, dentro de `<head>`:
 
 `script-src` no incluye `unsafe-eval` ni `unsafe-inline`, y `connect-src` solo permite el propio origen y la API legítima (`localhost:10017`), no `evil-api` (`localhost:9051`).
 
-Tras editar los dos archivos, se reconstruye solo el front:
+<p align="center">
+  <img src="evidence/07-csp-index-html.png" alt="Captura 7: index.html con la Content-Security-Policy" width="700">
+  <br>
+  <em>Captura 7: index.html con la Content-Security-Policy</em>
+</p>
+
+Tras editar los dos archivos se reconstruye solo el front, sin recrear la api, para conservar los comentarios guardados:
 
 ```bash
 cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a3/comment-killer
-docker-compose -f deployments/docker-compose.yml -p secdevlabs up -d --build app
+docker-compose -f deployments/docker-compose.yml -p secdevlabs up -d --build --no-deps app
 ```
+
+En esta VM, docker-compose v1 construyó la imagen pero falló al recrear el contenedor (KeyError: 'ContainerConfig'). Se eliminó solo el contenedor app-a7 con `docker rm -f` y se repitió el comando up.
 
 ## 9. Pruebas de seguridad empleadas para validar la corrección
 
 Sin borrar los comentarios maliciosos guardados en la sección 3, se recarga la página:
 
 <p align="center">
-  <img src="evidence/06-after-no-dialog.png" alt="Captura 6: página cargando normal tras el parche, sin diálogo; el comentario malicioso se ve como texto plano" width="700">
+  <img src="evidence/08-after-patch-page.png" alt="Captura 8: tras el parche la página carga sin diálogo y los comentarios maliciosos se ven como texto plano" width="700">
   <br>
-  <em>Captura 6: tras el parche la página carga sin diálogo y el comentario malicioso se ve como texto plano</em>
+  <em>Captura 8: tras el parche la página carga sin diálogo y los comentarios maliciosos se ven como texto plano</em>
+</p>
+
+Después se envía un comentario nuevo, `<script>alert('nuevo')</script>`, y se recarga la página:
+
+<p align="center">
+  <img src="evidence/09-new-comment-not-executed.png" alt="Captura 9: un comentario nuevo, alert('nuevo'), enviado tras el parche tampoco se ejecuta" width="700">
+  <br>
+  <em>Captura 9: un comentario nuevo, alert('nuevo'), enviado tras el parche tampoco se ejecuta</em>
+</p>
+
+Por último se revisa la terminal de evil-api. Después de recargar la página con los comentarios maliciosos guardados, no aparece ninguna petición nueva:
+
+<p align="center">
+  <img src="evidence/10-evil-api-after-patch.png" alt="Captura 10: terminal de evil-api tras el parche, con las mismas tres peticiones de antes" width="700">
+  <br>
+  <em>Captura 10: terminal de evil-api tras el parche, con las mismas tres peticiones de antes</em>
 </p>
 
 | Prueba | Antes | Después | Evidencia |
 |---|---|---|---|
-| Diálogo al cargar la página | aparece `alert`/`prompt` sin interacción | no aparece ningún diálogo | Capturas 3, 4 y 6 |
-| Comentario malicioso guardado | se ejecuta | sigue guardado, pero se muestra como texto plano | Captura 6 |
-| Envío del correo a `evil-api` | llega (Captura 5) | no se capturó la terminal de `evil-api` tras el parche | Sin captura |
+| Diálogo al cargar la página | aparece alert/prompt sin interacción | no aparece ningún diálogo | Capturas 3, 4 y 8 |
+| Comentario malicioso guardado | se ejecuta | sigue guardado, pero se muestra como texto plano | Captura 8 |
+| Comentario malicioso nuevo | se ejecuta al recargar | no se ejecuta | Captura 9 |
+| Envío del correo a evil-api | llega (Captura 5) | no llega ninguna petición nueva | Captura 10 |
+| eval() restaurado con la CSP puesta | sin CSP, se ejecuta | la CSP lo bloquea | Captura 11 |
 
-Como el `eval()` ya no se ejecuta, el `prompt()` no aparece y el `fetch` hacia `evil-api` nunca se alcanza. La
-Content-Security-Policy se aplicó, pero su efecto no se probó por separado: la corrección verificada es la
-eliminación del `eval()`.
+Como el eval() ya no se ejecuta, el prompt() no aparece y el fetch hacia evil-api nunca se alcanza.
+
+Prueba de la CSP por separado. Con el eval() eliminado la política no llega a actuar, así que se restauró por un momento el Comment.js vulnerable dentro del contenedor, dejando la CSP puesta. El servidor de desarrollo de React recarga solo al cambiar el archivo:
+
+```bash
+cp app/src/Comment.js /tmp/Comment.patched.js
+git show HEAD:./app/src/Comment.js > app/src/Comment.js
+docker cp app/src/Comment.js app-a7:/app/src/Comment.js
+```
+
+<p align="center">
+  <img src="evidence/11-csp-blocks-eval.png" alt="Captura 11: con el eval() restaurado, la consola muestra que la CSP bloquea su ejecución" width="700">
+  <br>
+  <em>Captura 11: con el eval() restaurado, la consola muestra que la CSP bloquea su ejecución</em>
+</p>
+
+No apareció ningún diálogo y la consola registró cuatro veces el bloqueo del eval() en Comment.js (script-src, falta 'unsafe-eval'). La CSP detiene la ejecución aunque el código vulnerable vuelva. La restricción connect-src no llegó a probarse, porque el script se bloquea antes de intentar el envío. Al terminar se restauró el parche:
+
+```bash
+cp /tmp/Comment.patched.js app/src/Comment.js
+docker cp app/src/Comment.js app-a7:/app/src/Comment.js
+```
 
 ## 10. Conclusiones y recomendaciones
 
 1. El código ejecuta con `eval()` el texto de cualquier comentario y deshace el escape automático de React. Un sanitizador adicional no habría servido mientras el `eval()` siguiera ahí.
 2. La víctima solo tiene que cargar la página: el comentario se ejecuta al listar los comentarios existentes.
-3. Se demostraron dos consecuencias antes del parche: bloqueo del render por el diálogo nativo (disponibilidad) y envío de datos a un servidor externo (confidencialidad). Tras el parche se verificó la ausencia del diálogo, no el tráfico hacia `evil-api`.
-4. Eliminar el `eval()` detiene la ejecución del comentario. La Content-Security-Policy es una segunda capa por si se reintroduce un sink parecido; falta probarla por separado.
+3. Se demostraron dos consecuencias antes del parche: bloqueo del render por el diálogo nativo (disponibilidad) y envío de datos a un servidor externo (confidencialidad). Tras el parche no hubo diálogos ni peticiones nuevas a evil-api.
+4. Eliminar el eval() detiene la ejecución del comentario. La Content-Security-Policy es una segunda capa: con el eval() restaurado, el navegador lo bloqueó.
 5. Recomendación: una prueba automatizada que falle si algún comentario se ejecuta como código, e incluir en ella la comprobación de que `evil-api` no recibe peticiones.

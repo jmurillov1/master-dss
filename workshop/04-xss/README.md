@@ -86,4 +86,4 @@ La corrección de más impacto es eliminar el `eval()`.
 
 ## Notas
 
-Las capturas son de la pantalla completa de la VM Kali, sin la barra de tareas del equipo anfitrión. Tras el parche solo se verificó la ausencia del diálogo (Captura 6); no se capturó la terminal de `evil-api` ni el efecto de la CSP por separado. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Las capturas muestran la pantalla completa del equipo anfitrión (Windows, con su barra de tareas) y la VM de Kali abierta en VirtualBox. Las dos técnicas quedan verificadas: sin el `eval()` no hay diálogos ni peticiones nuevas a `evil-api` (Capturas 8 a 10), y con el `eval()` restaurado la CSP lo bloquea (Captura 11). La restricción `connect-src` no se probó por separado. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
