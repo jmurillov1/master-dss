@@ -16,3 +16,8 @@ largeFile.xml
 
 # Notas locales (p. ej. revisión de rúbricas), no se versionan
 *.local.md
+
+# Generado por el editor y la compilación en el Taller 7
+workshop/07-sast/**/.vscode/
+workshop/07-sast/**/out/
+workshop/07-sast/.github/

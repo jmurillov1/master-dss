@@ -1,198 +1,227 @@
 # Taller 7: Análisis estático de código con SonarQube
 
 Asignatura: Diseño y Desarrollo de Software Seguro
-Herramientas: SonarQube Community Build 26.12.0.136340 (Taller 6), `sonarsource/sonar-scanner-cli` en Docker, JDK 25 (`javac 25.0.5.1`), SonarQube for IDE en VS Code
-Proyectos en SonarQube: el código está en dos carpetas y cada una tiene su proyecto en el servidor, con el mismo perfil (`UPS Java Seguro`) y el mismo Quality Gate (`UPS Estricto`) para poder compararlos:
+Herramientas: SonarQube Community Build 26.12.0.136340 (Taller 6), `sonarsource/sonar-scanner-cli`, JDK 25 (`javac 25.0.5.1`), SonarQube for IDE en VS Code
 
-| Carpeta | Contenido | Proyecto en el servidor | Resultado actual |
-|---|---|---|---|
-| [`java-sonarqube-original/`](java-sonarqube-original) | `src/App.java` del enunciado, **sin corrección** (igual al del Taller 5) | `java-sonarqube-original` | 10 hallazgos, Quality Gate **Failed** |
-| [`java-sonarqube-fixed/`](java-sonarqube-fixed) | `src/ec/edu/ups/taller/AppFixed.java`, **corregido** | `java-sonarqube` | 0 hallazgos, Quality Gate **Passed** |
+Ambiente: Docker sobre WSL2 en lugar de Docker Desktop. El servidor y el scanner corren en contenedores. El PDF indica la URL `http://host.docker.internal:9001`, pero aquí el scanner usa `--network host` y se conecta a `http://localhost:9001`. El laboratorio se ejecutó sobre un SonarQube recién instalado, con un solo proyecto, `java-sonarqube`.
 
-El proyecto `java-sonarqube` (clave que pide el enunciado) conserva además el **histórico de los 7 análisis** del laboratorio (pestaña *Activity*): primero el código original, luego la corrección intermedia con SHA-256 y al final `AppFixed.java`. El proyecto `java-sonarqube-original` se añadió después para poder ver el código sin corrección en su propio panel, sin tener que reconstruirlo desde el histórico.
+| Carpeta | Contenido |
+|---|---|
+| [`java-sonarqube/`](java-sonarqube) | `src/App.java` del enunciado, sin corregir |
+| [`java-sonarqube-fixed/`](java-sonarqube-fixed) | `src/ec/edu/ups/taller/AppFixed.java`, corregido (el mismo del [Taller 5](../05-ide)) |
 
-Ambiente: **Docker sobre WSL2**, no Docker Desktop. El servidor y el scanner corren en contenedores. Como el scanner usa `--network host`, la URL es `http://localhost:9001` y no `http://host.docker.internal:9001` como indica el PDF.
+Las dos carpetas se analizan contra el mismo proyecto, por lo que su historial (5 análisis) guarda el antes y el después. La carpeta original se llama `java-sonarqube`, como en el enunciado.
 
 ## 1. Preparación del ambiente
 
-| Paso | Qué se hizo | Resultado |
-|---|---|---|
-| 1 | `javac -version`, `docker compose ps` | `javac 25.0.5.1`; `sonarqube` y `sonar_db` en `Up` |
-| 2 | Ingreso a `http://localhost:9001` con la contraseña de `admin` ya cambiada en el Taller 6 | Servidor `UP`, versión 26.12.0.136340 |
-| 3 | Proyecto manual con *Project key* y *Display name* `java-sonarqube`; token de usuario `taller-ide` | Proyecto creado (`TRK`) y token generado |
-| 4 | `sonar-project.properties` ([original](java-sonarqube-original/sonar-project.properties), [fixed](java-sonarqube-fixed/sonar-project.properties)) con `projectKey`, `projectName`, `sources=src`, `java.binaries=out` y `sourceEncoding=UTF-8` | Creado en la raíz, junto a `src` |
-| 5 | Compilación con `javac -d out` y scanner en Docker | `ANALYSIS SUCCESSFUL` |
-| 6 | SonarQube for IDE en modo conectado: URL `http://localhost:9001`, token de usuario, *Configure Binding* a `java-sonarqube` | _Completar con la captura del IDE_ |
+### 1.1 Comprobación (parte 1)
 
-El token es un secreto: no se guarda en el repositorio ni en `sonar-project.properties`, solo en la variable de entorno `SONAR_TOKEN` al ejecutar el scanner. `out/` está en el `.gitignore` del proyecto.
+`javac -version` (JDK 25) y los dos contenedores, `sonarqube` y `sonar_db`, en estado `Up`.
+
+![Ambiente: javac y contenedores](evidence/01-environment.png)
+
+### 1.2 Primer ingreso, proyecto y token (pasos 2 y 3)
+
+SonarQube obliga a cambiar la contraseña por defecto, porque la cuenta `admin` administra proyectos, tokens y reglas. Después se creó el proyecto local con *Display name* y *Project key* `java-sonarqube`, la definición de código nuevo *Follows the instance's default* y un token de usuario `taller-ide`.
+
+![Cambio obligatorio de la contraseña](evidence/02-update-password.png)
+![Creación del proyecto](evidence/03-create-project.png)
+![Definición de código nuevo](evidence/04-new-code-definition.png)
+![Generación del token, antes de pulsar Generate](evidence/05-generate-token.png)
+
+El token es un secreto: no está en el repositorio ni en `sonar-project.properties`.
+
+### 1.3 `sonar-project.properties` y modo conectado (pasos 4 y 5)
+
+SonarQube for IDE se conectó a `http://localhost:9001` con el token y la carpeta se vinculó al proyecto `java-sonarqube`.
+
+![sonar-project.properties y proyecto vinculado](evidence/06-connected-mode.png)
+
+### 1.4 Scanner (paso 6)
 
 ```bash
-# desde java-sonarqube-original/ (antes) y luego desde java-sonarqube-fixed/ (después)
-javac -d out $(find src -name '*.java')
+read -rs SONAR_TOKEN && export SONAR_TOKEN
+javac -d out $(find src -name "*.java")
 docker run --rm --network host \
-  -e SONAR_HOST_URL=http://localhost:9001 -e SONAR_TOKEN="$SONAR_TOKEN" \
-  -v "$PWD:/usr/src" sonarsource/sonar-scanner-cli
+  -e SONAR_HOST_URL="http://localhost:9001" -e SONAR_TOKEN="$SONAR_TOKEN" \
+  -v "$(pwd):/usr/src" sonarsource/sonar-scanner-cli
 ```
 
-![Captura 1: proyecto creado en el servidor](evidence/01-project-created.png)
-![Captura 2: IDE conectado al servidor (modo conectado)](evidence/02-connected-mode.png)
-![Captura 3: scanner con ANALYSIS SUCCESSFUL](evidence/03-scanner-success.png)
+![Scanner con ANALYSIS SUCCESSFUL](evidence/07-scanner-success.png)
 
-### 1.1 Perfil personalizado
+## 2. Resultado del análisis de `App.java`
 
-El proyecto arranca con el perfil por defecto de Java, **Sonar way core** (263 reglas). Con él el servidor reportó solo **3 hallazgos** y 0 Code Smells, frente a los 10 que mostró el IDE en modo independiente en el Taller 5.
+Con la configuración por defecto (perfil *Sonar way core*, de 263 reglas, y Quality Gate *Sonar way*) el resultado fue *Passed*, con 3 hallazgos de seguridad, uno de ellos también de mantenibilidad. Pasa porque *Sonar way* solo evalúa código nuevo y en el primer análisis no hay referencia anterior.
 
-Se creó el perfil **UPS Java Seguro** (`Quality Profiles → Copy`) como copia de *Sonar way extended* (326 reglas), con 7 reglas adicionales activadas:
+![Quality Gate Passed](evidence/08-quality-gate.png)
 
-| Regla | Por qué |
-|---|---|
-| `java:S106` | `System.out` en lugar de un logger (lo reportó el IDE) |
-| `java:S112` | Excepciones genéricas |
-| `java:S1068` | Campo privado sin uso (`ADMIN_PASSWORD`) |
-| `java:S1220` | Paquete por defecto |
-| `java:S4719` | `getBytes("UTF-8")` en lugar de `StandardCharsets` |
-| `java:S2629` | Concatenación dentro de llamadas al logger (apareció al corregir S106) |
-| `java:S2093` | `try-with-resources`, como sustituto de la regla de recursos sin cerrar |
+El mismo panel muestra el aviso *Limited security analysis*, según el cual Community Build no busca vulnerabilidades de inyección (SQL, XSS y otras).
 
-Se asignó al proyecto (`add_project`) y se repitió el scanner. Con este perfil el servidor reportó los mismos **10 hallazgos** que el IDE. Es la diferencia que demuestra que se entendió la herramienta: **el resultado depende del perfil de reglas**, no solo del código.
+| Línea | Regla | Severidad | Hallazgo |
+|---|---|---|---|
+| 42 | `java:S4790` | High | Algoritmo de hash débil (MD5) |
+| 15 | `java:S2245` | Medium | Generador pseudoaleatorio (`Random`) |
+| 34 | `java:S2077` | Medium (seguridad), Low (mantenibilidad) | Consulta SQL formateada dinámicamente |
 
-![Captura 4: perfil UPS Java Seguro asignado al proyecto](evidence/04-custom-profile.png)
+![Lista de issues del proyecto](evidence/09-issues.png)
 
-## 2. Hallazgos
+En el IDE, el panel *Problems* muestra los mismos tres hallazgos (`S2245`, `S2077` y `S4790`). Los dos avisos sobre `ADMIN_PASSWORD` son de la extensión de Java, no de SonarQube.
 
-### 2.1 En el IDE (panel Problems / SonarQube Findings)
+![Panel Problems de VS Code en modo conectado](evidence/10-ide-problems.png)
 
-_Completar con la captura del panel del IDE ya conectado al servidor. Debe coincidir con los 10 hallazgos de la tabla siguiente._
-
-![Captura 5: hallazgos en el IDE](evidence/05-ide-findings.png)
-
-### 2.2 En el servidor
-
-Con el perfil personalizado: **10 hallazgos abiertos** (3 Vulnerabilidades y 7 Code Smells), 0 Bugs, `security_rating` 4 (D) y `sqale_rating` 2 (B). Quality Gate *Sonar way*: **Passed**, porque solo evalúa el código nuevo y en el primer análisis no hay referencia anterior.
-
-| Línea | Regla | Tipo | Severidad | Mensaje |
-|---|---|---|---|---|
-| 1 | `java:S1220` | Code Smell | Minor | Mover el archivo a un paquete con nombre |
-| 12 | `java:S1068` | Code Smell | Major | Eliminar el campo privado `ADMIN_PASSWORD` sin uso |
-| 15 | `java:S2245` | Vulnerabilidad | Major | Generador pseudoaleatorio en un contexto de seguridad |
-| 22, 23, 25 | `java:S106` | Code Smell | Major | `System.out` en lugar de un logger |
-| 34 | `java:S2077` | Vulnerabilidad | Major | Consulta SQL formateada dinámicamente |
-| 41 | `java:S112` | Code Smell | Major | Excepciones genéricas |
-| 42 | `java:S4790` | Vulnerabilidad | Crítica | Algoritmo de hash débil (MD5) |
-| 43 | `java:S4719` | Code Smell | Minor | Nombre de charset en lugar de `StandardCharsets.UTF_8` |
-
-![Captura 6: proyecto en el servidor con Quality Gate y lista de issues](evidence/06-server-issues.png)
-
-### 2.3 Comparación con la tabla del enunciado
+## 3. Comparación con la tabla del enunciado
 
 | Línea de código | Defecto esperado | Tipo esperado | Lo observado |
 |---|---|---|---|
-| `ADMIN_PASSWORD` con valor fijo | Credencial en claro | Vulnerabilidad | **No reportado** como credencial, aunque `S2068` y `S6437` están activas. Solo sale como campo sin uso (S1068, Code Smell) |
-| `ADMIN_PASSWORD` sin uso | Campo que nunca se usa | Code Smell | S1068, Code Smell. Coincide |
-| Consulta SQL concatenada en `login()` | Inyección SQL | Vulnerabilidad | S2077, Vulnerabilidad. Coincide |
-| `Connection`, `Statement` y `ResultSet` sin cerrar | Recurso sin liberar | Bug | **No reportado.** La regla `java:S2095` no existe en Community Build (`Rule not found`); `S2093` activada tampoco saltó |
-| MD5 en `hash()` | Hash débil | Vulnerabilidad | S4790, Vulnerabilidad crítica. Coincide |
-| `Random` en `createToken()` | Generador no criptográfico | Security Hotspot | S2245, pero como **Vulnerabilidad**: en esta versión la regla lleva la etiqueta `former-hotspot` |
+| `ADMIN_PASSWORD` con valor fijo | Credencial en claro | Vulnerabilidad | No se reportó, aunque `S2068` y `S6437` están activas |
+| `ADMIN_PASSWORD` sin uso | Campo que nunca se usa | Code Smell | SonarQube no lo reportó con el perfil por defecto, pero la extensión de Java sí lo marcó. Con el perfil del anexo aparece como `S1068` |
+| Consulta SQL concatenada en `login()` | Inyección SQL | Vulnerabilidad | `S2077`. Coincide |
+| `Connection`, `Statement` y `ResultSet` sin cerrar | Recurso sin liberar | Bug | No se reportó: `java:S2095` no existe en esta instancia de Community Build |
+| MD5 en `hash()` | Hash débil | Vulnerabilidad | `S4790`. Coincide |
+| `Random` en `createToken()` | Generador no criptográfico | Security Hotspot | `S2245`, como hallazgo de seguridad en lugar de Hotspot (la regla lleva la etiqueta `former-hotspot`) |
 
-Tres diferencias respecto al enunciado: la credencial fija no se detecta, el Bug de recursos no existe en Community y `Random` es Vulnerabilidad y no Hotspot. Detectar el flujo de datos (por ejemplo `S3649` para inyección SQL) tampoco está en Community. Estos límites de la edición gratuita son un argumento para la revisión humana.
+Tampoco existe `java:S3649`, que detecta inyección SQL mediante análisis de flujo de datos, así que un panel con pocos hallazgos puede corresponder a un código inseguro.
 
-## 3. Las vulnerabilidades desde el punto de vista de todos los actores
+## 4. Las vulnerabilidades desde el punto de vista de todos los actores
 
 | Hallazgo | Desarrollador | Atacante | Usuario legítimo | Organización / operador |
 |---|---|---|---|---|
-| **Inyección SQL** (CWE-89, A05:2025 Injection) | Concatena la entrada sin pensar en datos hostiles | `admin' --` anula la comprobación de la contraseña | Su cuenta puede ser usada por otro | Acceso no autorizado a la base de datos |
-| **MD5** (CWE-327, A04:2025 Cryptographic Failures) | Cree que cualquier hash protege | Descifra los hashes con GPU o tablas rainbow | Sus contraseñas reutilizadas quedan expuestas | Fuga de credenciales |
-| **Contraseña en el código** (CWE-798) | La deja por comodidad | La lee del repositorio, del historial o del binario | Sin efecto directo | No se puede rotar sin redesplegar |
-| **`Random` para tokens** (CWE-338) | Usa la clase más conocida | Predice el siguiente token y suplanta al usuario | Alguien actúa en su nombre | Sesiones no confiables |
-| **Recursos sin cerrar** | Fuga de conexiones sin darse cuenta | Agota las conexiones (indisponibilidad) | Servicio lento o caído | Caídas difíciles de diagnosticar |
+| Inyección SQL (CWE-89, A05:2025 Injection) | Concatena la entrada sin pensar en datos hostiles | `admin' --` anula la comprobación de la contraseña | Otro puede usar su cuenta | Acceso no autorizado a la base de datos |
+| MD5 (CWE-327, A04:2025 Cryptographic Failures) | Cree que cualquier hash protege | Recupera contraseñas con GPU o tablas rainbow | Sus contraseñas reutilizadas quedan expuestas | Fuga de credenciales |
+| Contraseña en el código (CWE-798, A07:2025 Authentication Failures) | La deja por comodidad | La lee del repositorio, del historial o del binario | Sus datos quedan al alcance de quien la lea | No se puede rotar sin redesplegar |
+| `Random` para tokens (CWE-338, A04:2025 Cryptographic Failures) | Usa la clase más conocida | Predice el siguiente token y suplanta al usuario | Alguien actúa en su nombre | Sesiones no confiables |
+| Recursos sin cerrar (CWE-772) | Fuga conexiones sin notarlo | Agota las conexiones | Servicio lento o caído | Caídas difíciles de diagnosticar |
 
-## 4. Técnicas de mitigación según el marco de referencia
+## 5. Técnicas de mitigación según el marco de referencia
 
-| Hallazgo | Técnica 1 | Técnica 2 | Marco de referencia |
-|---|---|---|---|
-| Inyección SQL | `PreparedStatement` con parámetros | Mínimo privilegio en la cuenta de la base de datos | SQL Injection Prevention Cheat Sheet, A05:2025 |
-| MD5 | Hash lento con sal (PBKDF2 / Argon2id / bcrypt) | Comparación en tiempo constante | Password Storage Cheat Sheet, A04:2025 |
-| Contraseña fija | Sacarla del código | Variable de entorno o gestor de secretos | Secrets Management Cheat Sheet, CWE-798 |
-| `Random` | `SecureRandom` | Tokens de 256 bits | Secure Random Number Generation Cheat Sheet |
-| Recursos sin cerrar | `try-with-resources` | Pool de conexiones | Mantenibilidad / disponibilidad |
+Cada hallazgo tiene dos técnicas. La última columna indica si `AppFixed.java` la aplica.
 
-## 5. Corrección y nuevo análisis (antes y después)
-
-Cada análisis quedó en el historial del proyecto (7 análisis en total).
-
-| Paso | Código | Perfil / Gate | Hallazgos abiertos | Quality Gate |
+| Hallazgo | Técnica | Por qué funciona | Marco de referencia | En `AppFixed.java` |
 |---|---|---|---|---|
-| Antes | `App.java` original | Sonar way core / Sonar way | 3 | Passed |
-| Antes | `App.java` original | UPS Java Seguro / Sonar way | **10** | Passed |
-| Antes | `App.java` original | UPS Java Seguro / UPS Estricto | 10 | **Failed** |
-| Corrección del enunciado | MD5 → SHA-256 | UPS Java Seguro / UPS Estricto | **9** | Failed |
-| Corrección completa | `AppFixed.java` | UPS Java Seguro / UPS Estricto | **0** | **Passed** |
+| Inyección SQL | `PreparedStatement` con parámetros | La sentencia y los datos viajan por separado, así que la entrada no puede cambiar la estructura de la consulta | OWASP SQL Injection Prevention Cheat Sheet | Sí |
+| Inyección SQL | Mínimo privilegio en la cuenta de la base de datos | Si una inyección llegara a ocurrir, solo alcanza lo que la cuenta puede hacer | OWASP SQL Injection Prevention Cheat Sheet | No, se configura en la base de datos |
+| MD5 | Hash lento con sal (PBKDF2, Argon2id o bcrypt) | Las 600 000 iteraciones encarecen cada intento y la sal inutiliza las tablas precalculadas | OWASP Password Storage Cheat Sheet | Sí, PBKDF2 |
+| MD5 | Comparación en tiempo constante | El tiempo de respuesta no revela cuántos bytes del hash coinciden | OWASP Password Storage Cheat Sheet | Sí |
+| Contraseña fija | Sacarla del código | Deja de estar en el repositorio y en el binario; si ya se publicó, además hay que cambiarla | OWASP Secrets Management Cheat Sheet | Sí |
+| Contraseña fija | Variable de entorno o gestor de secretos | El secreto se entrega al ejecutar y se puede rotar sin recompilar | OWASP Secrets Management Cheat Sheet | No, el código corregido ya no necesita esa contraseña |
+| `Random` para tokens | `SecureRandom` | Usa una fuente criptográfica, y ver tokens anteriores no permite calcular el siguiente | OWASP Cryptographic Storage Cheat Sheet | Sí |
+| `Random` para tokens | Tokens de 256 bits | El espacio de valores es demasiado grande para adivinarlos por fuerza bruta | OWASP Session Management Cheat Sheet | Sí |
+| Recursos sin cerrar (CWE-772) | `try-with-resources` | Java cierra el recurso al salir del bloque, incluso si hay una excepción | Tutorial de Java de Oracle, *The try-with-resources Statement* | Sí |
+| Recursos sin cerrar (CWE-772) | Pool de conexiones | Limita cuántas conexiones se abren y las reutiliza | OWASP Denial of Service Cheat Sheet | No |
 
-### 5.1 Corrección pedida: MD5 → SHA-256
+## 6. Corrección y nuevo análisis (paso 8)
 
-Cambio mínimo del enunciado en `hash()`: `MessageDigest.getInstance("SHA-256")`. Se guardó, se recompiló a `out` y se volvió a ejecutar el scanner. Este paso intermedio fue un cambio de una línea sobre `App.java` y no tiene carpeta propia: `java-sonarqube-original/` conserva el código sin ningún cambio. El hallazgo `java:S4790` pasó a **`CLOSED / FIXED`**: las vulnerabilidades bajaron de 3 a 2 y los hallazgos abiertos de 10 a 9. Los otros 9 no cambiaron.
+Se aplicó el cambio mínimo que pide el enunciado en `hash()`, `MessageDigest.getInstance("SHA-256")`, y se observó en el editor y en el servidor.
 
-SHA-256 evita el algoritmo roto, pero sigue siendo un hash rápido y sin sal: no es adecuado para contraseñas. Es una corrección para pasar la regla, no para resolver el problema.
+En el editor, al guardar desapareció `S4790` y quedaron dos avisos de SonarQube, sin ejecutar el scanner.
 
-![Captura 7: antes de la corrección (10 hallazgos)](evidence/07-before-fix.png)
-![Captura 8: después de SHA-256 (S4790 cerrado, 9 hallazgos)](evidence/08-after-fix.png)
+![VS Code tras el cambio a SHA-256](evidence/11-ide-sha256.png)
 
-### 5.2 Corrección completa
+En el servidor, el cambio apareció solo después de recompilar y ejecutar el scanner.
 
-Se aplicó [`AppFixed.java`](java-sonarqube-fixed/src/ec/edu/ups/taller/AppFixed.java) (copia del de `../05-ide`) (PBKDF2 con sal, `SecureRandom`, `PreparedStatement`, `try-with-resources`, `Logger`, excepciones específicas, paquete con nombre), en `java-sonarqube-fixed/src` (en lugar de `App.java`), se recompiló con `javac -Xlint:all` y se volvió a ejecutar el scanner. Resultado: **0 hallazgos abiertos**, 0 Bugs, 0 Vulnerabilidades, 0 Code Smells, y calificaciones de fiabilidad, seguridad y mantenibilidad en A.
+![Recompilación y nuevo análisis](evidence/12-sha256-scanner.png)
+![Después: quedan 2 issues](evidence/13-sha256-issues.png)
 
-![Captura 9: servidor sin hallazgos sobre el código corregido](evidence/09-server-fixed.png)
+| Momento | Hallazgos | `S4790` |
+|---|---|---|
+| Antes (MD5) | 3 | Abierto ([captura](evidence/09-issues.png)) |
+| Después (SHA-256) | 2 | Cerrado ([captura](evidence/13-sha256-issues.png)) |
 
-## 6. Práctica adicional: Quality Gate estricto
+Después se restauró `MD5` para que `java-sonarqube/` siga sin corregir. SHA-256 elimina el aviso, pero sigue siendo un hash rápido y sin sal, inadecuado para contraseñas. `AppFixed.java` resuelve el problema (sección 7.2).
 
-Se creó el Quality Gate **UPS Estricto** (`Quality Gates → Create`), que hereda las condiciones de *Sonar way* y añade seis condiciones sobre **todo el código** (*Overall Code*):
+## 7. Práctica adicional
 
-| Condición (todo el código) | Falla si |
+### 7.1 Quality Gate estricto sobre todo el código
+
+Se creó el gate *UPS Estricto*. Conserva las cuatro condiciones sobre código nuevo con las que nace (issues, hotspots revisados, cobertura y duplicación) y añade cuatro sobre todo el código:
+
+| Condición (*Overall Code*) | Falla si |
 |---|---|
-| `vulnerabilities` | > 0 |
-| `bugs` | > 0 |
-| `code_smells` | > 0 |
-| `security_rating` | peor que A |
-| `reliability_rating` | peor que A |
-| `sqale_rating` (mantenibilidad) | peor que A |
+| Security Issues | > 0 |
+| Reliability Issues | > 0 |
+| Maintainability Issues | > 0 |
+| Security Rating | peor que A |
 
-Resultado sobre `App.java` original: **Failed**, con `vulnerabilities` = 3, `code_smells` = 7, `security_rating` = 4 (D) y `sqale_rating` = 2 (B). Con *Sonar way* el mismo código había dado Passed.
+![Condiciones de UPS Estricto](evidence/14-strict-gate-conditions.png)
+![Gate asignado a java-sonarqube](evidence/15-strict-gate-assigned.png)
 
-Resultado sobre `AppFixed.java`: la primera vez falló solo por `new_coverage` = 0 % (condición heredada de *Sonar way*: cobertura mínima del 80 % en código nuevo). El proyecto no tiene pruebas unitarias y el taller trata de hallazgos de seguridad, por lo que **se quitó esa condición del gate**. Con las demás, el resultado es **Passed**. La decisión es discutible en un proyecto real: allí se mantendría y se escribirían las pruebas.
+El mismo `App.java` que pasaba con *Sonar way* ahora da *Failed*, con 3 Security Issues, 1 Maintainability Issue y Security Rating D.
 
-![Captura 10: UPS Estricto en Failed sobre el código original](evidence/10-strict-gate-failed.png)
-![Captura 11: UPS Estricto en Passed sobre el código corregido](evidence/11-strict-gate-passed.png)
+![Failed sobre el código original](evidence/16-strict-gate-failed.png)
 
-## 7. Preguntas de control
+### 7.2 Resolver cada issue
+
+Se analizó `AppFixed.java`: `PreparedStatement`, PBKDF2 con sal, `SecureRandom`, `try-with-resources`, `Logger`, excepciones específicas y paquete con nombre.
+
+![Scanner sobre el código corregido](evidence/19-fixed-scanner-success.png)
+
+El resultado fue de 0 issues en seguridad, fiabilidad y mantenibilidad, las tres con calificación A. El Quality Gate estricto sigue en *Failed* por una sola condición: la cobertura del código nuevo es 0 % y el mínimo es 80 %, porque el proyecto no tiene pruebas unitarias. No es un hallazgo de seguridad, pero la condición se dejó en el gate.
+
+![Código nuevo: solo falla la cobertura](evidence/20-fixed-new-code.png)
+![Todo el código: 0 issues](evidence/21-fixed-overall-code.png)
+
+## 8. Preguntas de control
 
 ### 1. Diferencia entre el análisis del IDE y el del scanner. ¿Por qué se usan ambos?
 
-El IDE analiza el archivo abierto mientras se escribe y da retroalimentación inmediata al desarrollador. El scanner envía el proyecto completo (con las clases compiladas) al servidor, que guarda el historial, aplica el Quality Gate y muestra el resultado a todo el equipo. En modo conectado el IDE descarga el perfil de reglas del servidor, así que ambos aplican las mismas reglas. Se observó en este taller: con el perfil por defecto el servidor mostró 3 hallazgos y el IDE independiente 10; con el perfil personalizado el servidor igualó los 10. Se usan los dos porque el IDE evita que el defecto llegue al commit, y el servidor es la verificación obligatoria y compartida.
+El IDE analiza el archivo abierto mientras se escribe y avisa al desarrollador de inmediato. El scanner envía el proyecto completo, con las clases compiladas, al servidor, que guarda el historial, aplica el Quality Gate y lo muestra a todo el equipo. En modo conectado el IDE usa las reglas del servidor. En el Taller 5, sin conexión, el IDE mostró 10 hallazgos; en este taller, en modo conectado, mostró los mismos 3 que el servidor con el perfil por defecto. Se usan los dos porque el IDE evita que el defecto llegue al commit y el servidor es la verificación compartida.
 
 ### 2. ¿Para qué sirve el token? ¿Qué riesgo implica publicarlo?
 
-Es la credencial con la que el IDE y el scanner se identifican ante el servidor sin usar la contraseña del usuario. Si se publica en un repositorio, cualquiera que lo lea actúa con los permisos de ese usuario: puede leer el análisis del proyecto, crear o borrar proyectos o cambiar reglas, según el rol. Se corrige revocándolo y generando otro, y se evita pasándolo por una variable de entorno (`SONAR_TOKEN`) en lugar de escribirlo en archivos. En este taller el token solo existió en esa variable.
+Identifica al IDE y al scanner ante el servidor sin usar la contraseña. Si se publica, quien lo lea actúa con los permisos de ese usuario: puede leer los análisis o, según el rol, borrar proyectos y cambiar reglas. Se remedia revocándolo y se evita pasándolo por `SONAR_TOKEN` en lugar de escribirlo en archivos.
 
 ### 3. ¿Qué función cumple `sonar.projectKey`? ¿Qué pasa si no coincide?
 
-Es el identificador único del proyecto: relaciona el análisis, el servidor y la vinculación del IDE. Si no coincide con la clave creada en el servidor, el análisis falla o se envía a otro proyecto, y el proyecto aparece vacío.
+Es el identificador único que relaciona el análisis, el proyecto del servidor y la vinculación del IDE. Si no coincide, los resultados no llegan al proyecto creado: se rechazan o van a otro proyecto, según los permisos del token.
 
 ### 4. ¿Por qué mejora el análisis de Java con las clases compiladas en `out`?
 
-Porque el analizador usa el bytecode para resolver tipos, herencia y llamadas entre clases y bibliotecas. Con eso puede seguir el flujo de datos y evitar falsos positivos y negativos que el código fuente solo no permite ver. Sin `out`, el scanner avisa de que faltan los binarios de Java.
+El analizador usa el bytecode para resolver tipos, herencia y llamadas a otras clases y bibliotecas. Con esa información comete menos falsos positivos y falsos negativos que si analizara solo el código fuente.
 
 ### 5. ¿Qué indica el Quality Gate y por qué puede fallar aunque el programa funcione?
 
-Indica si el código cumple las condiciones definidas. Falla cuando alguna no se cumple, aunque el código compile y funcione, porque mide calidad y seguridad y no funcionamiento. Se observó: `App.java` compilaba y funcionaba, y el gate *Sonar way* dio Passed porque solo mira código nuevo, pero el gate estricto sobre todo el código dio Failed con 3 vulnerabilidades y 7 Code Smells.
+Indica si el código cumple las condiciones definidas, que miden calidad y seguridad. No comprueba que el programa funcione. `App.java` compilaba y pasaba con *Sonar way*, pero falló con *UPS Estricto*. `AppFixed.java` no tiene issues y aun así falla por falta de pruebas.
 
 ### 6. Después de cambiar MD5 por SHA-256, ¿qué cambió en el editor y en el servidor?
 
-En el editor, el hallazgo de `S4790` desaparece al guardar el archivo, porque el IDE analiza en segundos y no necesita el servidor. En el servidor no cambió nada hasta volver a compilar y ejecutar el scanner. Entonces `S4790` pasó a `CLOSED / FIXED`, las vulnerabilidades bajaron de 3 a 2 y los hallazgos abiertos de 10 a 9. La diferencia es de momento y de alcance: el editor responde en segundos al archivo abierto; el servidor solo se actualiza con un nuevo análisis del proyecto completo, pero guarda el historial y el estado de cada hallazgo.
+En el editor, al guardar el archivo desapareció `S4790` y los avisos de SonarQube bajaron de 3 a 2, sin ejecutar nada ([captura](evidence/11-ide-sha256.png)). El servidor solo refleja el último análisis que recibe: hubo que recompilar y ejecutar el scanner ([captura](evidence/12-sha256-scanner.png)) para que allí bajaran de 3 a 2 ([captura](evidence/13-sha256-issues.png)). Así, el IDE responde de inmediato y en local, mientras que el servidor guarda el registro compartido.
 
-## 8. Conclusión
+## 9. Conclusión
 
-El laboratorio funciona de extremo a extremo: servidor en Docker, proyecto con token y `sonar-project.properties`, scanner, perfil personalizado y Quality Gate propio. Lo más importante que mostró no es el número de hallazgos sino que **el resultado depende de la configuración**: con el perfil por defecto el servidor dio 3 hallazgos, con el perfil personalizado 10; y con el gate por defecto el código inseguro pasaba, mientras que con el gate estricto sobre todo el código fallaba.
+El resultado de un análisis estático depende tanto de la configuración como del código. El mismo `App.java` dio 3 hallazgos con el perfil por defecto y 10 con un perfil ampliado; pasó con el gate *Sonar way* y falló con un gate sobre todo el código. Además, Community Build no reportó la contraseña fija ni los recursos sin cerrar, por lo que sigue haciendo falta la revisión humana.
 
-También mostró los límites de la edición Community: no detectó la contraseña fija como credencial, no tiene la regla de recursos sin cerrar ni el análisis de flujo de datos para inyección SQL, y clasifica `Random` como Vulnerabilidad cuando el enunciado lo da por Hotspot. Por eso un panel limpio no equivale a código seguro: hace falta revisión humana.
+Cambiar MD5 por SHA-256 cerró un aviso sin resolver el problema de fondo. `AppFixed.java` sí lo resolvió y quedó con 0 issues. Se recomienda usar consultas parametrizadas, contraseñas con hash lento y sal, `SecureRandom`, mantener los secretos fuera del código, elegir un perfil de reglas acorde al riesgo, aplicar un Quality Gate a todo el código y escribir pruebas unitarias para cumplir la cobertura.
 
-La corrección mínima del enunciado (MD5 → SHA-256) cerró el hallazgo, pero dejó una práctica débil. La corrección completa (`AppFixed.java`) cerró los 10 y llevó el gate estricto a Passed. Recomendaciones: usar consultas parametrizadas, guardar contraseñas con un hash lento y con sal, `SecureRandom` para valores impredecibles, secretos fuera del código, un perfil de reglas adaptado al riesgo del proyecto, y un Quality Gate sobre todo el código, no solo el nuevo, para no heredar deuda de seguridad.
+## Anexo: perfil de reglas personalizado
+
+El enunciado no pide este análisis, pero la rúbrica sí exige un perfil personalizado. Se creó *UPS Java Seguro* como copia de *Sonar way extended* (326 reglas) y se activaron 6 más, para un total de 332. La copia, la activación y la asignación al proyecto se hicieron desde la interfaz web.
+
+| Regla activada | Qué detecta |
+|---|---|
+| `java:S106` | `System.out` en lugar de un logger |
+| `java:S112` | Excepciones genéricas |
+| `java:S1068` | Campo privado sin uso |
+| `java:S1220` | Paquete por defecto |
+| `java:S4719` | Nombre de charset en lugar de `StandardCharsets` |
+| `java:S2629` | Argumentos de log evaluados sin necesidad |
+
+![Perfil UPS Java Seguro asignado al proyecto](evidence/17-custom-profile.png)
+
+Con este perfil, `App.java` da 10 issues:
+
+| Línea | Regla | Hallazgo |
+|---|---|---|
+| archivo | `java:S1220` | Mover a un paquete con nombre |
+| 12 | `java:S1068` | `ADMIN_PASSWORD` sin uso |
+| 15 | `java:S2245` | Generador pseudoaleatorio |
+| 22, 23, 25 | `java:S106` | `System.out` |
+| 34 | `java:S2077` | SQL formateado dinámicamente |
+| 41 | `java:S112` | Excepción genérica |
+| 42 | `java:S4790` | Hash débil |
+| 43 | `java:S4719` | `getBytes("UTF-8")` |
+
+![10 issues con el perfil personalizado](evidence/18-custom-profile-issues.png)
+
+`AppFixed.java` con el mismo perfil no tiene issues.
+
+![0 issues en el código corregido](evidence/22-fixed-custom-profile-zero.png)
