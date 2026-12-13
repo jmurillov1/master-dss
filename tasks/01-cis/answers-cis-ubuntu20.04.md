@@ -17,7 +17,7 @@ El riesgo que se trata es la fuerza bruta y el *password spraying*: sin un lími
 
 ## 2. Versión del benchmark y recomendación específica
 
-Se analizaron **CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 y v3.0.0**. Se toma la **v3.0.0** (31-03-2025) como principal por ser la más reciente.
+Se analizaron **CIS Ubuntu Linux 20.04 LTS Benchmark v2.0.1 y v3.0.0**. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025), por ser la más reciente.
 
 | Aspecto | v2.0.1 | v3.0.0 |
 |---|---|---|

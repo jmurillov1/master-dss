@@ -20,7 +20,7 @@ Diapositiva "Tarea 1: Implementación de CIS Benchmarks". Preguntas:
 
 ## Resumen del informe
 
-Se toma el benchmark CIS Ubuntu Linux 20.04 LTS v3.0.0. El bloqueo se aplica con `pam_faillock` (controles 5.3.2.2 y 5.3.3.1.1 a 5.3.3.1.3).
+Se revisaron las versiones v2.0.1 y v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS, y se eligió la v3.0.0, la más reciente, como fuente de la información y respaldo. El bloqueo se aplica con `pam_faillock` (controles 5.3.2.2 y 5.3.3.1.1 a 5.3.3.1.3).
 
 En un contenedor de laboratorio, tras alcanzar el límite se rechaza incluso la contraseña correcta, y las cuatro auditorías pasan de FAIL a PASS con `pam-auth-update`.
 

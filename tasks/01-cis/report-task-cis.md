@@ -60,7 +60,7 @@ Los valores de los controles 5.3.3.1.1 a 5.3.3.1.3 (`deny`, `unlock_time`, `root
 
 ### 1.4 Versión del benchmark y recomendación específica
 
-Se revisaron la v2.0.1 y la v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS. Se tomó la **v3.0.0** (31-03-2025) por ser la más reciente.
+Se revisaron la v2.0.1 y la v3.0.0 del benchmark CIS Ubuntu Linux 20.04 LTS. Para sacar la información y el respaldo de la tarea se eligió la **v3.0.0** (31-03-2025) por ser la más reciente.
 
 | Aspecto | v2.0.1 | v3.0.0 |
 | --- | --- | --- |
