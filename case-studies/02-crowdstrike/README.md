@@ -102,4 +102,4 @@ Las actualizaciones sin validación suficiente pueden comprometer los sistemas q
 
 ## Notas
 
-La carpeta no incluye el enunciado del docente, así que los apartados "Resultado de aprendizaje" e "Instrucciones" se redactaron a partir de la solución. Compárelos con el enunciado original antes de entregar.
+El docente planteó el caso en una diapositiva con tres actividades. Los apartados "Resultado de aprendizaje" e "Instrucciones" del documento se redactaron a partir de la solución.
