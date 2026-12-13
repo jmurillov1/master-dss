@@ -249,8 +249,8 @@ Conclusiones:
    diseño: el cliente decide qué recurso se accede.
 2. El ataque es trivial (cambiar un parámetro) y se reprodujo con `curl`: lectura y escritura de datos ajenos
    (§4), con efecto medido (2 → 7 juegos).
-3. Se afectan confidencialidad e integridad (§5, §6) y se incumplen mediación completa, denegar por defecto y
-   mínimo privilegio (§7).
+3. Se afectan confidencialidad e integridad (§5, §6) y se incumplen seguridad por defecto, privilegios mínimos y
+   validación de datos de entrada (§7).
 4. El parche es pequeño (identidad desde el token y comprobación en el servidor) y se verificó: el acceso
    cruzado queda bloqueado (403/`Forbidden`) y la lectura de los propios datos sigue funcionando (§8.2).
 
