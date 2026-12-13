@@ -47,6 +47,7 @@ cd site && pnpm install && pnpm dev
 | 2 | Inyección XML | [MD](workshop/02-xml/report-workshop2-xml.md) |
 | 3 | Inyección SQL | [MD](workshop/03-sql/report-workshop3-sql.md) |
 | 4 | Cross-site scripting (comment-killer) | [MD](workshop/04-xss/report-workshop4-xss.md) |
+| 5 | Análisis local con SonarQube for IDE | [MD](workshop/05-ide/report-workshop5-sonarqube-ide.md) |
 | 6 | Instalación de SonarQube | [MD](workshop/06-sonar/report-workshop6-sonarqube-install.md) |
 | 7 | Análisis estático de código con SonarQube | [MD](workshop/07-sast/report-workshop7-sast.md) |
 
@@ -105,8 +106,8 @@ Cada informe de taller justifica el parche contra los principios que la versión
 | A01 | Control de acceso roto (incluye SSRF) | Taller 1 |
 | A02 | Configuración de seguridad incorrecta | Taller 2 |
 | A03 | Fallos en la cadena de suministro de software | — |
-| A04 | Fallos criptográficos | Taller 7; Caso 3 |
-| A05 | Inyección | Talleres 2, 3, 4 y 7 |
+| A04 | Fallos criptográficos | Talleres 5 y 7; Caso 3 |
+| A05 | Inyección | Talleres 2, 3, 4, 5 y 7 |
 | A06 | Diseño inseguro | — |
 | A07 | Fallos de autenticación | Taller 7 |
 | A08 | Fallos de integridad de software y datos | — |
