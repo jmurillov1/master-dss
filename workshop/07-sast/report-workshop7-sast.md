@@ -8,7 +8,7 @@ Ambiente: Docker sobre WSL2 en lugar de Docker Desktop. El servidor y el scanner
 | Carpeta | Contenido |
 |---|---|
 | [`java-sonarqube/`](java-sonarqube) | `src/App.java` del enunciado, sin corregir |
-| [`java-sonarqube-fixed/`](java-sonarqube-fixed) | `src/ec/edu/ups/taller/AppFixed.java`, corregido (el mismo del [Taller 5](../05-ide)) |
+| [`java-sonarqube-fixed/`](java-sonarqube-fixed) | `src/ec/edu/ups/taller/AppFixed.java`, corregido (la versión del [Taller 5](../05-ide) más un paquete con nombre, que resuelve S1220) |
 
 Las dos carpetas se analizan contra el mismo proyecto, por lo que su historial (5 análisis) guarda el antes y el después. La carpeta original se llama `java-sonarqube`, como en el enunciado.
 
