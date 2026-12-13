@@ -36,12 +36,16 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
   <em>Captura 1: terminal con `make install` terminado</em>
 </p>
 <p align="center">
-  <img src="evidence/02-two-users-login.png" alt="Captura 2: formulario &quot;Create account&quot; con el usuario de prueba `uner1`" width="700">
+  <img src="evidence/02-login-page.png" alt="Captura 2: pantalla de login de la aplicación, antes de iniciar sesión" width="700">
   <br>
-  <img src="evidence/02-1-two-users-login.png" alt="Captura 2: mismo formulario con el usuario de prueba `user4321`" width="700">
+  <em>Captura 2: pantalla de login de la aplicación, antes de iniciar sesión</em>
+</p>
+<p align="center">
+  <img src="evidence/03-register-userlab1.png" alt="Captura 3: formulario &quot;Create account&quot; con el usuario `userLab1`, antes de enviarlo" width="700">
   <br>
-  <em>Captura 2: dos pruebas del formulario de registro en Firefox, con nombres de cuenta de prueba. Las
-  cuentas del resto del informe (`userLab1`, `userLab2`) se crean después (sección 4).</em>
+  <img src="evidence/04-register-userlab2.png" alt="Captura 4: formulario &quot;Create account&quot; con el usuario `userLab2`, antes de enviarlo" width="700">
+  <br>
+  <em>Capturas 3 y 4: registro de las dos cuentas que se usan en todo el informe, `userLab1` y `userLab2`.</em>
 </p>
 
 ## 3. Reconocimiento: superficie y vector de ataque
@@ -49,9 +53,9 @@ Pasos según el PDF, en la máquina virtual (VirtualBox):
 Con la pestaña Network de Firefox y el código fuente del cliente:
 
 <p align="center">
-  <img src="evidence/03-devtools-jwt-cookie.png" alt="Captura 3: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página" width="700">
+  <img src="evidence/05-devtools-jwt-cookie.png" alt="Captura 5: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página" width="700">
   <br>
-  <em>Captura 3: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página</em>
+  <em>Captura 5: pestaña Network de Firefox sobre `/home`, con las peticiones que dispara el cliente al cargar la página</em>
 </p>
 
 | Método | Ruta | Autenticación | Parámetro que controla el cliente |
@@ -109,9 +113,9 @@ curl -s -b cookies1.txt "$BASE/statistics/data?user=userLab2"
 ```
 
 <p align="center">
-  <img src="evidence/04-get-read-attack.png" alt="Captura 4: terminal mostrando la lectura cruzada, con la cookie de `userLab1` leyendo datos de `userLab2`" width="700">
+  <img src="evidence/06-get-read-attack.png" alt="Captura 6: terminal mostrando la lectura cruzada, con la cookie de `userLab1` leyendo datos de `userLab2`" width="700">
   <br>
-  <em>Captura 4: terminal mostrando la lectura cruzada, con la cookie de `userLab1` leyendo datos de `userLab2`</em>
+  <em>Captura 6: terminal mostrando la lectura cruzada, con la cookie de `userLab1` leyendo datos de `userLab2`</em>
 </p>
 
 **b) Modificación de datos ajenos (POST)**: 5 derrotas inyectadas a `userLab2`
@@ -127,9 +131,9 @@ curl -s -b cookies1.txt "$BASE/statistics/data?user=userLab2"
 ```
 
 <p align="center">
-  <img src="evidence/05-post-write-attack.png" alt="Captura 5: terminal mostrando las 5 derrotas inyectadas y las estadísticas de `userLab2` alteradas" width="700">
+  <img src="evidence/07-post-write-attack.png" alt="Captura 7: terminal mostrando las 5 derrotas inyectadas y las estadísticas de `userLab2` alteradas" width="700">
   <br>
-  <em>Captura 5: terminal mostrando las 5 derrotas inyectadas y las estadísticas de `userLab2` alteradas</em>
+  <em>Captura 7: terminal mostrando las 5 derrotas inyectadas y las estadísticas de `userLab2` alteradas</em>
 </p>
 
 Resultado: las estadísticas de `userLab2` pasaron de 2 juegos y 1 derrota a 7 juegos y 6 derrotas. El script
@@ -192,9 +196,9 @@ if (user !== req.user){ return res.sendStatus(403) }
 El front no cambia: ya envía su propio `username`.
 
 <p align="center">
-  <img src="evidence/06-patched-code.png" alt="Captura 6: código de `src/app.js` editado, con la comprobación `user !== req.user`" width="700">
+  <img src="evidence/08-patched-code.png" alt="Captura 8: código de `src/app.js` editado, con la comprobación `user !== req.user`" width="700">
   <br>
-  <em>Captura 6: código de `src/app.js` editado, con la comprobación `user !== req.user`</em>
+  <em>Captura 8: código de `src/app.js` editado, con la comprobación `user !== req.user`</em>
 </p>
 
 ### 8.2 Verificación después del parche
@@ -206,24 +210,36 @@ cd /home/osboxes/Documents/secDevLabs/owasp-top10-2021-apps/a1/tictactoe
 docker-compose -f deployments/docker-compose.yml up -d --build api
 ```
 
-Se repite la lectura cruzada desde la sesión de `userLab1` y se piden sus propios datos:
+Se repite la lectura cruzada desde la sesión de `userLab1`, se piden sus propios datos y se repite también la
+escritura, que en una verificación anterior había quedado sin probar:
 
 | Prueba | Resultado |
 |---|---|
-| `GET /statistics/data?user=userLab2` (sesión userLab1) | `Forbidden` (403) |
-| `GET /statistics/data?user=userLab1` (propio, sesión userLab1) | 200, con sus propios datos |
+| `GET /statistics/data?user=userLab2` (sesión `userLab1`) | `Forbidden` (403) |
+| `GET /statistics/data?user=userLab1` (propio, sesión `userLab1`) | 200, con sus propios datos (1 juego, 1 victoria) |
+| `POST /game` con `user=userLab2` (sesión `userLab1`) | 403, sin registrar la derrota |
 
-El `POST` de escritura no se repitió tras el parche; usa la misma comprobación `user !== req.user` que el `GET`.
+Las tres pruebas se hicieron sobre una base de datos que se tuvo que reconstruir a mitad de la sesión, por
+un fallo de arranque de MySQL ajeno al parche (corrupción de los archivos de registro de InnoDB tras un
+reinicio forzado del contenedor). Las cuentas no se perdieron, pero `userLab2` volvió a quedar en 2 juegos
+(1 victoria, 1 derrota) en vez de los 7 de la explotación de §4. El código corregido se comportó igual con
+los dos estados de la base de datos: bloqueó el acceso cruzado, tanto en lectura como en escritura, y dejó
+pasar el acceso a los propios datos.
 
 <p align="center">
-  <img src="evidence/07-after-403.png" alt="Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`" width="700">
+  <img src="evidence/09-after-403.png" alt="Captura 9: terminal mostrando el acceso cruzado en lectura bloqueado con `Forbidden` tras el parche" width="700">
   <br>
-  <em>Captura 7: terminal repitiendo la lectura cruzada tras el parche, bloqueada con `Forbidden`</em>
+  <em>Captura 9: terminal mostrando el acceso cruzado en lectura bloqueado con `Forbidden` tras el parche</em>
 </p>
 <p align="center">
-  <img src="evidence/08-legitimate-use-ok.png" alt="Captura 8: terminal mostrando el acceso cruzado todavía bloqueado y la lectura de los propios datos de `userLab1` en 200" width="700">
+  <img src="evidence/10-legitimate-use-ok.png" alt="Captura 10: terminal mostrando la lectura de los propios datos de `userLab1` en 200" width="700">
   <br>
-  <em>Captura 8: terminal mostrando el acceso cruzado todavía bloqueado y la lectura de los propios datos de `userLab1` en 200</em>
+  <em>Captura 10: terminal mostrando la lectura de los propios datos de `userLab1` en 200</em>
+</p>
+<p align="center">
+  <img src="evidence/11-post-blocked.png" alt="Captura 11: terminal mostrando el intento de escritura sobre `userLab2` bloqueado con 403, y sus datos sin cambios" width="700">
+  <br>
+  <em>Captura 11: terminal mostrando el intento de escritura sobre `userLab2` bloqueado con 403, y sus datos sin cambios</em>
 </p>
 
 ### 8.3 Técnicas de mitigación según marcos de referencia
@@ -252,7 +268,8 @@ Conclusiones:
 3. Se afectan confidencialidad e integridad (§5, §6) y se incumplen seguridad por defecto, privilegios mínimos y
    validación de datos de entrada (§7).
 4. El parche es pequeño (identidad desde el token y comprobación en el servidor) y se verificó: el acceso
-   cruzado queda bloqueado (403/`Forbidden`) y la lectura de los propios datos sigue funcionando (§8.2).
+   cruzado queda bloqueado tanto en lectura como en escritura (403/`Forbidden`), y la lectura de los propios
+   datos sigue funcionando (§8.2).
 
 Recomendaciones, por prioridad:
 

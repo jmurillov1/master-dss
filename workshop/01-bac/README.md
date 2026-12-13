@@ -99,4 +99,4 @@ La autenticación no reemplaza a la autorización. Conviene eliminar el parámet
 
 ## Notas
 
-Tras el parche solo se verificó el `GET`; el `POST` usa la misma comprobación pero no se repitió. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
+Tras el parche se verificaron el `GET` y el `POST`: los dos quedan bloqueados con 403 cuando `user` no coincide con la sesión. La aplicación es vulnerable a propósito: ejecútela solo en un entorno local.
