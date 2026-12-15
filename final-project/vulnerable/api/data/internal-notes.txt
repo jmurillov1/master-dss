@@ -1,0 +1,1 @@
+NOTAS INTERNAS (ficticias): este archivo nunca deberia salir del servidor.

@@ -12,6 +12,8 @@ CIS_*Benchmark*.pdf
 *.class
 target/
 node_modules/
+.scannerwork/
+.sonar/
 largeFile.xml
 
 # Notas locales (p. ej. revisión de rúbricas), no se versionan
