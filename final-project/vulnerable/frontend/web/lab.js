@@ -33,6 +33,71 @@ const version = () => (open[tab] ? 'vulnerable' : 'fixed');
 
 const SECRET = 'http://intranet:8000/admin/secrets';
 
+let tool = 'console';
+let copied = '';
+
+// Same attacks from a separate console or from Postman, for the selected API
+function repro() {
+  const on = open[tab];
+  const api = on ? '$VULNERABLE_API' : '$FIXED_API';
+  const jar = on ? 'v.txt' : 'c.txt';
+  const url = on ? '{{VULNERABLE_API}}' : '{{FIXED_API}}';
+  const load = ['1. Cargar las variables (en la carpeta final-project)', 'cp -n .env.example .env\nset -a; . ./.env; set +a'];
+  const login = on
+    ? ['2. Iniciar sesión como Ana', 'curl -s -c v.txt -d "username=ana&password=$DEMO_PASSWORD" \\\n  $VULNERABLE_API/login']
+    : ['2. Iniciar sesión como Ana (pide token CSRF)', 'token() { curl -s -b c.txt -c c.txt $FIXED_API/api/csrf \\\n  | python3 -c \'import sys,json;print(json.load(sys.stdin)["token"])\'; }\ncurl -s -b c.txt -c c.txt -H "X-CSRF-TOKEN: $(token)" \\\n  -d "username=ana&password=$DEMO_PASSWORD" $FIXED_API/login'];
+  const pmEnv = ['1. Crear un Environment con las variables', 'VULNERABLE_API, FIXED_API,\nATTACKER_ORIGIN, DEMO_PASSWORD'];
+  const pmLogin = on
+    ? ['2. Iniciar sesión: POST · Body x-www-form-urlencoded', `POST ${url}/login\nusername = ana\npassword = {{DEMO_PASSWORD}}`]
+    : ['2. Pedir el token e iniciar sesión', `GET ${url}/api/csrf        (copiar "token")\n\nPOST ${url}/login\nHeader  X-CSRF-TOKEN = <token>\nBody x-www-form-urlencoded\n  username = ana\n  password = {{DEMO_PASSWORD}}`];
+  const attack = {
+    idor: {
+      console: ['3. Pedir la cuenta de Bruno', `curl -s -b ${jar} -w "  [%{http_code}]\\n" \\\n  ${api}/api/accounts/2`],
+      postman: ['3. Pedir la cuenta de Bruno', `GET ${url}/api/accounts/2`],
+      expect: on ? '200 con el dueño y el saldo de Bruno.' : '404: la API no confirma que la cuenta exista.',
+    },
+    csrf: {
+      console: ['3. Transferir solo con la cookie, sin token CSRF', `curl -s -b ${jar} -w "  [%{http_code}]\\n" \\\n  -H "Origin: $ATTACKER_ORIGIN" \\\n  -d "to=3&amount=100" ${api}/api/transfers`],
+      postman: ['3. Transferir solo con la cookie, sin token CSRF', `POST ${url}/api/transfers\nHeader  Origin = {{ATTACKER_ORIGIN}}\nBody x-www-form-urlencoded\n  to = 3\n  amount = 100`],
+      expect: on ? '200: salen $100 de la cuenta de Ana. Reinicia el laboratorio para recuperar los saldos.' : '403: sin token no se mueve dinero.',
+    },
+    ssrf: {
+      console: ['3. Pedir a la API un documento de la red interna', on
+        ? `curl -s -b v.txt -w "  [%{http_code}]\\n" \\\n  --data-urlencode "url=${SECRET}" \\\n  $VULNERABLE_API/api/receipts/import`
+        : `curl -s -b c.txt -c c.txt -w "  [%{http_code}]\\n" \\\n  -H "X-CSRF-TOKEN: $(token)" \\\n  --data-urlencode "url=${SECRET}" \\\n  $FIXED_API/api/receipts/import`],
+      postman: ['3. Pedir a la API un documento de la red interna', `${on ? '' : `GET ${url}/api/csrf        (token nuevo tras el login)\n\n`}POST ${url}/api/receipts/import\n${on ? '' : 'Header  X-CSRF-TOKEN = <token>\n'}Body x-www-form-urlencoded\n  url = ${SECRET}`],
+      expect: on ? '200 con el secreto de la intranet, a la que no se llega desde tu equipo.' : '400: el destino no está en la lista permitida.',
+    },
+  }[tab];
+  const steps = tool === 'console' ? [load, login, attack.console] : [pmEnv, pmLogin, attack.postman];
+
+  $('#repro-subtitle').textContent = `${tool === 'console' ? 'Consola aparte (bash y curl)' : 'Postman'} · API ${on ? 'vulnerable' : 'corregida'}. Sigue la pestaña y el interruptor de arriba.`;
+  for (const button of document.querySelectorAll('#tools button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
+  }
+  $('#steps').replaceChildren(...steps.map(([title, code], index) => {
+    const key = tool + tab + on + index;
+    const item = document.createElement('li');
+    const head = document.createElement('div');
+    const name = document.createElement('span');
+    const copy = document.createElement('button');
+    const block = document.createElement('pre');
+    name.textContent = title;
+    block.textContent = code;
+    copy.type = 'button';
+    copy.textContent = copied === key ? 'Copiado' : 'Copiar';
+    copy.addEventListener('click', () => navigator.clipboard?.writeText(code).then(() => { copied = key; repro(); }));
+    head.append(name, copy);
+    item.append(head, block);
+    return item;
+  }));
+  $('#expect').textContent = attack.expect;
+  $('#expect-box').className = on ? 'attacked' : 'blocked';
+  $('#env-hint').textContent = tool === 'console'
+    ? 'La clave debe ser la misma con la que arrancaron las API. Con infisical, usa la del entorno.'
+    : 'Postman guarda la cookie de sesión solo. Cada API usa un nombre de cookie distinto.';
+}
+
 function render() {
   const scenario = scenarios[tab];
   const result = results[tab];
@@ -55,6 +120,7 @@ function render() {
   $('#result').className = result?.state ?? '';
   $('#verdict').textContent = result?.verdict ?? 'Listo para probar';
   $('#log').textContent = result?.log ?? 'Escribe la clave demo y pulsa el botón morado.';
+  repro();
 }
 
 // Signs in and returns the account of that user in the selected API
@@ -176,5 +242,9 @@ $('#attack').addEventListener('click', async () => {
   controls.forEach((button) => { button.disabled = false; });
   render();
 });
+
+for (const button of document.querySelectorAll('#tools button')) {
+  button.addEventListener('click', () => { tool = button.dataset.tool; repro(); });
+}
 
 render();

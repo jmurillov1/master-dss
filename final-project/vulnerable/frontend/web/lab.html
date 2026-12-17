@@ -54,6 +54,21 @@
     pre { margin: 0; font: 13px/1.7 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
     .code { flex-grow: 1; border-radius: 28px; padding: 22px 28px; background: #17152e; color: #e6e4ff; display: flex; flex-direction: column; gap: 12px; }
     #code-label { font-size: 13px; font-weight: 700; color: #c7c4ee; }
+    .repro { background: #fff; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .repro h2 { margin: 0 0 6px; }
+    .muted { font-size: 13px; line-height: 1.6; color: #55526e; }
+    #tools { display: flex; gap: 6px; padding: 6px; border-radius: 999px; background: #f6f6fb; }
+    #tools button { min-height: 44px; padding: 0 24px; border-radius: 999px; background: transparent; color: #55526e; font-size: 14px; font-weight: 700; }
+    #tools button[aria-pressed="true"] { background: #17152e; color: #fff; }
+    #steps { flex: 2 1 520px; min-width: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    #steps li { display: flex; flex-direction: column; gap: 8px; }
+    #steps li div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; font-weight: 700; }
+    #steps button { min-height: 44px; flex-shrink: 0; padding: 0 18px; border-radius: 999px; background: #eeedfd; color: #3730a3; font-size: 13px; font-weight: 700; }
+    #steps pre { border-radius: 18px; padding: 16px 20px; background: #17152e; color: #e6e4ff; }
+    .side { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    .side > div { border-radius: 18px; padding: 18px 20px; background: #f6f6fb; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.6; }
+    .side > div.attacked { background: #fef2f2; } .side > div.blocked { background: #ecfdf5; }
+    .side pre { font-size: 12px; }
     footer { font-size: 13px; color: #55526e; }
     iframe { display: none; }
   </style>
@@ -106,6 +121,33 @@
         <div class="code">
           <div id="code-label"></div>
           <pre id="code"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="repro" aria-labelledby="repro-title">
+      <div class="title">
+        <div>
+          <h2 id="repro-title">Reproducir el ataque fuera del navegador</h2>
+          <p class="muted" id="repro-subtitle"></p>
+        </div>
+        <div id="tools" role="group" aria-label="Herramienta">
+          <button type="button" data-tool="console">Consola</button>
+          <button type="button" data-tool="postman">Postman</button>
+        </div>
+      </div>
+      <div class="columns">
+        <ol id="steps"></ol>
+        <div class="side">
+          <div id="expect-box"><strong>Resultado esperado</strong><p id="expect"></p></div>
+          <div>
+            <strong>Variables · .env.example</strong>
+            <pre>VULNERABLE_API=http://localhost:8080
+FIXED_API=http://localhost:8081
+ATTACKER_ORIGIN=http://localhost:4000
+DEMO_PASSWORD=demo1234</pre>
+            <p class="muted" id="env-hint"></p>
+          </div>
         </div>
       </div>
     </section>
