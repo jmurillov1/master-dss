@@ -17,19 +17,21 @@ const scenarios = {
     good: '// CSRF protection stays on (Spring Security default):\n// every POST requires the session token',
     sonar: 'java:S4502', principle: 'Seguridad por defecto', phase: 'Codificación',
   },
-  cors: {
-    name: 'CORS abierto', title: 'Espiar desde otro sitio', cwe: 'CWE-942 (OWASP la lista en A02)', action: 'Intentar leer el saldo',
-    about: 'Cualquier sitio web puede leer las respuestas de la API con la sesión de la víctima.',
-    bad: 'config.setAllowedOriginPatterns(List.of("*"));\nconfig.setAllowCredentials(true);',
-    good: '// no CORS rules: the browser blocks\n// reads from any other origin',
-    sonar: 'java:S5122', principle: 'Minimizar el área de ataque', phase: 'Diseño y despliegue',
+  ssrf: {
+    name: 'SSRF', title: 'Entrar a la red interna', cwe: 'CWE-918', action: 'Intentar leer el secreto interno',
+    about: 'La API descarga la dirección que le envíen, incluida una a la que solo llega el servidor.',
+    bad: '// any address the client sends is visited\nHttpRequest.newBuilder(url)',
+    good: 'URI destination = policy.requireAllowed(url);\nHttpRequest.newBuilder(destination)',
+    sonar: 'No en Community Build', principle: 'Validación de datos de entrada', phase: 'Diseño y codificación',
   },
 };
 
 let tab = 'idor';
-const open = { idor: true, csrf: true, cors: true };
+const open = { idor: true, csrf: true, ssrf: true };
 const results = {};
 const version = () => (open[tab] ? 'vulnerable' : 'fixed');
+
+const SECRET = 'http://intranet:8000/admin/secrets';
 
 function render() {
   const scenario = scenarios[tab];
@@ -77,7 +79,7 @@ async function balances(api) {
 }
 
 // Runs the attack page from its own origin and waits for what it reports
-function fromAttacker(attack, target) {
+function fromAttacker(target) {
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     const finish = () => {
@@ -96,7 +98,7 @@ function fromAttacker(attack, target) {
       reject(new Error('La página atacante no respondió.'));
     }, 8000);
     window.addEventListener('message', listen);
-    frame.src = `${ATTACKER}/?target=${target}&auto=${attack}`;
+    frame.src = `${ATTACKER}/?target=${target}&auto=csrf`;
     document.body.append(frame);
   });
 }
@@ -113,20 +115,25 @@ const attacks = {
   },
   async csrf(api, target) {
     const before = await balances(api);
-    await fromAttacker('csrf', target);
+    await fromAttacker(target);
     const after = await balances(api);
     return {
       attacked: after < before,
       log: `POST /api/transfers desde ${ATTACKER}\n\nSaldo de Ana: ${before.toFixed(2)} → ${after.toFixed(2)}${after < before ? '' : '\nSin token CSRF, el saldo no cambia.'}`,
     };
   },
-  async cors(api, target) {
+  async ssrf(api) {
     await balances(api);
-    const loot = await fromAttacker('cors', target);
-    const blocked = loot === 'blocked';
+    const csrf = await (await fetch(`${api}/api/csrf`)).json();
+    const response = await fetch(`${api}/api/receipts/import`, {
+      method: 'POST',
+      headers: csrf.token ? { [csrf.headerName]: csrf.token } : {},
+      body: new URLSearchParams({ url: SECRET }),
+    });
+    const body = await response.text();
     return {
-      attacked: !blocked && loot.startsWith('200'),
-      log: `GET /api/me desde ${ATTACKER}\n${blocked ? 'El navegador bloquea la lectura.\n\nEl atacante no ve nada.' : loot}`,
+      attacked: response.ok,
+      log: `POST /api/receipts/import  url=${SECRET}  →  ${response.status}\n${body}\n\n${response.ok ? 'La API leyó un secreto de la red interna.' : 'Destino no permitido.'}`,
     };
   },
 };

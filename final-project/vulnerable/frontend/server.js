@@ -19,7 +19,7 @@ if (hasLab) {
 
 // Closed list: it is not a general proxy. Same origin for the browser, so the lab
 // can sign the fictitious victim in to the fixed API, which has no CORS rules.
-const LAB_ROUTE = /^\/lab-api\/(vulnerable|fixed)(\/login|\/api\/csrf|\/api\/me|\/api\/accounts\/2)$/;
+const LAB_ROUTE = /^\/lab-api\/(vulnerable|fixed)(\/login|\/api\/csrf|\/api\/me|\/api\/accounts\/2|\/api\/receipts\/import)$/;
 
 function forward(request, response, version, apiPath) {
   const headers = {};
