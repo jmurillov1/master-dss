@@ -17,19 +17,86 @@ const scenarios = {
     good: '// CSRF protection stays on (Spring Security default):\n// every POST requires the session token',
     sonar: 'java:S4502', principle: 'Seguridad por defecto', phase: 'Codificación',
   },
-  cors: {
-    name: 'CORS abierto', title: 'Espiar desde otro sitio', cwe: 'CWE-942 (OWASP la lista en A02)', action: 'Intentar leer el saldo',
-    about: 'Cualquier sitio web puede leer las respuestas de la API con la sesión de la víctima.',
-    bad: 'config.setAllowedOriginPatterns(List.of("*"));\nconfig.setAllowCredentials(true);',
-    good: '// no CORS rules: the browser blocks\n// reads from any other origin',
-    sonar: 'java:S5122', principle: 'Minimizar el área de ataque', phase: 'Diseño y despliegue',
+  ssrf: {
+    name: 'SSRF', title: 'Entrar a la red interna', cwe: 'CWE-918', action: 'Intentar leer el secreto interno',
+    about: 'La API descarga la dirección que le envíen, incluida una a la que solo llega el servidor.',
+    bad: '// any address the client sends is visited\nHttpRequest.newBuilder(url)',
+    good: 'URI destination = policy.requireAllowed(url);\nHttpRequest.newBuilder(destination)',
+    sonar: 'No en Community Build', principle: 'Validación de datos de entrada', phase: 'Diseño y codificación',
   },
 };
 
 let tab = 'idor';
-const open = { idor: true, csrf: true, cors: true };
+const open = { idor: true, csrf: true, ssrf: true };
 const results = {};
 const version = () => (open[tab] ? 'vulnerable' : 'fixed');
+
+const SECRET = 'http://intranet:8000/admin/secrets';
+
+let tool = 'console';
+let copied = '';
+
+// Same attacks from a separate console or from Postman, for the selected API
+function repro() {
+  const on = open[tab];
+  const api = on ? '$VULNERABLE_API' : '$FIXED_API';
+  const jar = on ? 'v.txt' : 'c.txt';
+  const url = on ? '{{VULNERABLE_API}}' : '{{FIXED_API}}';
+  const load = ['1. Cargar las variables (en la carpeta final-project)', 'cp -n .env.example .env\nset -a; . ./.env; set +a'];
+  const login = on
+    ? ['2. Iniciar sesión como Ana', 'curl -s -c v.txt -d "username=ana&password=$DEMO_PASSWORD" \\\n  $VULNERABLE_API/login']
+    : ['2. Iniciar sesión como Ana (pide token CSRF)', 'token() { curl -s -b c.txt -c c.txt $FIXED_API/api/csrf \\\n  | python3 -c \'import sys,json;print(json.load(sys.stdin)["token"])\'; }\ncurl -s -b c.txt -c c.txt -H "X-CSRF-TOKEN: $(token)" \\\n  -d "username=ana&password=$DEMO_PASSWORD" $FIXED_API/login'];
+  const pmEnv = ['1. Crear un Environment con las variables', 'VULNERABLE_API, FIXED_API,\nATTACKER_ORIGIN, DEMO_PASSWORD'];
+  const pmLogin = on
+    ? ['2. Iniciar sesión: POST · Body x-www-form-urlencoded', `POST ${url}/login\nusername = ana\npassword = {{DEMO_PASSWORD}}`]
+    : ['2. Pedir el token e iniciar sesión', `GET ${url}/api/csrf        (copiar "token")\n\nPOST ${url}/login\nHeader  X-CSRF-TOKEN = <token>\nBody x-www-form-urlencoded\n  username = ana\n  password = {{DEMO_PASSWORD}}`];
+  const attack = {
+    idor: {
+      console: ['3. Pedir la cuenta de Bruno', `curl -s -b ${jar} -w "  [%{http_code}]\\n" \\\n  ${api}/api/accounts/2`],
+      postman: ['3. Pedir la cuenta de Bruno', `GET ${url}/api/accounts/2`],
+      expect: on ? '200 con el dueño y el saldo de Bruno.' : '404: la API no confirma que la cuenta exista.',
+    },
+    csrf: {
+      console: ['3. Transferir solo con la cookie, sin token CSRF', `curl -s -b ${jar} -w "  [%{http_code}]\\n" \\\n  -H "Origin: $ATTACKER_ORIGIN" \\\n  -d "to=3&amount=100" ${api}/api/transfers`],
+      postman: ['3. Transferir solo con la cookie, sin token CSRF', `POST ${url}/api/transfers\nHeader  Origin = {{ATTACKER_ORIGIN}}\nBody x-www-form-urlencoded\n  to = 3\n  amount = 100`],
+      expect: on ? '200: salen $100 de la cuenta de Ana. Reinicia el laboratorio para recuperar los saldos.' : '403: sin token no se mueve dinero.',
+    },
+    ssrf: {
+      console: ['3. Pedir a la API un documento de la red interna', on
+        ? `curl -s -b v.txt -w "  [%{http_code}]\\n" \\\n  --data-urlencode "url=${SECRET}" \\\n  $VULNERABLE_API/api/receipts/import`
+        : `curl -s -b c.txt -c c.txt -w "  [%{http_code}]\\n" \\\n  -H "X-CSRF-TOKEN: $(token)" \\\n  --data-urlencode "url=${SECRET}" \\\n  $FIXED_API/api/receipts/import`],
+      postman: ['3. Pedir a la API un documento de la red interna', `${on ? '' : `GET ${url}/api/csrf        (token nuevo tras el login)\n\n`}POST ${url}/api/receipts/import\n${on ? '' : 'Header  X-CSRF-TOKEN = <token>\n'}Body x-www-form-urlencoded\n  url = ${SECRET}`],
+      expect: on ? '200 con el secreto de la intranet, a la que no se llega desde tu equipo.' : '400: el destino no está en la lista permitida.',
+    },
+  }[tab];
+  const steps = tool === 'console' ? [load, login, attack.console] : [pmEnv, pmLogin, attack.postman];
+
+  $('#repro-subtitle').textContent = `${tool === 'console' ? 'Consola aparte (bash y curl)' : 'Postman'} · API ${on ? 'vulnerable' : 'corregida'}. Sigue la pestaña y el interruptor de arriba.`;
+  for (const button of document.querySelectorAll('#tools button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.tool === tool));
+  }
+  $('#steps').replaceChildren(...steps.map(([title, code], index) => {
+    const key = tool + tab + on + index;
+    const item = document.createElement('li');
+    const head = document.createElement('div');
+    const name = document.createElement('span');
+    const copy = document.createElement('button');
+    const block = document.createElement('pre');
+    name.textContent = title;
+    block.textContent = code;
+    copy.type = 'button';
+    copy.textContent = copied === key ? 'Copiado' : 'Copiar';
+    copy.addEventListener('click', () => navigator.clipboard?.writeText(code).then(() => { copied = key; repro(); }));
+    head.append(name, copy);
+    item.append(head, block);
+    return item;
+  }));
+  $('#expect').textContent = attack.expect;
+  $('#expect-box').className = on ? 'attacked' : 'blocked';
+  $('#env-hint').textContent = tool === 'console'
+    ? 'La clave debe ser la misma con la que arrancaron las API. Con infisical, usa la del entorno.'
+    : 'Postman guarda la cookie de sesión solo. Cada API usa un nombre de cookie distinto.';
+}
 
 function render() {
   const scenario = scenarios[tab];
@@ -53,6 +120,7 @@ function render() {
   $('#result').className = result?.state ?? '';
   $('#verdict').textContent = result?.verdict ?? 'Listo para probar';
   $('#log').textContent = result?.log ?? 'Escribe la clave demo y pulsa el botón morado.';
+  repro();
 }
 
 // Signs in and returns the account of that user in the selected API
@@ -77,7 +145,7 @@ async function balances(api) {
 }
 
 // Runs the attack page from its own origin and waits for what it reports
-function fromAttacker(attack, target) {
+function fromAttacker(target) {
   return new Promise((resolve, reject) => {
     const frame = document.createElement('iframe');
     const finish = () => {
@@ -96,7 +164,7 @@ function fromAttacker(attack, target) {
       reject(new Error('La página atacante no respondió.'));
     }, 8000);
     window.addEventListener('message', listen);
-    frame.src = `${ATTACKER}/?target=${target}&auto=${attack}`;
+    frame.src = `${ATTACKER}/?target=${target}&auto=csrf`;
     document.body.append(frame);
   });
 }
@@ -113,20 +181,25 @@ const attacks = {
   },
   async csrf(api, target) {
     const before = await balances(api);
-    await fromAttacker('csrf', target);
+    await fromAttacker(target);
     const after = await balances(api);
     return {
       attacked: after < before,
       log: `POST /api/transfers desde ${ATTACKER}\n\nSaldo de Ana: ${before.toFixed(2)} → ${after.toFixed(2)}${after < before ? '' : '\nSin token CSRF, el saldo no cambia.'}`,
     };
   },
-  async cors(api, target) {
+  async ssrf(api) {
     await balances(api);
-    const loot = await fromAttacker('cors', target);
-    const blocked = loot === 'blocked';
+    const csrf = await (await fetch(`${api}/api/csrf`)).json();
+    const response = await fetch(`${api}/api/receipts/import`, {
+      method: 'POST',
+      headers: csrf.token ? { [csrf.headerName]: csrf.token } : {},
+      body: new URLSearchParams({ url: SECRET }),
+    });
+    const body = await response.text();
     return {
-      attacked: !blocked && loot.startsWith('200'),
-      log: `GET /api/me desde ${ATTACKER}\n${blocked ? 'El navegador bloquea la lectura.\n\nEl atacante no ve nada.' : loot}`,
+      attacked: response.ok,
+      log: `POST /api/receipts/import  url=${SECRET}  →  ${response.status}\n${body}\n\n${response.ok ? 'La API leyó un secreto de la red interna.' : 'Destino no permitido.'}`,
     };
   },
 };
@@ -169,5 +242,9 @@ $('#attack').addEventListener('click', async () => {
   controls.forEach((button) => { button.disabled = false; });
   render();
 });
+
+for (const button of document.querySelectorAll('#tools button')) {
+  button.addEventListener('click', () => { tool = button.dataset.tool; repro(); });
+}
 
 render();
