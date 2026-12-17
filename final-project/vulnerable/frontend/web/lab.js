@@ -1,0 +1,173 @@
+// A01 lab. The switch only chooses which API is attacked; neither API has a toggle inside.
+const ATTACKER = 'http://localhost:4000';
+const $ = (selector) => document.querySelector(selector);
+
+const scenarios = {
+  idor: {
+    name: 'IDOR', title: 'Ver cuentas ajenas', cwe: 'CWE-639', action: 'Intentar ver la cuenta de Bruno',
+    about: 'Basta cambiar el número de cuenta en la petición para ver los datos de otra persona.',
+    bad: '// ownership is never checked\nreturn findById(id);',
+    good: 'Account account = findById(id);\npolicy.requireOwner(account, principal);\nreturn account;',
+    sonar: 'No lo detecta', principle: 'Privilegios mínimos', phase: 'Diseño y pruebas',
+  },
+  csrf: {
+    name: 'CSRF', title: 'Transferir sin permiso', cwe: 'CWE-352', action: 'Lanzar transferencia falsa',
+    about: 'Otra página mueve $100 usando la sesión que la víctima tiene abierta.',
+    bad: 'http.csrf(csrf -> csrf.disable());',
+    good: '// CSRF protection stays on (Spring Security default):\n// every POST requires the session token',
+    sonar: 'java:S4502', principle: 'Seguridad por defecto', phase: 'Codificación',
+  },
+  cors: {
+    name: 'CORS abierto', title: 'Espiar desde otro sitio', cwe: 'CWE-942 (OWASP la lista en A02)', action: 'Intentar leer el saldo',
+    about: 'Cualquier sitio web puede leer las respuestas de la API con la sesión de la víctima.',
+    bad: 'config.setAllowedOriginPatterns(List.of("*"));\nconfig.setAllowCredentials(true);',
+    good: '// no CORS rules: the browser blocks\n// reads from any other origin',
+    sonar: 'java:S5122', principle: 'Minimizar el área de ataque', phase: 'Diseño y despliegue',
+  },
+};
+
+let tab = 'idor';
+const open = { idor: true, csrf: true, cors: true };
+const results = {};
+const version = () => (open[tab] ? 'vulnerable' : 'fixed');
+
+function render() {
+  const scenario = scenarios[tab];
+  const result = results[tab];
+  const count = Object.values(open).filter(Boolean).length;
+  $('#count').textContent = `${count} de 3`;
+  $('#score').style.background = count ? '#b42318' : '#047857';
+  $('#bulk').textContent = count ? 'Proteger todo' : 'Volver a exponer';
+  for (const button of document.querySelectorAll('nav button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.id === tab));
+    button.classList.toggle('open', open[button.dataset.id]);
+  }
+  for (const key of ['cwe', 'title', 'about', 'sonar', 'principle', 'phase']) {
+    $(`#${key}`).textContent = scenario[key];
+  }
+  $('#toggle').setAttribute('aria-checked', String(open[tab]));
+  $('#status').textContent = open[tab] ? 'Vulnerabilidad activa' : 'Protegido';
+  $('#attack').textContent = scenario.action;
+  $('#code-label').textContent = open[tab] ? 'Código en ejecución · vulnerable' : 'Código en ejecución · corregido';
+  $('#code').textContent = open[tab] ? scenario.bad : scenario.good;
+  $('#result').className = result?.state ?? '';
+  $('#verdict').textContent = result?.verdict ?? 'Listo para probar';
+  $('#log').textContent = result?.log ?? 'Escribe la clave demo y pulsa el botón morado.';
+}
+
+// Signs in and returns the account of that user in the selected API
+async function signIn(api, username) {
+  const csrf = await (await fetch(`${api}/api/csrf`)).json();
+  const response = await fetch(`${api}/login`, {
+    method: 'POST',
+    headers: csrf.token ? { [csrf.headerName]: csrf.token } : {},
+    body: new URLSearchParams({ username, password: $('#password').value }),
+  });
+  if (!response.ok) throw new Error('Clave incorrecta, o usuario bloqueado durante un minuto.');
+  return (await fetch(`${api}/api/me`)).json();
+}
+
+// Ana signs in last, so the browser keeps the victim's session
+async function balances(api) {
+  const mallory = await signIn(api, 'mallory');
+  const ana = await signIn(api, 'ana');
+  $('#mallory').textContent = `$${mallory.balance.toFixed(2)}`;
+  $('#ana').textContent = `$${ana.balance.toFixed(2)}`;
+  return ana.balance;
+}
+
+// Runs the attack page from its own origin and waits for what it reports
+function fromAttacker(attack, target) {
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement('iframe');
+    const finish = () => {
+      clearTimeout(timer);
+      window.removeEventListener('message', listen);
+      frame.remove();
+    };
+    const listen = (event) => {
+      if (event.origin === ATTACKER && event.source === frame.contentWindow) {
+        finish();
+        resolve(event.data);
+      }
+    };
+    const timer = setTimeout(() => {
+      finish();
+      reject(new Error('La página atacante no respondió.'));
+    }, 8000);
+    window.addEventListener('message', listen);
+    frame.src = `${ATTACKER}/?target=${target}&auto=${attack}`;
+    document.body.append(frame);
+  });
+}
+
+const attacks = {
+  async idor(api) {
+    await balances(api);
+    const response = await fetch(`${api}/api/accounts/2`);
+    const body = await response.text();
+    return {
+      attacked: response.ok,
+      log: `GET /api/accounts/2  →  ${response.status}\n${body}\n\n${response.ok ? 'Ana ve la cuenta de otra persona.' : 'La cuenta no es de Ana.'}`,
+    };
+  },
+  async csrf(api, target) {
+    const before = await balances(api);
+    await fromAttacker('csrf', target);
+    const after = await balances(api);
+    return {
+      attacked: after < before,
+      log: `POST /api/transfers desde ${ATTACKER}\n\nSaldo de Ana: ${before.toFixed(2)} → ${after.toFixed(2)}${after < before ? '' : '\nSin token CSRF, el saldo no cambia.'}`,
+    };
+  },
+  async cors(api, target) {
+    await balances(api);
+    const loot = await fromAttacker('cors', target);
+    const blocked = loot === 'blocked';
+    return {
+      attacked: !blocked && loot.startsWith('200'),
+      log: `GET /api/me desde ${ATTACKER}\n${blocked ? 'El navegador bloquea la lectura.\n\nEl atacante no ve nada.' : loot}`,
+    };
+  },
+};
+
+$('nav').append(...Object.entries(scenarios).map(([id, scenario]) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.id = id;
+  button.textContent = scenario.name;
+  button.addEventListener('click', () => { tab = id; render(); });
+  return button;
+}));
+
+$('#toggle').addEventListener('click', () => {
+  open[tab] = !open[tab];
+  delete results[tab];
+  render();
+});
+
+$('#bulk').addEventListener('click', () => {
+  const expose = !Object.values(open).some(Boolean);
+  for (const id of Object.keys(open)) {
+    open[id] = expose;
+    delete results[id];
+  }
+  render();
+});
+
+$('#attack').addEventListener('click', async () => {
+  const id = tab;
+  const target = version();
+  const controls = document.querySelectorAll('button');
+  controls.forEach((button) => { button.disabled = true; });
+  try {
+    const { attacked, log } = await attacks[id](`/lab-api/${target}`, target);
+    results[id] = { state: attacked ? 'attacked' : 'blocked', verdict: attacked ? 'El ataque funcionó' : 'Ataque bloqueado', log };
+  } catch (error) {
+    results[id] = { state: '', verdict: 'No se pudo ejecutar', log: error.message };
+  }
+  controls.forEach((button) => { button.disabled = false; });
+  render();
+});
+
+render();

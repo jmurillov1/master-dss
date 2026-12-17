@@ -3,66 +3,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Banco Demo (vulnerable)</title>
+  <title>Aurora (vulnerable)</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
   <style>
-    body { margin: 0; padding: 32px 20px; background: #f4f5f7; color: #111827; font-family: Inter, system-ui, sans-serif; }
-    main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    h1, h2, #balance { font-family: 'Space Grotesk', system-ui, sans-serif; margin: 0; }
-    h1 { font-size: 30px; }
-    h2 { font-size: 18px; }
-    header, .row, #login { display: flex; flex-wrap: wrap; gap: 16px; }
-    header { justify-content: space-between; align-items: center; }
-    .badge { border: 1px solid #b42318; color: #b42318; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
-    .session { background: #111827; border-radius: 14px; padding: 24px; }
-    #me { margin: 0 0 6px; font-size: 14px; color: #d1d5db; }
-    #balance { font-size: 42px; color: #fff; }
-    form { background: #fff; border: 1px solid #d1d5db; border-radius: 12px; padding: 20px; }
-    #login { align-items: flex-end; }
-    .row form { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
-    label { flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
-    .row label { flex: none; }
-    input { height: 44px; box-sizing: border-box; border: 1px solid #9ca3af; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; }
-    button { height: 44px; padding: 0 24px; border: 0; border-radius: 8px; background: #111827; color: #fff; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
-    #login button { background: #1d4ed8; }
-    pre { margin: 0; min-height: 3.2em; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 16px; font: 13px/1.6 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: #f6f6fb; color: #17152e; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    h1, h2, p { margin: 0; }
+    h2 { font-size: 18px; font-weight: 800; }
+    button { font-family: inherit; cursor: pointer; border: 0; }
+    input { width: 100%; height: 50px; box-sizing: border-box; padding: 0 16px; border: 1px solid #d4d4e4; border-radius: 14px; font: 500 15px 'Plus Jakarta Sans', system-ui, sans-serif; background: #fff; color: #17152e; }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; }
+    .logo::before { content: ''; width: 32px; height: 32px; border-radius: 11px; background: linear-gradient(135deg, #2dd4bf, #4f46e5); }
+    .badge { border: 1px solid; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; color: #b42318; }
+    .muted { color: #55526e; font-size: 14px; }
+    .primary { min-height: 52px; padding: 0 30px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; }
+    .soft { min-height: 46px; padding: 0 18px; border-radius: 999px; background: #eeedfd; color: #3730a3; font-size: 13px; font-weight: 700; }
+    .avatar { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; background: #e4e2fd; color: #3730a3; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+    .card { background: #fff; border-radius: 24px; padding: 26px; box-shadow: 0 2px 18px #17152e0d; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Sign-in screen */
+    #access { display: flex; flex-wrap: wrap; min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #0f172a; background: #f5f7fa; }
+    .hero { flex: 1 1 480px; box-sizing: border-box; padding: 56px; color: #fff; background: linear-gradient(160deg, #06263d, #0b3b5c 55%, #0f766e); display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+    .hero h1 { font: 700 46px/1.1 'Space Grotesk', system-ui, sans-serif; max-width: 13ch; margin-bottom: 18px; }
+    .hero p { max-width: 44ch; line-height: 1.6; color: #d5e7f2; }
+    .hero small { font-size: 13px; color: #c9deeb; }
+    .signin { flex: 1 1 420px; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+    #login { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 16px; }
+    #login h2 { font: 700 28px 'Space Grotesk', system-ui, sans-serif; }
+    #login input { height: 48px; border-radius: 10px; }
+    #login button { height: 48px; border-radius: 10px; background: #0b3b5c; color: #fff; font-weight: 600; }
+    #login .note { padding-top: 14px; border-top: 1px solid #dfe3ea; font-size: 13px; color: #526077; }
+
+    /* Bank panel */
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 32px; }
+    .top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+    .menu { position: relative; }
+    #menu-button { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 18px 4px 4px; border-radius: 999px; background: #fff; box-shadow: 0 2px 14px #17152e14; color: #17152e; font-size: 14px; font-weight: 700; }
+    #menu { position: absolute; right: 0; top: 62px; z-index: 2; width: 240px; box-sizing: border-box; padding: 10px; border-radius: 20px; background: #fff; box-shadow: 0 18px 44px #17152e2e; display: flex; flex-direction: column; gap: 4px; }
+    #lab { min-height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; color: #17152e; text-decoration: none; font-size: 14px; font-weight: 700; }
+    #logout { min-height: 46px; padding: 0 12px; border-radius: 12px; background: #fef2f2; color: #b42318; font-size: 14px; font-weight: 700; text-align: left; }
+    main { max-width: 1080px; margin: 0 auto; padding: 12px 24px 40px; display: flex; flex-direction: column; gap: 24px; }
+    .summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+    .total { display: flex; align-items: center; gap: 14px; }
+    #total { font-size: 48px; font-weight: 800; letter-spacing: -1px; }
+    #account-card { max-width: 340px; min-height: 160px; box-sizing: border-box; padding: 22px; border-radius: 24px; background: linear-gradient(135deg, #312e81, #4f46e5); color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    #account-card div { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
+    #card-balance { font-size: 30px; font-weight: 800; }
+    #view { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+    #view label { flex: 1 1 200px; }
+    pre { margin: 0; min-height: 3.2em; background: #17152e; color: #e6e4ff; border-radius: 24px; padding: 22px 28px; font: 13px/1.7 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Send money dialog */
+    dialog { width: min(460px, calc(100% - 32px)); box-sizing: border-box; border: 0; border-radius: 28px; padding: 28px; color: #17152e; box-shadow: 0 30px 70px #17152e55; }
+    dialog::backdrop { background: #17152e8c; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    #close { width: 44px; height: 44px; border-radius: 50%; background: #f0f0f7; font-size: 20px; }
+    .step { display: flex; flex-direction: column; gap: 14px; }
+    .person { display: flex; align-items: center; gap: 12px; text-align: left; min-height: 62px; padding: 8px 12px; border: 1px solid #e6e6f0; border-radius: 16px; background: #fff; color: #17152e; font-weight: 700; }
+    .person small { display: block; font-size: 12px; font-weight: 500; color: #55526e; }
+    #people { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+    .error { min-height: 20px; font-size: 13px; font-weight: 700; color: #b42318; }
+    .center { text-align: center; }
+    .big { font-size: 40px; font-weight: 800; }
   </style>
 </head>
 <body>
-  <main>
+  <div id="access">
+    <section class="hero">
+      <div class="logo">Aurora</div>
+      <div>
+        <h1>Tu dinero, claro y bajo control.</h1>
+        <p>Consulta tu saldo y envía transferencias en un solo lugar.</p>
+      </div>
+      <small>Banco ficticio para la demostración de OWASP A01:2025.</small>
+    </section>
+    <section class="signin">
+      <form id="login">
+        <span class="badge">Versión vulnerable · datos ficticios</span>
+        <div>
+          <h2>Bienvenido de nuevo</h2>
+          <p class="muted">Ingresa para ver tu dinero.</p>
+        </div>
+        <label>Usuario<input name="username" autocomplete="off" placeholder="ana" required></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="off" required></label>
+        <div id="login-error" class="error" aria-live="polite"></div>
+        <button>Entrar</button>
+        <p class="note">Aplicación educativa con datos ficticios. No uses una contraseña real.</p>
+      </form>
+    </section>
+  </div>
+
+  <div id="bank" hidden>
     <header>
-      <h1>Banco Demo</h1>
-      <span class="badge">Versión vulnerable · datos ficticios</span>
+      <div class="logo">Aurora</div>
+      <div class="top">
+        <span class="badge">Versión vulnerable · datos ficticios</span>
+        <div class="menu">
+          <button id="menu-button" type="button" aria-expanded="false" aria-label="Menú de tu cuenta">
+            <span class="avatar" id="initials"></span><span id="name"></span><span aria-hidden="true">▾</span>
+          </button>
+          <div id="menu" hidden>
+            <p class="muted" id="username"></p>
+            <a id="lab" href="/lab.html">Laboratorio A01</a>
+            <button id="logout" type="button">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
     </header>
 
-    <section class="session" aria-live="polite">
-      <p id="me">Sin sesión.</p>
-      <p id="balance">$ —</p>
-    </section>
+    <main>
+      <section class="summary">
+        <div>
+          <p class="muted" id="greeting"></p>
+          <div class="total">
+            <div id="total" aria-live="polite"></div>
+            <button id="hide" type="button" class="soft" aria-pressed="false">Ocultar saldos</button>
+          </div>
+        </div>
+        <button id="send" type="button" class="primary">Enviar dinero</button>
+        <button id="admin" type="button" class="primary" hidden>Usuarios (administración)</button>
+      </section>
 
-    <form id="login">
-      <label>Usuario<input name="username" value="ana"></label>
-      <label>Clave demo<input name="password" type="password"></label>
-      <button>Entrar</button>
-    </form>
+      <section id="account-card" aria-label="Mi cuenta">
+        <div><span>Ahorros</span><span id="card-number"></span></div>
+        <span id="card-balance"></span>
+      </section>
 
-    <div class="row">
-      <form id="view">
+      <section class="card" id="view-card">
         <h2>Consultar cuenta</h2>
-        <label>Número de cuenta<input name="id" type="number" min="1" value="1"></label>
-        <button>Ver cuenta</button>
-      </form>
-      <form id="transfer">
-        <h2>Transferir</h2>
-        <label>Cuenta destino<input name="to" type="number" min="1"></label>
-        <label>Monto<input name="amount" type="number" min="1" step="0.01"></label>
-        <button>Transferir</button>
-      </form>
+        <form id="view">
+          <label>Número de cuenta<input name="id" type="number" min="1" value="1" required></label>
+          <button class="soft">Ver datos de la cuenta</button>
+        </form>
+      </section>
+
+      <h2>Respuesta de la API</h2>
+      <pre id="output" aria-live="polite"></pre>
+    </main>
+  </div>
+
+  <dialog id="transfer" aria-labelledby="transfer-title">
+    <div class="dialog-head">
+      <h2 id="transfer-title">Enviar dinero</h2>
+      <button id="close" type="button" aria-label="Cerrar">×</button>
     </div>
 
-    <button id="admin" type="button" hidden>Usuarios (administración)</button>
+    <div class="step" id="step-search">
+      <label>¿A quién le envías?<input id="query" autocomplete="off" placeholder="Nombre, cédula o número de cuenta"></label>
+      <div id="people" aria-live="polite"></div>
+    </div>
 
-    <pre id="output" aria-live="polite"></pre>
-  </main>
+    <form class="step" id="step-amount" hidden novalidate>
+      <p class="muted" id="recipient"></p>
+      <p class="muted" id="available"></p>
+      <label>Monto en dólares<input id="amount" type="number" step="0.01" placeholder="0.00"></label>
+      <div id="amount-error" class="error" aria-live="polite"></div>
+      <button class="primary">Continuar</button>
+    </form>
+
+    <div class="step center" id="step-confirm" hidden>
+      <p class="muted">Vas a enviar</p>
+      <p class="big" id="confirm-amount"></p>
+      <p id="confirm-to"></p>
+      <button id="confirm" type="button" class="primary">Confirmar envío</button>
+    </div>
+
+    <div class="step center" id="step-done" hidden>
+      <p class="big">✓</p>
+      <h2>¡Dinero enviado!</h2>
+      <p class="muted" id="done-detail"></p>
+      <button id="done" type="button" class="primary">Listo</button>
+    </div>
+  </dialog>
   <script src="/app.js"></script>
 </body>
 </html>
