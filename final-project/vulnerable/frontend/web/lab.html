@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora Lab: A01 Broken Access Control</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    body { margin: 0; background: #f6f6fb; color: #17152e; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    h1, h2, p, dl, dd { margin: 0; }
+    button { font-family: inherit; cursor: pointer; border: 0; }
+    button:disabled { cursor: wait; opacity: .6; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 32px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; }
+    .logo::before { content: ''; width: 32px; height: 32px; border-radius: 11px; background: linear-gradient(135deg, #2dd4bf, #4f46e5); }
+    .back { min-height: 46px; display: flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #fff; box-shadow: 0 2px 14px #17152e14; color: #17152e; text-decoration: none; font-size: 14px; font-weight: 700; }
+    main { max-width: 1080px; margin: 0 auto; padding: 8px 24px 40px; display: flex; flex-direction: column; gap: 22px; }
+    .title { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+    .kicker { font-size: 14px; font-weight: 700; color: #4f46e5; }
+    h1 { margin-top: 4px; font-size: 36px; font-weight: 800; letter-spacing: -.5px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+    input { height: 50px; box-sizing: border-box; padding: 0 16px; border: 1px solid #d4d4e4; border-radius: 999px; font: inherit; }
+    #bulk { min-height: 50px; padding: 0 26px; border-radius: 999px; background: #17152e; color: #fff; font-size: 14px; font-weight: 700; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .stats div { background: #fff; border-radius: 22px; padding: 18px 22px; font-size: 13px; font-weight: 600; color: #55526e; }
+    .stats strong { display: block; font-size: 30px; font-weight: 800; color: #17152e; }
+    .stats div#score { color: #fff; }
+    #score strong { color: #fff; }
+    nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 999px; background: #fff; box-shadow: 0 2px 14px #17152e14; }
+    nav button { min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; background: transparent; color: #55526e; font-size: 14px; font-weight: 700; }
+    nav button[aria-pressed="true"] { background: #17152e; color: #fff; }
+    nav button::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: #10b981; }
+    nav button.open::before { background: #ef4444; }
+    .columns { display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch; }
+    .panel { flex: 1 1 300px; min-width: 0; box-sizing: border-box; background: #fff; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
+    #cwe { font: 500 12px 'JetBrains Mono', monospace; color: #55526e; }
+    h2 { margin: 6px 0; font-size: 24px; font-weight: 800; }
+    #about { font-size: 14px; line-height: 1.6; color: #55526e; }
+    #toggle { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-radius: 18px; font-size: 15px; font-weight: 800; text-align: left; background: #ecfdf5; color: #047857; }
+    .switch { width: 56px; height: 32px; padding: 4px; box-sizing: border-box; flex-shrink: 0; border-radius: 16px; background: #047857; display: flex; }
+    .switch::after { content: ''; width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+    #toggle[aria-checked="true"] { background: #fef2f2; color: #b42318; }
+    #toggle[aria-checked="true"] .switch { background: #b42318; justify-content: flex-end; }
+    #attack { min-height: 54px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 10px 24px #4f46e544; }
+    dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; font-size: 13px; }
+    dt { color: #55526e; }
+    dd { font-weight: 700; }
+    .results { flex: 1.5 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+    #result { box-sizing: border-box; min-height: 190px; border-radius: 28px; padding: 24px 28px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+    #verdict { font-size: 22px; font-weight: 800; }
+    #result.attacked { background: #fef2f2; } #result.attacked #verdict { color: #b42318; }
+    #result.blocked { background: #ecfdf5; } #result.blocked #verdict { color: #047857; }
+    pre { margin: 0; font: 13px/1.7 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .code { flex-grow: 1; border-radius: 28px; padding: 22px 28px; background: #17152e; color: #e6e4ff; display: flex; flex-direction: column; gap: 12px; }
+    #code-label { font-size: 13px; font-weight: 700; color: #c7c4ee; }
+    footer { font-size: 13px; color: #55526e; }
+    iframe { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Aurora Lab</div>
+    <a class="back" href="/">‹ Volver al banco</a>
+  </header>
+  <main>
+    <section class="title">
+      <div>
+        <div class="kicker">OWASP A01:2025 · Broken Access Control</div>
+        <h1>Rompe el banco y arréglalo</h1>
+      </div>
+      <div class="controls">
+        <label>Clave demo<input id="password" type="password" autocomplete="off"></label>
+        <button id="bulk" type="button"></button>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Estado del laboratorio" aria-live="polite">
+      <div>Víctima · Ana<strong id="ana">—</strong></div>
+      <div>Atacante · Mallory<strong id="mallory">—</strong></div>
+      <div id="score">Puertas abiertas<strong id="count"></strong></div>
+    </section>
+
+    <nav aria-label="Vulnerabilidades"></nav>
+
+    <section class="columns">
+      <div class="panel">
+        <div>
+          <div id="cwe"></div>
+          <h2 id="title"></h2>
+          <p id="about"></p>
+        </div>
+        <button id="toggle" type="button" role="switch"><span id="status"></span><span class="switch"></span></button>
+        <button id="attack" type="button"></button>
+        <dl>
+          <dt>SonarQube</dt><dd id="sonar"></dd>
+          <dt>Principio</dt><dd id="principle"></dd>
+          <dt>SSDLC</dt><dd id="phase"></dd>
+        </dl>
+      </div>
+      <div class="results">
+        <div id="result" aria-live="polite">
+          <div id="verdict"></div>
+          <pre id="log"></pre>
+        </div>
+        <div class="code">
+          <div id="code-label"></div>
+          <pre id="code"></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>Peticiones reales contra las dos API del laboratorio. El interruptor elige cuál se ataca: vulnerable (:8080) o corregida (:8081). Datos ficticios, solo para uso educativo.</footer>
+  </main>
+  <script src="/lab.js"></script>
+</body>
+</html>
