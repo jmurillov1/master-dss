@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Banco Demo (vulnerable)</title>
+  <style>
+    body { margin: 0; padding: 32px 20px; background: #f4f5f7; color: #111827; font-family: Inter, system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    h1, h2, #balance { font-family: 'Space Grotesk', system-ui, sans-serif; margin: 0; }
+    h1 { font-size: 30px; }
+    h2 { font-size: 18px; }
+    header, .row, #login { display: flex; flex-wrap: wrap; gap: 16px; }
+    header { justify-content: space-between; align-items: center; }
+    .badge { border: 1px solid #b42318; color: #b42318; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+    .session { background: #111827; border-radius: 14px; padding: 24px; }
+    #me { margin: 0 0 6px; font-size: 14px; color: #d1d5db; }
+    #balance { font-size: 42px; color: #fff; }
+    form { background: #fff; border: 1px solid #d1d5db; border-radius: 12px; padding: 20px; }
+    #login { align-items: flex-end; }
+    .row form { flex: 1 1 260px; display: flex; flex-direction: column; gap: 12px; }
+    label { flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; }
+    .row label { flex: none; }
+    input { height: 44px; box-sizing: border-box; border: 1px solid #9ca3af; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 15px; }
+    button { height: 44px; padding: 0 24px; border: 0; border-radius: 8px; background: #111827; color: #fff; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }
+    #login button { background: #1d4ed8; }
+    pre { margin: 0; min-height: 3.2em; background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 16px; font: 13px/1.6 'JetBrains Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Banco Demo</h1>
+      <span class="badge">Versión vulnerable · datos ficticios</span>
+    </header>
+
+    <section class="session" aria-live="polite">
+      <p id="me">Sin sesión.</p>
+      <p id="balance">$ —</p>
+    </section>
+
+    <form id="login">
+      <label>Usuario<input name="username" value="ana"></label>
+      <label>Clave demo<input name="password" type="password"></label>
+      <button>Entrar</button>
+    </form>
+
+    <div class="row">
+      <form id="view">
+        <h2>Consultar cuenta</h2>
+        <label>Número de cuenta<input name="id" type="number" min="1" value="1"></label>
+        <button>Ver cuenta</button>
+      </form>
+      <form id="transfer">
+        <h2>Transferir</h2>
+        <label>Cuenta destino<input name="to" type="number" min="1"></label>
+        <label>Monto<input name="amount" type="number" min="1" step="0.01"></label>
+        <button>Transferir</button>
+      </form>
+    </div>
+
+    <button id="admin" type="button" hidden>Usuarios (administración)</button>
+
+    <pre id="output" aria-live="polite"></pre>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

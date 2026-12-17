@@ -1,0 +1,12 @@
+{
+  "name": "bank-a01-e2e",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser attacks against the local A01 lab",
+  "scripts": {
+    "attacks": "docker compose -f ../docker-compose.yml restart api-vulnerable api-fixed && node attacks.js"
+  },
+  "dependencies": {
+    "puppeteer-core": "26.1.0"
+  }
+}
