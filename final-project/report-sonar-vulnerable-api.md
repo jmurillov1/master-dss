@@ -1,189 +1,220 @@
-# Informe SonarQube: API vulnerable del proyecto final
+# Informe SonarQube: vulnerabilidades de la API del proyecto final
 
-Análisis estático de `final-project/vulnerable/api` (Spring Boot 4.2, Java 25) con SonarQube, para identificar las vulnerabilidades que la herramienta detecta, su categoría y la remediación que propone.
+Este informe muestra las vulnerabilidades que SonarQube encontró en la API vulnerable (`final-project/vulnerable/api`, Spring Boot 4.2 y Java 25). Para cada una explica por qué es vulnerable, qué recomienda Sonar para remediarla y cómo se corrigió en la versión segura (`final-project/fixed/api`). Al final se comparan los dos análisis.
 
-## 1. Entorno
+SonarQube Community Build 26.12 corre en Docker sobre WSL2, no en la VM de VirtualBox. Las capturas son del monitor completo, tomadas con Chrome de Windows. La franja "Chrome is being controlled by automated test software" aparece porque la navegación se automatizó con puppeteer-core; las páginas y los datos son los reales del servidor.
 
-| Elemento | Valor |
-|---|---|
-| Servidor | SonarQube Community Build 26.12.0 en Docker sobre WSL2 (`http://localhost:9001`), no en la VM de VirtualBox |
-| Scanner | `sonarsource/sonar-scanner-cli` en Docker, lanzado por `final-project/scan.sh` |
-| Proyecto | `bank-a01-vulnerable` |
-| Alcance | `api/src/main` (código), `api/src/test` (pruebas), binarios en `api/target/classes`, cobertura JaCoCo |
-| Quality gate | `Sonar way` (por defecto). `UPS Estricto` del Taller 7 no existe en este servidor |
-| Fecha | 2026-12-17 |
+## 1. Vulnerabilidades encontradas
 
-Las capturas de este informe se tomaron del monitor completo, con Chrome de Windows sobre el SonarQube que corre en Docker/WSL2. La franja "Chrome is being controlled by automated test software" aparece porque la navegación se automatizó con puppeteer-core (CDP); las páginas y los datos son los reales del servidor.
+SonarQube reportó **4 vulnerabilidades**, todas en la configuración de seguridad de Spring.
 
-## 2. Creación y conexión del proyecto
+| # | Regla de Sonar | Severidad | Dónde | CWE | OWASP Top 10:2025 |
+|---|---|---|---|---|---|
+| 1 | `java:S4502` Protección CSRF deshabilitada | High | `SecurityConfig.java:29` | CWE-352 | A01:2025 Broken Access Control |
+| 2 | `java:S5122` CORS abierto a cualquier origen | Medium | `SecurityConfig.java:51` | CWE-942, CWE-346 | A02:2025 Security Misconfiguration |
+| 3 | `java:S5804` Enumeración de usuarios | Medium | `UsersConfig.java:34` | CWE-203, CWE-200 | A07:2025 Authentication Failures |
+| 4 | `java:S2092` Cookie sin el atributo `Secure` | Low | `SecurityConfig.java:36` | CWE-614, CWE-311 | A02:2025 Security Misconfiguration |
 
-1. Se creó el proyecto en el servidor por la API web, con el token de usuario en la variable `SONAR_TOKEN` (no se imprime):
+Las categorías OWASP siguen la versión 2025 de los apuntes de clase. Sonar cita todavía la de 2021: A01 para S4502 y S5804, A05 y A07 para S5122, y A04 y A05 para S2092.
 
-   ```bash
-   curl -K <(printf 'user = "%s:"\n' "$SONAR_TOKEN") -X POST http://localhost:9001/api/projects/create \
-     --data-urlencode project=bank-a01-vulnerable --data-urlencode name=bank-a01-vulnerable --data-urlencode mainBranch=main
-   ```
+![Figura 1. Panel del proyecto vulnerable: 4 vulnerabilidades (nota D).](evidence/sonar/02-sonar-overall-code.png)
 
-2. La conexión del código con el proyecto la da `final-project/vulnerable/sonar-project.properties` (`sonar.projectKey=bank-a01-vulnerable`, fuentes, pruebas, binarios y reporte JaCoCo).
-3. Se ejecutó `./scan.sh vulnerable`, que compila y prueba con Maven en un contenedor, lanza el scanner contra el servidor, espera el quality gate y guarda los hallazgos en `evidence/sonar-vulnerable.txt`.
+*Figura 1. Panel del proyecto vulnerable: 4 vulnerabilidades (nota D).*
 
-Salida del análisis: `EXECUTION SUCCESS` y `QUALITY GATE STATUS: PASSED`.
+![Figura 2. Lista de vulnerabilidades: 1 High, 2 Medium y 1 Low.](evidence/sonar/03-sonar-issues-list.png)
 
-![Figura 1. El proyecto bank-a01-vulnerable creado y analizado en SonarQube (4 problemas de seguridad, nota D).](evidence/sonar/01-sonar-projects.png)
+*Figura 2. Lista de vulnerabilidades: 1 High, 2 Medium y 1 Low.*
 
-*Figura 1. El proyecto bank-a01-vulnerable creado y analizado en SonarQube (4 problemas de seguridad, nota D).*
+## 2. Detalle de cada vulnerabilidad
 
-## 3. Resumen de resultados
+### 2.1 CSRF deshabilitado (`java:S4502`, High)
 
-| Métrica | Valor |
-|---|---|
-| Líneas de código (ncloc) | 352 |
-| Problemas de seguridad | **4** |
-| Problemas de fiabilidad | 0 |
-| Problemas de mantenibilidad | 0 |
-| Security hotspots | 0 |
-| Cobertura de pruebas | 84,3 % |
-| Quality gate | PASSED (ver sección 6) |
+- Código vulnerable: [`vulnerable/.../SecurityConfig.java`, línea 29](vulnerable/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L29)
+- Código corregido: [`fixed/.../SecurityConfig.java`, línea 29](fixed/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L29) (se eliminó `csrf.disable()`; el comentario marca dónde estaba)
 
-![Figura 2. Panel del proyecto, pestaña Overall Code: 4 vulnerabilidades, 84,3 % de cobertura y el aviso de análisis de seguridad limitado de la edición Community.](evidence/sonar/02-sonar-overall-code.png)
+**Qué encontró Sonar.** En `SecurityConfig.java`, línea 29, la protección CSRF de Spring Security está desactivada:
 
-*Figura 2. Panel del proyecto, pestaña Overall Code: 4 vulnerabilidades, 84,3 % de cobertura y el aviso de análisis de seguridad limitado de la edición Community.*
+```java
+.csrf(csrf -> csrf.disable())
+```
 
-Los 4 hallazgos son de tipo **Vulnerability**, con la etiqueta `former-hotspot`: en esta versión de SonarQube estas reglas, que antes generaban *security hotspots* para revisión manual, se reportan directamente como problemas de seguridad. Por eso el contador de hotspots está en 0.
+![Figura 3. Sonar señala la línea 29 de SecurityConfig.java.](evidence/sonar/04-s4502-csrf-location.png)
 
-| # | Regla | Severidad (impacto en Security) | Archivo:línea | CWE | OWASP según Sonar (2021) | OWASP Top 10:2025 | Esfuerzo |
-|---|---|---|---|---|---|---|---|
-| 1 | `java:S4502` CSRF deshabilitado | Critical (High) | `SecurityConfig.java:29` | CWE-352 | A01 Broken Access Control | **A01:2025 Broken Access Control** | 5 min |
-| 2 | `java:S5122` CORS permisivo | Major (Medium) | `SecurityConfig.java:51` | CWE-942, CWE-346 | A05 Security Misconfiguration, A07 | **A02:2025 Security Misconfiguration** | 4 h |
-| 3 | `java:S5804` Enumeración de usuarios | Major (Medium) | `UsersConfig.java:34` | CWE-200, CWE-203 | A01 Broken Access Control | **A07:2025 Authentication Failures** | 10 min |
-| 4 | `java:S2092` Cookie sin `Secure` | Minor (Low) | `SecurityConfig.java:36` | CWE-614, CWE-311, CWE-315 | A04 Insecure Design, A05 | **A02:2025 Security Misconfiguration** (CWE-311: A04:2025) | 5 min |
+*Figura 3. Sonar señala la línea 29 de SecurityConfig.java.*
 
-Sonar cita las categorías de OWASP 2021 y 2017. La columna 2025 sigue la terminología de los apuntes de clase (`docs/slides/`).
+**Por qué es vulnerable.** Sin el token CSRF, la API acepta cualquier petición que lleve la cookie de sesión, venga de donde venga. Un sitio malicioso que la víctima visite mientras tiene la sesión abierta puede enviar `POST /api/transfers` y el navegador adjunta la cookie automáticamente: la transferencia se ejecuta con la identidad de la víctima. Es el ataque CSRF que reproduce el laboratorio.
 
-![Figura 3. Lista de problemas del proyecto: 4 de seguridad (1 High, 2 Medium, 1 Low) y 4 h 20 min de esfuerzo estimado.](evidence/sonar/03-sonar-issues-list.png)
+**Qué recomienda Sonar.** No desactivar la protección que Spring Security trae por defecto, ni excluir rutas de ella.
 
-*Figura 3. Lista de problemas del proyecto: 4 de seguridad (1 High, 2 Medium, 1 Low) y 4 h 20 min de esfuerzo estimado.*
+![Figura 4. Recomendación de Sonar: Spring trae la protección CSRF activa; no se debe desactivar.](evidence/sonar/05-s4502-csrf-how-to-fix.png)
 
-## 4. Detalle por vulnerabilidad
+*Figura 4. Recomendación de Sonar: Spring trae la protección CSRF activa; no se debe desactivar.*
 
-### 4.1 `java:S4502`: CSRF protections should not be disabled
+**Cómo lo corregimos.** Seguimos la recomendación: en la versión corregida se eliminó `csrf.disable()`. El cliente obtiene el token en `/api/csrf` y lo envía en cada petición que cambia datos. Una petición sin token recibe `403` y no mueve dinero (prueba [`transferWithoutTokenIsRejectedAndKeepsBalance`](fixed/api/src/test/java/ec/edu/ups/bank/AccessControlTest.java#L116)).
 
-- **Código señalado** (`SecurityConfig.java:29`):
+```java
+// FIX V2 and V4: CSRF protection stays on (Spring Security default)
+```
 
-  ```java
-  .csrf(csrf -> csrf.disable())
-  ```
+### 2.2 CORS abierto a cualquier origen (`java:S5122`, Medium)
 
-- **Categoría:** Security, impacto High; atributo Clean Code *Consistency – Not conventional*. CWE-352 Cross-Site Request Forgery. OWASP A01:2025 Broken Access Control.
-- **Qué explica Sonar:** al desactivar la protección CSRF, un sitio malicioso puede hacer que el navegador de un usuario autenticado envíe peticiones que cambian estado (transferir fondos, cambiar contraseñas) con la sesión de la víctima.
-- **En este proyecto:** es el ataque CSRF del laboratorio: un sitio externo dispara `POST /api/transfers` con la cookie de sesión de la víctima.
-- **Remediación sugerida por Sonar:** no desactivar la protección CSRF que Spring Security trae por defecto, ni excluir rutas con `ignoringRequestMatchers`. En la versión corregida se mantiene la protección con el token CSRF que expone `/api/csrf`.
+- Código vulnerable: [`vulnerable/.../SecurityConfig.java`, línea 51](vulnerable/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L51) (credenciales en la [línea 54](vulnerable/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L54))
+- Código corregido: [`fixed/.../SecurityConfig.java`, línea 30](fixed/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L30) (se eliminó la configuración CORS; el comentario marca dónde estaba)
 
-![Figura 4. java:S4502 señalado en SecurityConfig.java, línea 29 (Security High, Consistency).](evidence/sonar/04-s4502-csrf-location.png)
+**Qué encontró Sonar.** En `SecurityConfig.java`, línea 51, la política CORS acepta cualquier origen. Además, en la línea 54 permite credenciales:
 
-*Figura 4. java:S4502 señalado en SecurityConfig.java, línea 29 (Security High, Consistency).*
+```java
+config.setAllowedOriginPatterns(List.of("*"));
+config.setAllowCredentials(true);
+```
 
-![Figura 5. Pestaña "How can I fix it?" de java:S4502: ejemplo no conforme y solución conforme.](evidence/sonar/05-s4502-csrf-how-to-fix.png)
+![Figura 5. Sonar señala la línea 51 de SecurityConfig.java.](evidence/sonar/06-s5122-cors-location.png)
 
-*Figura 5. Pestaña "How can I fix it?" de java:S4502: ejemplo no conforme y solución conforme.*
+*Figura 5. Sonar señala la línea 51 de SecurityConfig.java.*
 
-### 4.2 `java:S5122`: CORS policy should be restricted to trusted origins
+**Por qué es vulnerable.** La política del mismo origen impide que un sitio lea las respuestas de otro. Esta configuración la anula: cualquier sitio puede hacer peticiones a la API con las cookies de la víctima y **leer** la respuesta. Con ello el atacante obtiene el saldo, el número de cuenta y los datos personales. Es la combinación más grave posible (cualquier origen y con credenciales).
 
-- **Código señalado** (`SecurityConfig.java:51`), junto con `setAllowCredentials(true)`:
+**Qué recomienda Sonar.** Limitar los orígenes permitidos a una lista de dominios de confianza y validar contra esa lista cualquier origen que venga del usuario.
 
-  ```java
-  config.setAllowedOriginPatterns(List.of("*"));
-  config.setAllowCredentials(true);
-  ```
+![Figura 6. Recomendación de Sonar para Spring: restringir los orígenes a dominios de confianza.](evidence/sonar/07-s5122-cors-how-to-fix.png)
 
-- **Categoría:** Security, impacto Medium; atributo Clean Code *Intentionality – Not complete*. CWE-942 Permissive Cross-domain Policy with Untrusted Domains y CWE-346 Origin Validation Error. OWASP A02:2025 Security Misconfiguration.
-- **Qué explica Sonar:** un comodín (o reflejar el `Origin` sin validarlo) anula la política del mismo origen. Si además se permiten credenciales, el navegador envía las cookies y el sitio atacante puede **leer** las respuestas autenticadas de la víctima, lo que lleva a exposición de datos o a la toma de la cuenta.
-- **En este proyecto:** es la combinación más grave posible (cualquier origen con credenciales). Permite que el sitio del atacante lea los datos de la cuenta de la víctima, así que su consecuencia es una falla de control de acceso (A01).
-- **Remediación sugerida por Sonar:** limitar los orígenes a una lista de dominios de confianza (`config.addAllowedOrigin("https://frontend-confiable")` o `@CrossOrigin("https://...")`) y validar contra una lista blanca cualquier origen que provenga del usuario. Es el hallazgo con mayor esfuerzo estimado (4 h), porque exige definir qué orígenes son legítimos.
+*Figura 6. Recomendación de Sonar para Spring: restringir los orígenes a dominios de confianza.*
 
-![Figura 6. java:S5122 señalado en SecurityConfig.java, línea 51, con el comodín y setAllowCredentials(true) en la línea 54.](evidence/sonar/06-s5122-cors-location.png)
+**Cómo lo corregimos.** Aplicamos la forma más estricta de la recomendación. El frontend del banco llama a la API a través de su propio servidor (`/lab-api`), así que el navegador lo ve como el mismo origen: no hay ningún origen externo que autorizar y se eliminó toda la configuración CORS. Sin reglas CORS, el navegador bloquea las lecturas desde otros sitios. La prueba [`otherOriginGetsNoCorsPermission`](fixed/api/src/test/java/ec/edu/ups/bank/AccessControlTest.java#L128) comprueba que una petición con `Origin` del atacante no recibe la cabecera `Access-Control-Allow-Origin`.
 
-*Figura 6. java:S5122 señalado en SecurityConfig.java, línea 51, con el comodín y setAllowCredentials(true) en la línea 54.*
+```java
+// FIX V3: no CORS rules, so browsers block reads from other origins
+```
 
-![Figura 7. Remediación de java:S5122 para Spring: restringir los orígenes permitidos a dominios de confianza.](evidence/sonar/07-s5122-cors-how-to-fix.png)
+### 2.3 Enumeración de usuarios (`java:S5804`, Medium)
 
-*Figura 7. Remediación de java:S5122 para Spring: restringir los orígenes permitidos a dominios de confianza.*
+- Código vulnerable: [`vulnerable/.../UsersConfig.java`, línea 34](vulnerable/api/src/main/java/ec/edu/ups/bank/UsersConfig.java#L34)
+- Código corregido: [`fixed/.../DemoUserDetailsService.java`, línea 37](fixed/api/src/main/java/ec/edu/ups/bank/DemoUserDetailsService.java#L37) (`loadUserByUsername`; la excepción, en la [línea 40](fixed/api/src/main/java/ec/edu/ups/bank/DemoUserDetailsService.java#L40))
 
-### 4.3 `java:S5804`: Authentication mechanisms should not permit user enumeration
+**Qué encontró Sonar.** En `UsersConfig.java`, línea 34, el servicio de usuarios lanza una excepción propia cuando el usuario no existe:
 
-- **Código señalado** (`UsersConfig.java:34`, dentro del `UserDetailsService`):
+```java
+return username -> {
+    String hash = hashes.get(username);
+    if (hash == null) {
+        throw new UsernameNotFoundException("Unknown user");
+    }
+    ...
+};
+```
 
-  ```java
-  if (hash == null) {
-      throw new UsernameNotFoundException("Unknown user");
-  }
-  ```
+![Figura 7. Sonar señala la línea 34 de UsersConfig.java.](evidence/sonar/08-s5804-user-enumeration-location.png)
 
-- **Categoría:** Security, impacto Medium; atributo Clean Code *Intentionality – Not complete*. CWE-203 Observable Discrepancy y CWE-200 Exposure of Sensitive Information. Sonar lo ubica en A01:2021; por su naturaleza corresponde a A07:2025 Authentication Failures.
-- **Qué explica Sonar:** si las respuestas o excepciones difieren según exista o no el usuario, un atacante puede obtener la lista de usuarios válidos y usarla después en *credential stuffing*, adivinación de contraseñas o phishing.
-- **Remediación sugerida por Sonar:** devolver siempre un error genérico (`BadCredentialsException("Bad credentials")`), no lanzar `UsernameNotFoundException` fuera de `loadUserByUsername` y no llamar a `setHideUserNotFoundExceptions(false)`.
+*Figura 7. Sonar señala la línea 34 de UsersConfig.java.*
 
-![Figura 8. java:S5804 señalado en UsersConfig.java, línea 34, dentro del UserDetailsService.](evidence/sonar/08-s5804-user-enumeration-location.png)
+**Por qué es vulnerable.** Si el login responde distinto cuando el usuario no existe que cuando la contraseña es incorrecta, un atacante puede probar nombres y obtener la lista de usuarios válidos. Esa lista le sirve después para ataques de contraseña (*credential stuffing*, fuerza bruta dirigida) y phishing.
 
-*Figura 8. java:S5804 señalado en UsersConfig.java, línea 34, dentro del UserDetailsService.*
+**Qué recomienda Sonar.** Que el usuario inexistente se reporte solo dentro de `loadUserByUsername` y que el login devuelva siempre el mismo error genérico. No lanzar `UsernameNotFoundException` fuera de ese método ni desactivar `HideUserNotFoundExceptions`.
 
-![Figura 9. Remediación de java:S5804 para Spring: los tres patrones no conformes que describe la regla.](evidence/sonar/09-s5804-user-enumeration-how-to-fix.png)
+![Figura 8. Recomendación de Sonar para Spring: los patrones que revelan si un usuario existe.](evidence/sonar/09-s5804-user-enumeration-how-to-fix.png)
 
-*Figura 9. Remediación de java:S5804 para Spring: los tres patrones no conformes que describe la regla.*
-- **Valoración:** aquí la excepción se lanza **dentro** de `loadUserByUsername` (la lambda implementa ese método), que es el uso que Spring espera. Por defecto, `DaoAuthenticationProvider` la convierte en `BadCredentialsException`, y `LoginAttempts.onAuthenticationFailure` responde el mismo 401 en ambos casos. Por eso es probablemente un **falso positivo**. Para cerrarlo hay que comprobar en ejecución que un usuario inexistente y una contraseña incorrecta reciben la misma respuesta, y luego marcarlo en SonarQube como *Accept* o *False positive* con esa justificación. Esta comprobación no se hizo en este análisis porque el laboratorio no estaba levantado.
+*Figura 8. Recomendación de Sonar para Spring: los patrones que revelan si un usuario existe.*
 
-### 4.4 `java:S2092`: Cookies should have the "secure" flag
+**Cómo lo corregimos.** Primero comprobamos el comportamiento. La prueba [`unknownUserAndWrongPasswordGetTheSameAnswer`](fixed/api/src/test/java/ec/edu/ups/bank/AccessControlTest.java#L148) intenta entrar con un usuario que existe (`ana`) y con uno que no (`nobody`), ambos con contraseña incorrecta, y los dos reciben el mismo `401` con el cuerpo vacío. La respuesta ya era igual en ambos casos. Sonar marcaba el código porque la excepción se lanzaba dentro de una lambda y no reconocía que esa lambda implementa `loadUserByUsername`.
 
-- **Código señalado** (`SecurityConfig.java:36`):
+Para seguir el patrón que recomienda Sonar, en la versión corregida los usuarios pasaron a la clase `DemoUserDetailsService`, que implementa `loadUserByUsername` de forma explícita:
 
-  ```java
-  Cookie role = new Cookie("role", admin ? "admin" : "customer");
-  role.setHttpOnly(true);
-  ```
+```java
+@Service
+public class DemoUserDetailsService implements UserDetailsService {
 
-- **Categoría:** Security, impacto Low; atributo Clean Code *Intentionality – Not complete*; etiqueta `privacy`. CWE-614 Sensitive Cookie Without 'Secure' Attribute, CWE-311 y CWE-315. OWASP A02:2025 Security Misconfiguration (CWE-311 corresponde a A04:2025 Cryptographic Failures).
-- **Qué explica Sonar:** sin `Secure`, el navegador también envía la cookie por HTTP sin cifrar, y alguien que intercepte el tráfico (por ejemplo, en una Wi-Fi pública) puede leerla.
-- **Remediación sugerida por Sonar:** llamar a `role.setSecure(true)`.
+    @Override
+    public UserDetails loadUserByUsername(String username) {
+        String hash = hashes.get(username);
+        if (hash == null) {
+            throw new UsernameNotFoundException("Bad credentials");
+        }
+        ...
+    }
+}
+```
 
-![Figura 10. java:S2092 señalado en SecurityConfig.java, línea 36: la cookie role se crea sin el atributo Secure.](evidence/sonar/10-s2092-cookie-secure-location.png)
+Se mantuvo `UsernameNotFoundException` a propósito, sin cambiarla por `BadCredentialsException`. Spring convierte esa excepción en el mismo error que una contraseña incorrecta y, además, compara una contraseña ficticia para que ambos casos tarden lo mismo. Cambiarla habría permitido distinguir usuarios por el tiempo de respuesta.
 
-*Figura 10. java:S2092 señalado en SecurityConfig.java, línea 36: la cookie role se crea sin el atributo Secure.*
+### 2.4 Cookie sin el atributo `Secure` (`java:S2092`, Low)
 
-![Figura 11. Remediación de java:S2092: llamar a setSecure(true) sobre la cookie.](evidence/sonar/11-s2092-cookie-secure-how-to-fix.png)
+- Código vulnerable: [`vulnerable/.../SecurityConfig.java`, línea 36](vulnerable/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L36) (la cookie se usa para autorizar en [`AdminController.java`, línea 33](vulnerable/api/src/main/java/ec/edu/ups/bank/AdminController.java#L33))
+- Código corregido: [`fixed/.../SecurityConfig.java`, línea 27](fixed/api/src/main/java/ec/edu/ups/bank/SecurityConfig.java#L27) (`hasRole("ADMIN")`; `audit` ya no lee la cookie: [`AdminController.java`, línea 31](fixed/api/src/main/java/ec/edu/ups/bank/AdminController.java#L31))
 
-*Figura 11. Remediación de java:S2092: llamar a setSecure(true) sobre la cookie.*
-- **Limitación importante:** Sonar marca solo el *transporte* de la cookie, no el problema real. La falla del laboratorio es que el rol viaja en una cookie que el cliente puede editar y que `AdminController.audit` usa para autorizar (CWE-863). Aunque se añada `setSecure(true)`, el escalamiento de privilegios sigue funcionando. La corrección correcta es eliminar la cookie y autorizar con los roles de la sesión del servidor (`hasRole("ADMIN")`).
+**Qué encontró Sonar.** En `SecurityConfig.java`, línea 36, al iniciar sesión se crea una cookie `role` sin el atributo `Secure`:
 
-## 5. Lo que SonarQube no detectó
+```java
+Cookie role = new Cookie("role", admin ? "admin" : "customer");
+role.setHttpOnly(true);
+```
 
-El código tiene fallas de control de acceso que no aparecen en el análisis:
+![Figura 9. Sonar señala la línea 36 de SecurityConfig.java.](evidence/sonar/10-s2092-cookie-secure-location.png)
 
-| Falla | Ubicación | CWE | Por qué no lo detecta |
+*Figura 9. Sonar señala la línea 36 de SecurityConfig.java.*
+
+**Por qué es vulnerable.** Sin `Secure`, el navegador también envía la cookie por HTTP sin cifrar, y cualquiera que intercepte el tráfico (por ejemplo, en una Wi-Fi pública) puede leerla. En esta aplicación el problema es mayor que lo que describe la regla: `AdminController.audit` usa esa cookie para decidir si el usuario es administrador. Como el cliente puede editarla, basta cambiarla a `role=admin` para obtener privilegios de administrador (CWE-863).
+
+**Qué recomienda Sonar.** Llamar a `setSecure(true)` sobre la cookie, para que solo viaje por HTTPS.
+
+![Figura 10. Recomendación de Sonar: llamar a setSecure(true).](evidence/sonar/11-s2092-cookie-secure-how-to-fix.png)
+
+*Figura 10. Recomendación de Sonar: llamar a setSecure(true).*
+
+**Cómo lo corregimos.** Fuimos más allá de la recomendación, porque `setSecure(true)` protege la cookie en tránsito pero no impide que el cliente la modifique. Se eliminó la cookie `role`: el rol queda en la sesión del servidor y la autorización usa `hasRole("ADMIN")`. Las pruebas [`roleCookieIsIgnored`](fixed/api/src/test/java/ec/edu/ups/bank/AccessControlTest.java#L197) y [`adminKeepsItsFunctions`](fixed/api/src/test/java/ec/edu/ups/bank/AccessControlTest.java#L203) comprueban que la cookie falsa ya no da acceso y que el administrador real conserva sus funciones.
+
+```java
+.requestMatchers(HttpMethod.GET, "/api/admin/users", "/api/admin/audit").hasRole("ADMIN")
+```
+
+## 3. Resultado después de la corrección
+
+La versión corregida se analizó en un segundo proyecto, `bank-a01-fixed`, con el mismo alcance que el vulnerable.
+
+| | Versión vulnerable | Versión corregida |
+|---|---|---|
+| Vulnerabilidades | 4 (nota D) | **0 (nota A)** |
+| Cobertura de pruebas | 84,3 % | 89,2 % |
+| Pruebas | — | 22, todas pasan |
+
+| Vulnerabilidad | Recomendación de Sonar | Corrección aplicada |
+|---|---|---|
+| S4502 CSRF | No desactivar la protección CSRF | Se reactivó; el cliente envía el token |
+| S5122 CORS | Restringir los orígenes a dominios de confianza | Se eliminó CORS: ningún origen externo puede leer |
+| S5804 Enumeración | Reportar el usuario inexistente solo en `loadUserByUsername` | Clase `DemoUserDetailsService` con ese método explícito |
+| S2092 Cookie | `setSecure(true)` | Se eliminó la cookie; el rol se toma de la sesión |
+
+![Figura 11. Los dos proyectos en SonarQube: la versión vulnerable con 4 vulnerabilidades (D) y la corregida con 0 (A).](evidence/sonar/13-sonar-projects-both.png)
+
+*Figura 11. Los dos proyectos en SonarQube: la versión vulnerable con 4 vulnerabilidades (D) y la corregida con 0 (A).*
+
+![Figura 12. Panel de la versión corregida: 0 vulnerabilidades.](evidence/sonar/14-fixed-overall-code.png)
+
+*Figura 12. Panel de la versión corregida: 0 vulnerabilidades.*
+
+![Figura 13. Lista de problemas de la versión corregida: "No Issues".](evidence/sonar/15-fixed-issues-list.png)
+
+*Figura 13. Lista de problemas de la versión corregida: "No Issues".*
+
+![Figura 14. Actividad de la versión corregida: la vulnerabilidad S5804 desaparece en el análisis posterior a la refactorización.](evidence/sonar/16-fixed-activity.png)
+
+*Figura 14. Actividad de la versión corregida: la vulnerabilidad S5804 desaparece en el análisis posterior a la refactorización.*
+
+## 4. Vulnerabilidades que SonarQube no detectó
+
+La API vulnerable tiene más fallas de control de acceso que Sonar no reporta. También están corregidas en la versión segura, pero se detectan con pruebas y revisión de código, no con el análisis estático:
+
+| Vulnerabilidad | Dónde | CWE | Por qué Sonar no la detecta |
 |---|---|---|---|
-| IDOR en consulta y transferencia | `AccountController` (`/accounts/{id}`, parámetro `from`) | CWE-639 | Es lógica de negocio: la herramienta no sabe a quién pertenece cada cuenta |
-| Página de administración abierta | `SecurityConfig.java:26`, `/api/admin/users` | CWE-425, CWE-862 | `permitAll()` es una configuración válida; Sonar no sabe que la ruta es sensible |
-| Rol tomado de una cookie | `AdminController.audit` | CWE-863 | Solo se marca el atributo `Secure` de la cookie (4.4) |
-| SSRF | `ReceiptController` | CWE-918 | Requiere *taint analysis* (`javasecurity:S5144`), que no existe en la edición Community |
-| Path traversal | `StatementController` | CWE-22 | Requiere *taint analysis* (`javasecurity:S2083`), que no existe en la edición Community |
+| IDOR: ver o usar la cuenta de otro | `AccountController` | CWE-639 | Es lógica de negocio: Sonar no sabe a quién pertenece cada cuenta |
+| Administración abierta a cualquiera | `SecurityConfig`, `/api/admin/users` | CWE-425, CWE-862 | `permitAll()` es válido; Sonar no sabe que la ruta es sensible |
+| Rol tomado de una cookie | `AdminController.audit` | CWE-863 | Solo marca el atributo `Secure` de la cookie (2.4) |
+| SSRF | `ReceiptController` | CWE-918 | Necesita *taint analysis*, que no incluye la edición Community |
+| Path traversal | `StatementController` | CWE-22 | Necesita *taint analysis*, que no incluye la edición Community |
 | Exposición de datos de terceros | `RecipientController` | CWE-201, CWE-359 | Es una decisión de diseño sobre qué datos se devuelven |
 
-Se comprobó en el servidor que las reglas `javasecurity:S5144`, `S2083`, `S5131` y `S6096` devuelven 404: este analizador no las tiene. Una edición Developer o superior podría detectar el SSRF y el path traversal. El IDOR y la autorización por roles se detectan con pruebas (`AccessControlTest`, script de ataques) y revisión de código, no con SAST.
+## 5. Conclusiones
 
-## 6. Sobre el quality gate
-
-El gate pasó a pesar de las 4 vulnerabilidades. `Sonar way` solo evalúa el **código nuevo** (`new_violations > 0`, `new_coverage < 80`, duplicación y revisión de hotspots en código nuevo), y en el primer análisis de un proyecto todo el código forma parte de la línea base. Para que el gate bloquee este código hace falta uno de estos ajustes:
-
-- un gate con condiciones sobre el código total, como `UPS Estricto` del Taller 7, que no existe en este servidor y habría que volver a crear, o
-- definir el período de código nuevo de otra forma.
-
-![Figura 12. Quality gate Sonar way: todas sus condiciones se aplican solo al código nuevo.](evidence/sonar/12-sonar-quality-gate.png)
-
-*Figura 12. Quality gate Sonar way: todas sus condiciones se aplican solo al código nuevo.*
-
-## 7. Conclusiones
-
-- SonarQube detectó 4 problemas de seguridad, todos en la configuración de Spring Security. Los dos más relevantes para el tema del proyecto (A01:2025) son el CSRF deshabilitado (S4502) y el CORS con comodín y credenciales (S5122). Ambos se corresponden con ataques que el laboratorio reproduce.
-- Las remediaciones que propone Sonar son correctas para S4502, S5122 y S2092. S5804 parece un falso positivo que hay que verificar en ejecución, y S2092 apunta a un síntoma, no a la causa (autorización basada en una cookie del cliente).
-- La mayoría de las fallas de control de acceso (IDOR, forced browsing, rol manipulable, SSRF, path traversal) no las detecta la edición Community. El análisis estático complementa las pruebas de acceso y la revisión de código, pero no las reemplaza.
-
-Resultados en bruto: `evidence/sonar-vulnerable.txt`. Capturas: `evidence/sonar/`. Panel: `http://localhost:9001/dashboard?id=bank-a01-vulnerable`.
+- SonarQube encontró 4 vulnerabilidades en la configuración de seguridad. Las dos más graves, CSRF deshabilitado y CORS abierto con credenciales, corresponden a ataques que el laboratorio reproduce y entran en A01:2025 Broken Access Control.
+- Las recomendaciones de Sonar señalan la dirección correcta, pero hay que aplicarlas con criterio. En CORS se aplicó la forma más estricta. En la cookie, la recomendación (`setSecure(true)`) no bastaba, porque el problema real era usar la cookie para autorizar. En la enumeración de usuarios se comprobó con una prueba que el comportamiento ya era seguro y se ajustó el código al patrón que Sonar reconoce.
+- Después de las correcciones, la versión segura queda en 0 vulnerabilidades y todas las pruebas pasan.
+- Sonar no detecta las fallas de lógica de negocio (IDOR, roles) ni, en la edición Community, las de *taint analysis* (SSRF, path traversal). El análisis estático complementa las pruebas y la revisión de código, pero no las reemplaza.
