@@ -27,7 +27,7 @@ Indicación adicional: construir el documento SDLC y SSDLC, contar cómo se abor
 
 **Fase A2. Cubrir las formas de fallo de A01** (asistente; hecha)
 
-No es posible demostrar las 40 CWE. Se cubren las formas de fallo que describe OWASP, más SSRF. Ya están IDOR, CSRF y CORS. Se añaden seis casos, iguales en funciones en las dos API:
+No es posible demostrar las 40 CWE. Se cubren las formas de fallo que describe OWASP, más SSRF. Ya están IDOR y CSRF. Se añaden seis casos, iguales en funciones en las dos API:
 
 | # | Caso y petición | Versión vulnerable | Versión corregida | CWE | ASVS |
 |---|---|---|---|---|---|
@@ -78,7 +78,6 @@ Reglas para todas las capturas: monitor completo con la barra de tareas (tecla W
 |---|---|---|---|
 | 1 | `01-lab-running.png` | `docker compose ps` | Cinco servicios *healthy* |
 | 2 | `02-attack-idor.png` | En `:3000`, entrar como `mallory` y consultar la cuenta 1 | Saldo de `ana` |
-| 3 | `03-attack-cors.png` | Con esa sesión, en `:4000` robar datos | Datos leídos por el sitio atacante |
 | 4 | `04-attack-csrf.png` | En `:4000` lanzar la transferencia y volver a `:3000` | Saldo reducido |
 | 5 | `05-ide-vulnerable.png` | VS Code con SonarQube for IDE, `vulnerable/.../SecurityConfig.java` | Avisos en el código |
 | 6 | `06-quality-gate.png` | SonarQube, *Quality Gates*, `UPS Estricto` | Condiciones del gate |
@@ -86,15 +85,14 @@ Reglas para todas las capturas: monitor completo con la barra de tareas (tecla W
 | 8 | `08-vulnerable-dashboard.png` | Panel de `bank-a01-vulnerable`, *Overall Code* | Gate y totales |
 | 9 | `09-vulnerable-issues.png` | Pestaña de issues y hotspots | Lista de hallazgos |
 | 10 | `10-rule-csrf.png` | Abrir `java:S4502` | Línea y explicación |
-| 11 | `11-rule-cors.png` | Abrir `java:S5122` | Línea y explicación |
 | 12 | `12-ide-fixed.png` | VS Code, `fixed/.../SecurityConfig.java` | Sin esos avisos |
 | 13 | `13-fixed-scan.png` | `./scan.sh fixed` | Fin del análisis y estado del gate |
 | 14 | `14-fixed-dashboard.png` | Panel de `bank-a01-fixed` | Gate y totales |
-| 15 | `15-fixed-issues.png` | Issues y hotspots | Sin S4502 ni S5122 |
+| 15 | `15-fixed-issues.png` | Issues y hotspots | Sin S4502 |
 | 16 | `16-attacks-compared.png` | `npm --prefix e2e run attacks` | Mismos ataques: pasan en una y fallan en la otra |
 | 17 | `17-audit-log.png` | Registro de la API corregida | Líneas `DENIED` |
 
-Las capturas 2 a 4 cubren IDOR, CORS y CSRF desde la web. Los casos de la fase A2 se evidencian con el script (captura 16) y el registro (captura 17), que muestra una línea `DENIED` por cada rechazo. La lista de hallazgos (capturas 9 y 15) se ajusta a lo que reporte el nuevo escaneo.
+Las capturas 2 y 4 cubren IDOR y CSRF desde la web. Los casos de la fase A2 se evidencian con el script (captura 16) y el registro (captura 17), que muestra una línea `DENIED` por cada rechazo. La lista de hallazgos (capturas 9 y 15) se ajusta a lo que reporte el nuevo escaneo.
 
 Preparación:
 1. `docker compose -f ../workshop/06-sonar/docker-compose.yml up -d` y abrir `http://localhost:9001`.
