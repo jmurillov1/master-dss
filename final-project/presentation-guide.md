@@ -2,18 +2,18 @@
 
 Datos ficticios, Docker sobre WSL2, todo en `localhost`. Ejecutar desde `final-project/`.
 
-## Guion (unos 23 minutos)
+## Guion (unos 25 minutos)
 
 Diapositivas: `presentation-a01.pptx`. Los tiempos son una propuesta; el reparto entre integrantes queda por definir.
 
 | Diapositiva | Qué se cuenta | Minutos |
 |---|---|---|
 | 1 a 4 | Categoría, problema, actores, ejemplo y abordaje | 4 |
-| 5 a 7 | Detección, causa y sesión | 5 |
-| 8 a 10 | Corrección, fase de origen, alternativas y política de acceso | 4 |
+| 5 a 8 | Detección, causa, trazabilidad y sesión | 6 |
+| 9 a 12 | Corrección, fase de origen, política de acceso y STRIDE | 5 |
 | Demostración | Laboratorio (ver abajo) | 5 |
-| 11 y 12 | SonarQube antes y después, resultados | 2 |
-| 13 a 15 | SSDLC, IA y revisión humana, conclusiones | 3 |
+| 13 y 14 | SonarQube antes y después, resultados | 2 |
+| 15 a 17 | SSDLC, IA y revisión humana, conclusiones | 3 |
 
 ## Demostración en el laboratorio
 
@@ -25,7 +25,7 @@ Abrir `http://localhost:3000/lab.html`, escribir la clave demo y tener abierta l
 
 En *Network*, la columna *Name* termina en `?api=vulnerable-8080` o `?api=fixed-8081`, y la cabecera `x-lab-target` dice qué contenedor respondió. El CSRF sale desde la página atacante (`:4000`).
 
-Si la demostración falla, usar el resumen en un comando (más abajo) o las diapositivas 11 y 12.
+Si la demostración falla, usar el resumen en un comando (más abajo) o las diapositivas 13 y 14.
 
 ## Antes de empezar
 
@@ -140,6 +140,7 @@ rm -f v.txt c.txt
 - **¿Por qué 404 y no 403 en una cuenta ajena?** Para no confirmar que la cuenta existe.
 - **¿SonarQube detectó todo?** No. Marcó CSRF, la cookie sin `Secure` y la enumeración de usuarios, no el IDOR. Ver `evidence/`.
 - **¿Por qué falla el Quality Gate de la vulnerable?** Por un problema en código nuevo. Un gate aprobado tampoco probaría que no hay vulnerabilidades.
-- **¿Qué parte del SSDLC está hecha?** La diapositiva 13 separa lo aplicado de lo propuesto: el modelado de amenazas, DAST y las alertas son propuestas, y la matriz de acceso se documentó a partir del código.
+- **¿Qué parte del SSDLC está hecha?** La diapositiva 15 separa lo aplicado de lo propuesto: DAST y las alertas son propuestas; la matriz de acceso y el STRIDE básico se hicieron después, a partir del código.
+- **¿Con qué marco justifican los controles?** OWASP ASVS 5.0: cada caso tiene su requisito (diapositiva 7). Las amenazas se ordenan con STRIDE (diapositiva 12).
 - **¿Por qué el banco llama a `/lab-api`?** El servidor web reenvía las peticiones a la API, así el navegador ve un solo origen.
 - **¿Qué son los "límites del laboratorio"?** En la vulnerable, el SSRF solo alcanza el laboratorio y el path traversal no sale de la carpeta de datos. Protegen el equipo; no son controles de la aplicación.
