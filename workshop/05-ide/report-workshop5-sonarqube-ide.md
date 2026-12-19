@@ -1,6 +1,7 @@
 # Taller 5: Análisis local con SonarQube for IDE
 
 Asignatura: Diseño y Desarrollo de Software Seguro
+Estudiante: Jordan Murillo
 Herramientas: Visual Studio Code 1.150.0, SonarQube for IDE 6.5.0 y Extension Pack for Java 0.31.2
 Lenguaje: Java, sin herramientas de build
 Ambiente: Visual Studio Code sobre Windows, conectado a WSL (Ubuntu 24.04), donde corren las extensiones. El análisis es local, sin modo conectado a un servidor. Este taller no usa la VM de VirtualBox ni Docker.
@@ -182,8 +183,8 @@ Alternativa: un algoritmo de hash de contraseñas lento y con sal, como Argon2id
 
 ## 6. Conclusión
 
-SonarQube for IDE reportó 10 hallazgos en segundos y sin ejecutar el programa: 3 Vulnerabilidades (SQL dinámico, MD5 y `Random`) y 7 Code Smells. El análisis local permite corregir mientras se escribe, antes del commit. En las dos reglas que se abrieron, S1220 y S2245, la herramienta explica el problema y da un ejemplo de corrección, y en la de seguridad añade referencias OWASP y CWE.
+SonarQube for IDE reportó 10 hallazgos en segundos y sin ejecutar el programa: 3 Vulnerabilidades (SQL dinámico, MD5 y `Random`) y 7 Code Smells. Como el análisis es local, se puede corregir mientras se escribe, antes del commit. Las dos reglas que abrí, `S1220` y `S2245`, explican el problema y traen un ejemplo de corrección; la de seguridad añade referencias de OWASP y CWE.
 
-La herramienta también tiene límites: no marcó la contraseña fija como credencial, no reportó los recursos sin cerrar y señaló la inyección SQL solo como "asegúrate de que es seguro". Un panel limpio tampoco basta: alguien tiene que decidir si cada aviso es un riesgo, y los defectos que la herramienta no ve se buscan con revisión de código y con el análisis en integración continua.
+La herramienta dejó cosas sin señalar: la contraseña fija no salió como credencial, los recursos sin cerrar no se reportaron y la inyección SQL apareció solo como un "asegúrate de que es seguro". Por eso alguien tiene que revisar cada aviso y decidir si es un riesgo, y lo que el IDE no ve hay que buscarlo con revisión de código y con el análisis en integración continua.
 
-Se recomienda: usar consultas parametrizadas siempre que haya entrada de usuario, guardar contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible, sacar los secretos del código, y mantener SonarQube en el IDE y también en integración continua con un quality gate. En `AppFixed.java` estas correcciones hacen desaparecer las 3 vulnerabilidades; solo queda `S1220`.
+Recomiendo usar consultas parametrizadas siempre que haya entrada de usuario, guardar las contraseñas con un hash lento y con sal, usar `SecureRandom` para todo valor que deba ser impredecible y sacar los secretos del código. También conviene mantener SonarQube en el IDE y en integración continua con un quality gate. Con estos cambios, `AppFixed.java` ya no tiene las 3 vulnerabilidades y solo queda `S1220`.

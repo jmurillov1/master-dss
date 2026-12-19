@@ -7,7 +7,7 @@ SonarQube for IDE encuentra 10 problemas en un programa de inicio de sesión sin
 | Documento | Enlace |
 | --- | --- |
 | Enunciado | [PDF](Taller%205%20-Analisis%20local.pdf) |
-| Informe | [MD](report-workshop5-sonarqube-ide.md) · [Word](DSS_Taller05_Grupo01.docx) · [PDF](DSS_Taller05_Grupo01.pdf) |
+| Informe | [MD](report-workshop5-sonarqube-ide.md) · [Word](DSS_Taller05_JordanMurillo.docx) · [PDF](DSS_Taller05_JordanMurillo.pdf) |
 | Código vulnerable | [Carpeta](taller-sonarqube) |
 | Código corregido | [Carpeta](taller-sonarqube-fixed) |
 | Capturas de evidencia | [Carpeta](evidence) |
