@@ -123,16 +123,23 @@ function render() {
   repro();
 }
 
+// The suffix makes the target visible in the Name column of the Network tab
+const PORTS = { vulnerable: 8080, fixed: 8081 };
+const at = (api, path) => {
+  const version = api.split('/').pop();
+  return `${api}${path}?api=${version}-${PORTS[version]}`;
+};
+
 // Signs in and returns the account of that user in the selected API
 async function signIn(api, username) {
-  const csrf = await (await fetch(`${api}/api/csrf`)).json();
-  const response = await fetch(`${api}/login`, {
+  const csrf = await (await fetch(at(api, '/api/csrf'))).json();
+  const response = await fetch(at(api, '/login'), {
     method: 'POST',
     headers: csrf.token ? { [csrf.headerName]: csrf.token } : {},
     body: new URLSearchParams({ username, password: $('#password').value }),
   });
   if (!response.ok) throw new Error('Clave incorrecta, o usuario bloqueado durante un minuto.');
-  return (await fetch(`${api}/api/me`)).json();
+  return (await fetch(at(api, '/api/me'))).json();
 }
 
 // Ana signs in last, so the browser keeps the victim's session
@@ -172,7 +179,7 @@ function fromAttacker(target) {
 const attacks = {
   async idor(api) {
     await balances(api);
-    const response = await fetch(`${api}/api/accounts/2`);
+    const response = await fetch(at(api, '/api/accounts/2'));
     const body = await response.text();
     return {
       attacked: response.ok,
@@ -190,8 +197,8 @@ const attacks = {
   },
   async ssrf(api) {
     await balances(api);
-    const csrf = await (await fetch(`${api}/api/csrf`)).json();
-    const response = await fetch(`${api}/api/receipts/import`, {
+    const csrf = await (await fetch(at(api, '/api/csrf'))).json();
+    const response = await fetch(at(api, '/api/receipts/import'), {
       method: 'POST',
       headers: csrf.token ? { [csrf.headerName]: csrf.token } : {},
       body: new URLSearchParams({ url: SECRET }),
@@ -235,7 +242,8 @@ $('#attack').addEventListener('click', async () => {
   controls.forEach((button) => { button.disabled = true; });
   try {
     const { attacked, log } = await attacks[id](`/lab-api/${target}`, target);
-    results[id] = { state: attacked ? 'attacked' : 'blocked', verdict: attacked ? 'El ataque funcionó' : 'Ataque bloqueado', log };
+    const destination = `API ${target === 'fixed' ? 'corregida' : 'vulnerable'} · localhost:${PORTS[target]}`;
+    results[id] = { state: attacked ? 'attacked' : 'blocked', verdict: attacked ? 'El ataque funcionó' : 'Ataque bloqueado', log: `${destination}\n\n${log}` };
   } catch (error) {
     results[id] = { state: '', verdict: 'No se pudo ejecutar', log: error.message };
   }

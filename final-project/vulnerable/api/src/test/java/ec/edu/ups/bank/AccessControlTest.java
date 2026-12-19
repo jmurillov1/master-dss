@@ -6,7 +6,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -42,7 +41,6 @@ import jakarta.servlet.http.Cookie;
 class AccessControlTest {
 
     private static final String PASSWORD = UUID.randomUUID().toString();
-    private static final String ATTACKER_ORIGIN = "http://localhost:4000";
 
     private static final String SECRET = "internal secret";
     private static final String RECEIPT = "receipt 1001";
@@ -110,13 +108,6 @@ class AccessControlTest {
     void transferWithMoreThanTwoDecimalsIsRejected() throws Exception {
         mvc.perform(transfer("0.005")).andExpect(status().isBadRequest());
         assertBalance(1500.00);
-    }
-
-    @Test
-    void flawOtherOriginMayReadWithCredentials() throws Exception {
-        mvc.perform(get("/api/me").header("Origin", ATTACKER_ORIGIN).with(ana()))
-                .andExpect(header().string("Access-Control-Allow-Origin", ATTACKER_ORIGIN))
-                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
     }
 
     @Test

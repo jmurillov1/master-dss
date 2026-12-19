@@ -10,7 +10,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
-/** FIXED VERSION: deny by default, CSRF tokens and no cross-origin access. */
+/** FIXED VERSION: deny by default and CSRF tokens. */
 @Configuration
 public class SecurityConfig {
 
@@ -27,7 +27,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/admin/users", "/api/admin/audit").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 // FIX V2 and V4: CSRF protection stays on (Spring Security default)
-                // FIX V3: no CORS rules, so browsers block reads from other origins
                 .formLogin(form -> form
                         .successHandler(attempts)
                         .failureHandler(attempts))

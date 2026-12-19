@@ -1,5 +1,5 @@
 // Static file server. Only serves the listed files.
-// In the bank it also forwards the few requests the lab needs, to both APIs.
+// In the bank it also forwards the requests of the bank and the lab to the APIs.
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,9 +17,9 @@ if (hasLab) {
   files.set('/lab.js', ['lab.js', 'text/javascript; charset=utf-8']);
 }
 
-// Closed list: it is not a general proxy. Same origin for the browser, so the lab
-// can sign the fictitious victim in to the fixed API, which has no CORS rules.
-const LAB_ROUTE = /^\/lab-api\/(vulnerable|fixed)(\/login|\/api\/csrf|\/api\/me|\/api\/accounts\/2|\/api\/receipts\/import)$/;
+// Closed list: it is not a general proxy. The bank and the lab use it, so the browser
+// sees a single origin and neither API has to allow other origins.
+const LAB_ROUTE = /^\/lab-api\/(vulnerable|fixed)(\/login|\/logout|\/api\/(?:csrf|me|accounts\/\d{1,10}|transfers|recipients|receipts\/import|admin\/users))(\?.*)?$/;
 
 function forward(request, response, version, apiPath) {
   const headers = {};
@@ -28,7 +28,8 @@ function forward(request, response, version, apiPath) {
   }
   const options = { host: `api-${version}`, port: 8080, path: apiPath, method: request.method, headers };
   const upstream = http.request(options, (answer) => {
-    response.writeHead(answer.statusCode, answer.headers);
+    // Shows in the Network tab which container answered
+    response.writeHead(answer.statusCode, { ...answer.headers, 'x-lab-target': options.host });
     answer.pipe(response);
   });
   upstream.on('error', () => response.writeHead(502).end());
@@ -38,7 +39,7 @@ function forward(request, response, version, apiPath) {
 http.createServer((request, response) => {
   const route = hasLab && LAB_ROUTE.exec(request.url);
   if (route) {
-    forward(request, response, route[1], route[2]);
+    forward(request, response, route[1], route[2] + (route[3] ?? ''));
     return;
   }
   const file = files.get(request.url.split('?')[0]);
