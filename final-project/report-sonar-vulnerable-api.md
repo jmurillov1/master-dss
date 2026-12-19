@@ -198,6 +198,8 @@ El ejemplo es una banca ficticia con dos versiones de la misma API. Las fallas d
 
 El patrón que se repite es que el servidor comprueba **quién es** el usuario, pero no **qué puede hacer**. Una sesión válida no basta.
 
+Es un problema común: A01:2025 Broken Access Control ocupa el primer puesto del OWASP Top 10, el 3,73 % de las aplicaciones probadas tenía una o más de sus 40 CWE, y desde 2025 incluye SSRF.
+
 | Actor | Qué le afecta o qué hace |
 |---|---|
 | Cliente legítimo | Pierde dinero y expone sus datos |
@@ -220,15 +222,29 @@ La fase de origen es el criterio del grupo sobre dónde debió evitarse cada fal
 | Path traversal | El nombre de archivo no se valida | Confidencialidad | Validar la entrada | Desarrollo | Formato estricto y dueño | Identificador en lugar de nombre |
 | Exposición de datos | Se devuelven campos de más | Confidencialidad | Minimizar datos | Análisis | Respuesta con solo lo necesario | Objetos de respuesta por caso de uso |
 
-**Sesión.** La versión corregida usa la cookie `SAFE_SESSION` con `SameSite=strict` y toma el rol de la sesión del servidor. Además, registra los rechazos y bloquea durante un minuto tras 5 intentos fallidos.
+**Sesión: por qué no basta.** La API usa sesión en el servidor, identificada por una cookie. La sesión responde *quién eres* (autenticación), no *qué puedes hacer* (autorización). En el IDOR la sesión es válida y aun así se entrega la cuenta de otro, porque nadie compara el dueño del recurso con el usuario de la sesión. El CSRF abusa de que el navegador envía esa cookie por sí solo. La versión corregida usa la cookie `SAFE_SESSION` con `SameSite=strict`, exige token CSRF, toma el rol de la sesión y no de una cookie editable, y bloquea durante un minuto tras 5 intentos fallidos.
+
+**Política de acceso.** Es la que aplica la versión corregida. Se documentó a partir del código; en un SSDLC completo se define en el análisis, antes de programar.
+
+| Operación | Anónimo | Cliente | Administrador |
+|---|---|---|---|
+| Ver una cuenta | No | Solo la propia | No |
+| Transferir | No | Solo desde la propia | No |
+| Descargar estado de cuenta | No | Solo el propio | No |
+| Buscar destinatario | No | Nombre y cuenta enmascarada | No |
+| Importar comprobante | No | Solo del destino permitido | No |
+| Listar usuarios y auditoría | No | No | Sí |
+| Cualquier otra ruta | No | No | No |
+
+La sesión y el token (`/api/csrf`) son públicos para poder iniciar sesión.
 
 ### 5.4 Controles por fase del SDLC
 
 | Fase | Controles | En este proyecto |
 |---|---|---|
-| Análisis | Requisitos de seguridad (ASVS 5.0, V8), roles y matriz de permisos | Propuesto |
+| Análisis | Requisitos de seguridad (ASVS 5.0, V8), roles y matriz de permisos | Matriz documentada después, a partir del código |
 | Diseño | Modelado de amenazas con STRIDE, denegar por defecto, política central | Política central aplicada; modelado propuesto |
-| Desarrollo | SonarQube for IDE, revisión de código, no desactivar protecciones | Correcciones aplicadas |
+| Desarrollo | SonarQube for IDE, revisión de código, no desactivar protecciones | Correcciones aplicadas; falta la evidencia de SonarQube for IDE |
 | Pruebas | Pruebas por rol y por dueño, SAST, Quality Gate | Aplicado; DAST propuesto |
 | Operaciones | Registro y alertas de rechazos, respuesta a incidentes | Registro aplicado; alertas propuestas |
 
