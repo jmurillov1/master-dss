@@ -1,5 +1,6 @@
 // The bank's legitimate application.
-const API = 'http://localhost:8080';
+// Same origin: the web server forwards these requests to the vulnerable API
+const API = '/lab-api/vulnerable';
 const $ = (selector) => document.querySelector(selector);
 const money = (value) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -10,7 +11,7 @@ let recipient = null;
 
 // Every answer is shown in the panel, so the demo can see what the API really returns
 async function call(path, options = {}) {
-  const response = await fetch(API + path, { credentials: 'include', ...options });
+  const response = await fetch(API + path, options);
   const text = await response.text();
   $('#output').textContent = `${response.status} ${path}\n${text}`;
   return response.ok && text ? JSON.parse(text) : null;
@@ -46,7 +47,7 @@ async function refresh() {
 $('#login').addEventListener('submit', async (event) => {
   event.preventDefault();
   const data = new URLSearchParams(new FormData(event.target));
-  const response = await fetch(`${API}/login`, { method: 'POST', credentials: 'include', body: data });
+  const response = await fetch(`${API}/login`, { method: 'POST', body: data });
   if (!response.ok) {
     $('#login-error').textContent = 'Usuario o contraseña incorrectos.';
     return;
@@ -67,7 +68,7 @@ $('#menu-button').addEventListener('click', () => {
 });
 
 $('#logout').addEventListener('click', async () => {
-  await fetch(`${API}/logout`, { method: 'POST', credentials: 'include' });
+  await fetch(`${API}/logout`, { method: 'POST' });
   location.reload();
 });
 

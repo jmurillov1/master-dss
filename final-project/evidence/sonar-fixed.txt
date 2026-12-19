@@ -1,9 +1,6 @@
 --- hotspots
 --- quality gate
 OK
-new_coverage | OK | 94.1
-new_duplicated_lines_density | OK | 0.0
-new_violations | OK | 0
 --- measures
 coverage | 89.2
 software_quality_reliability_issues | 0

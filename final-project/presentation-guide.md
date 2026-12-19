@@ -2,6 +2,31 @@
 
 Datos ficticios, Docker sobre WSL2, todo en `localhost`. Ejecutar desde `final-project/`.
 
+## Guion (unos 20 minutos)
+
+Diapositivas: `presentation-a01.pptx`. Los tiempos son una propuesta; el reparto entre integrantes queda por definir.
+
+| Diapositiva | Qué se cuenta | Minutos |
+|---|---|---|
+| 1 a 3 | Categoría, problema, actores y ejemplo | 3 |
+| 4 y 5 | Cómo se detectó y por qué es vulnerable | 4 |
+| 6 | Corrección y alternativas | 2 |
+| Demostración | Laboratorio (ver abajo) | 5 |
+| 7 y 8 | SonarQube antes y después, resultados | 2 |
+| 9 a 11 | SSDLC, IA y revisión humana, conclusiones | 4 |
+
+## Demostración en el laboratorio
+
+Abrir `http://localhost:3000/lab.html`, escribir la clave demo y tener abierta la pestaña *Network* (F12).
+
+1. **IDOR:** pulsar «Intentar ver la cuenta de Bruno» con la vulnerabilidad activa (200). Cambiar el interruptor y repetir (404).
+2. **CSRF:** lanzar la transferencia falsa (baja el saldo de Ana). Protegido, el saldo no cambia.
+3. **SSRF:** leer el secreto interno (200). Protegido, responde 400.
+
+En *Network*, la columna *Name* termina en `?api=vulnerable-8080` o `?api=fixed-8081`, y la cabecera `x-lab-target` dice qué contenedor respondió. El CSRF sale desde la página atacante (`:4000`).
+
+Si la demostración falla, usar el resumen en un comando (más abajo) o las diapositivas 7 y 8.
+
 ## Antes de empezar
 
 ```bash
@@ -90,7 +115,7 @@ curl -s -b v.txt -w "  [%{http_code}]\n" -d "from=2&to=1&amount=5" $V/api/transf
 T=$(token); curl -s -b c.txt -H "X-CSRF-TOKEN: $T" -w "  [%{http_code}]\n" -d "from=2&to=1&amount=5" $C/api/transfers
 ```
 
-CSRF y CORS se muestran en el navegador: con sesión en `http://localhost:3000`, abrir `http://localhost:4000` (vulnerable) y `http://localhost:4000/?target=fixed` (corregida).
+CSRF se muestra en el navegador: con sesión en `http://localhost:3000`, abrir `http://localhost:4000` (vulnerable) y `http://localhost:4000/?target=fixed` (corregida).
 
 Registro de rechazos de la versión corregida:
 
@@ -104,7 +129,7 @@ rm -f v.txt c.txt
 | Ataque | Fallo (`vulnerable/api`) | Corrección (`fixed/api`) |
 |---|---|---|
 | IDOR y transferir desde otra cuenta | `AccountController` | `AccountAccessPolicy` |
-| Administración anónima, CSRF, CORS | `SecurityConfig` | `SecurityConfig` |
+| Administración anónima, CSRF | `SecurityConfig` | `SecurityConfig` |
 | Lista de usuarios y cookie de rol | `AdminController`, `SecurityConfig` | rol `ADMIN` en `SecurityConfig` |
 | SSRF | `ReceiptController` | `ReceiptDestinationPolicy` |
 | Path traversal | `StatementController` | `StatementController` |
@@ -113,5 +138,8 @@ rm -f v.txt c.txt
 ## Preguntas probables
 
 - **¿Por qué 404 y no 403 en una cuenta ajena?** Para no confirmar que la cuenta existe.
-- **¿SonarQube detectó todo?** No. Marcó configuraciones (CSRF, CORS), no el IDOR. Ver los resultados en `evidence/`.
+- **¿SonarQube detectó todo?** No. Marcó CSRF, la cookie sin `Secure` y la enumeración de usuarios, no el IDOR. Ver `evidence/`.
+- **¿Por qué falla el Quality Gate de la vulnerable?** Por un problema en código nuevo. Un gate aprobado tampoco probaría que no hay vulnerabilidades.
+- **¿Qué parte del SSDLC está hecha?** La diapositiva 9 separa lo aplicado de lo propuesto: la matriz de permisos, el modelado de amenazas, DAST y las alertas son propuestas.
+- **¿Por qué el banco llama a `/lab-api`?** El servidor web reenvía las peticiones a la API, así el navegador ve un solo origen.
 - **¿Qué son los "límites del laboratorio"?** En la vulnerable, el SSRF solo alcanza el laboratorio y el path traversal no sale de la carpeta de datos. Protegen el equipo; no son controles de la aplicación.

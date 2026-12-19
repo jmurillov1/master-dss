@@ -11,7 +11,6 @@ const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SCENARIOS = [
   ['Ver la cuenta de otro usuario (IDOR)', '200 saldo de bruno', '404'],
   ['Transferir sin token CSRF', '200', '403'],
-  ['Leer datos desde el sitio atacante (CORS)', 'datos leídos', 'bloqueado'],
   ['Transferencia forzada por el atacante (CSRF)', 'saldo cambia', 'saldo intacto'],
   ['Cerrar la sesión con GET desde otro sitio', 'sesión cerrada', 'sesión abierta'],
   ['Sacar dinero de la cuenta de otro', '200', '404'],
@@ -74,10 +73,6 @@ async function attack(port, target) {
 
     const attacker = await browser.newPage();
     await attacker.goto(`${ATTACKER}/${target}`);
-    await attacker.click('#steal');
-    await pause(1200);
-    const loot = await attacker.$eval('#loot', (element) => element.textContent);
-
     const before = await balance();
     await attacker.click('#claim');
     await pause(1500);
@@ -112,7 +107,6 @@ async function attack(port, target) {
     return [
       foreign.status === 200 ? `200 saldo de ${foreign.body.owner}` : String(foreign.status),
       String(forged.status),
-      loot.startsWith('200') ? 'datos leídos' : 'bloqueado',
       after === before ? 'saldo intacto' : 'saldo cambia',
       session.status === 401 ? 'sesión cerrada' : 'sesión abierta',
       String(stolen.status),

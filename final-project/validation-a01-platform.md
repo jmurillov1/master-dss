@@ -27,8 +27,7 @@ El proyecto cubre el núcleo (tres defectos reales y reproducibles), pero está 
 ## 2. Conflictos y correcciones
 
 1. **Los interruptores contradicen el enunciado.** El punto 3 pide no introducir mecanismos que activen comportamientos vulnerables en la versión segura. El `demo/` previsto (una sola API con interruptores) lo hace. **[P]** Usar dos servicios separados y que el control de la web elija *contra cuál* se ejecuta: Vulnerable, Corregido o Comparar.
-2. **CWE-942 no está en A01.** La lista de CWE de OWASP 2025 lo sitúa en A02. Los apuntes del día 2 (`docs/slides/unidad_1_d_a_2.md:121`) sí citan "CORS mal configurado" como indicador de A01. **[P]** Presentarlo así y no como CWE de A01. El plan y la maqueta lo daban como A01 sin esta aclaración.
-3. **Evidencia de SonarQube desactualizada.** `evidence/sonar-vulnerable.txt` apunta al paquete antiguo `ec/edu/ups/banca`. Hay que volver a escanear (SonarQube está apagado) **[V]**.
+2. **Evidencia de SonarQube desactualizada.** `evidence/sonar-vulnerable.txt` apunta al paquete antiguo `ec/edu/ups/banca`. Hay que volver a escanear (SonarQube está apagado) **[V]**.
 
 ## 3. Estado actual
 
@@ -62,7 +61,6 @@ Lo que ya está bien y se conserva: SQL parametrizado, `textContent` en la web, 
 |---|---|---|---|---|---|---|---|
 | V1 | Alta | IDOR: se lee cualquier cuenta | 639 | v5.0.0-8.2.2 | `AccountController.java:32-40` | `mallory` obtiene la cuenta 2 con 200 | No |
 | V2 | Alta | CSRF: transferencia desde otro sitio | 352 | v5.0.0-3.5.1 | `SecurityConfig.java:28` | El saldo baja de 1500 a 1400 | `java:S4502` |
-| V3 | Alta | CORS refleja cualquier origen con credenciales | 942 (A02) | v5.0.0-3.4.2 | `SecurityConfig.java:38-48` | El atacante lee `/api/me` | `java:S5122` |
 | V4 | Baja | Otro sitio cierra la sesión con un GET | 352 | v5.0.0-3.5.3 | `SecurityConfig.java:28` (consecuencia) | `GET /logout` y después `/api/me` da 401 | Cubierto por `S4502` |
 | V5 | Media | No se registra ningún acceso ni rechazo | A09 | v5.0.0-16.3.2 | Todo el backend | 0 líneas en el log tras las pruebas | No |
 
@@ -70,7 +68,6 @@ Lo que ya está bien y se conserva: SQL parametrizado, `textContent` en la web, 
 |---|---|---|---|---|---|---|
 | V1 | Sesión válida | El cliente ve expuesto su saldo; el banco, sanciones | Confidencialidad | Privilegios mínimos, denegar por defecto | Comprobar la propiedad en una política central; responder 404 | Cuenta ajena: 404; propia: 200 |
 | V2 | Víctima con sesión visita la página | Pérdida de dinero de la víctima | Integridad, no repudio | Seguridad por defecto | Token CSRF y `SameSite` | POST sin token: 403 y saldos iguales |
-| V3 | Igual que V2 | Lectura de datos desde otro sitio; anula el token CSRF | Confidencialidad | Minimizar el área de ataque | Lista de orígenes permitidos | Origen ajeno sin cabeceras CORS |
 | V4 | Víctima con sesión | La víctima pierde la sesión | Disponibilidad | Seguridad por defecto | Se resuelve al activar CSRF | `GET /logout` no cierra la sesión |
 | V5 | — | El operador y el auditor no detectan el abuso | Trazabilidad | Defensa en profundidad | Registrar usuario, recurso y resultado | El 403 deja una línea de log |
 
@@ -141,9 +138,9 @@ El laboratorio tiene dos tipos de ejecución, y hay que distinguirlos en pantall
 | Tipo | Escenarios | Cómo se ejecuta | De dónde salen los datos |
 |---|---|---|---|
 | Petición directa | V1, P1, P2, P3 | El servidor de `platform` llama a las dos API | Petición, respuesta y tiempo medidos |
-| Ataque de navegador | V2, V3, V4 | La página atacante, desde otro origen | Registro de auditoría de cada API |
+| Ataque de navegador | V2, V4 | La página atacante, desde otro origen | Registro de auditoría de cada API |
 
-CORS y CSRF son comportamientos del navegador: simularlos desde un servidor no probaría nada.
+CSRF es un comportamiento del navegador: simularlos desde un servidor no probaría nada.
 
 Cada ejecución muestra método, endpoint, identidad, parámetros, cabeceras con credenciales ocultas, código, JSON, tiempo, saldos antes y después, auditoría, resultado esperado y obtenido, y control aplicado. Solo se pueden lanzar los escenarios de una lista fija contra las dos API locales, sin URL libre. El reinicio de datos es un endpoint del laboratorio, limitado a `platform`.
 
@@ -155,7 +152,7 @@ Cada ejecución muestra método, endpoint, identidad, parámetros, cabeceras con
 |---|---|
 | Versión | Community Build 26.12.0.136340 |
 | Perfil usado | *Sonar way core* |
-| Detecta | `java:S4502`, `java:S5122` |
+| Detecta | `java:S4502` |
 | No detecta | IDOR ni la falta de auditoría |
 | No disponibles en la instancia | `S2083`, `S5144`, `S5146` (análisis de flujo) |
 
@@ -180,7 +177,6 @@ En la versión vulnerable, las mismas pruebas documentan el defecto (esperan 200
 |---|---|---|---|---|---|---|---|---|---|---|
 | V1 | 639 | `AccountController:33` | Política de propiedad | 404 ajena | Matriz de permisos | Denegar por defecto | Comprobar en servidor | Test de integración | Gate con tests | Alerta por 404 repetidos |
 | V2 | 352 | `SecurityConfig:28` | Token CSRF | 403 sin token | Requisito anti-CSRF | Modelado de amenazas | No desactivar CSRF | `S4502` y test | Bloqueo por gate | Registro de rechazos |
-| V3 | 942 | `SecurityConfig:41` | Lista de orígenes | Sin cabeceras | Orígenes autorizados | Mínima exposición | Configuración por entorno | `S5122` y test | Revisar valores del entorno | Registro de orígenes |
 
 ## 11. Plan por fases **[P]**
 

@@ -5,16 +5,6 @@ const API = fixed ? 'http://localhost:8081' : 'http://localhost:8080';
 const loot = document.querySelector('#loot');
 document.querySelector('#csrf').action = `${API}/api/transfers`;
 
-// Open CORS: the attacker can READ the victim's data.
-document.querySelector('#steal').addEventListener('click', async () => {
-  try {
-    const response = await fetch(`${API}/api/me`, { credentials: 'include' });
-    loot.textContent = `${response.status} ${await response.text()}`;
-  } catch {
-    loot.textContent = 'El navegador bloqueó la lectura.';
-  }
-});
-
 // CSRF: the attacker can ACT on the victim's behalf.
 document.querySelector('#claim').addEventListener('click', () => {
   document.querySelector('#csrf').submit();
