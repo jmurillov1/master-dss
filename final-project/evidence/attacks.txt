@@ -1,0 +1,31 @@
+
+> bank-a01-e2e@1.0.0 attacks
+> docker compose -f ../docker-compose.yml restart api-vulnerable api-fixed && node attacks.js
+
+ Container bank-a01-api-fixed Restarting 
+ Container bank-a01-api-vulnerable Restarting 
+ Container bank-a01-api-vulnerable Started 
+ Container bank-a01-api-fixed Started 
+
+Laboratorio A01:2025 (datos ficticios, Docker sobre WSL2) - 19/12/2026, 12:11:23 p. m.
+
+Escenario                                     Vulnerable :8080      Corregido :8081   
+--------------------------------------------------------------------------------------------
+Ver la cuenta de otro usuario (IDOR)          200 saldo de bruno    404               OK
+Transferir sin token CSRF                     200                   403               OK
+Transferencia forzada por el atacante (CSRF)  saldo cambia          saldo intacto     OK
+Cerrar la sesión con GET desde otro sitio     sesión cerrada        sesión abierta    OK
+Sacar dinero de la cuenta de otro             200                   404               OK
+Sin iniciar sesión, abrir la administración   200                   401               OK
+Cliente entra a la lista de usuarios          200                   403               OK
+Cambiar la cookie a role=admin                200                   403               OK
+SSRF: leer un secreto de la intranet          secreto leído         400               OK
+Path traversal: leer un archivo interno       archivo leído         404               OK
+Buscar destinatario                           cédula y saldo        datos mínimos     OK
+Importar un comprobante (uso legítimo)        200                   200               OK
+Descargar su estado de cuenta (legítimo)      200                   200               OK
+Administrador lista usuarios (legítimo)       200                   200               OK
+Ver la cuenta propia (uso legítimo)           200                   200               OK
+Transferir con token (uso legítimo)           200                   200               OK
+
+Todo como se esperaba.
