@@ -8,7 +8,8 @@ document.querySelector('#csrf').action = `${API}/api/transfers`;
 // CSRF: the attacker can ACT on the victim's behalf.
 document.querySelector('#claim').addEventListener('click', () => {
   document.querySelector('#csrf').submit();
-  loot.textContent = 'Transferencia de $100 a la cuenta 3 enviada.';
+  const target = fixed ? 'API corregida (localhost:8081)' : 'API vulnerable (localhost:8080)';
+  loot.textContent = `Envié una transferencia de $100 a la cuenta 3 con la sesión de la víctima, a la ${target}.\n\nEsta página no puede leer la respuesta del banco: comprueba el saldo.`;
 });
 
 // The lab loads this page in a frame, so the attack really comes from this origin
