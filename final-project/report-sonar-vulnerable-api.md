@@ -212,15 +212,35 @@ Es un problema común: A01:2025 Broken Access Control ocupa el primer puesto del
 
 La fase de origen es el criterio del grupo sobre dónde debió evitarse cada falla.
 
-| Caso | Causa | Propiedad afectada | Principio | Fase de origen | Control aplicado | Alternativa o complemento |
-|---|---|---|---|---|---|---|
-| IDOR y transferencia ajena | No se comprueba el dueño | Confidencialidad, integridad | Privilegio mínimo | Diseño | `AccountAccessPolicy` | Filtrar por dueño en la consulta; `@PreAuthorize` |
-| Administración abierta | Basta con iniciar sesión, o ni eso | Confidencialidad | Denegar por defecto | Análisis | `hasRole("ADMIN")` y `denyAll()` | Seguridad por método |
-| Cookie de rol | Se confía en un dato del cliente | Integridad | No confiar en el cliente | Diseño | Rol en la sesión del servidor | Token firmado |
-| CSRF | Protección desactivada | Integridad | Seguridad por defecto | Desarrollo | Token CSRF y `SameSite=strict` | Comprobar la cabecera `Origin` |
-| SSRF | Se visita cualquier URL | Confidencialidad | Validar la entrada | Diseño | Lista de destinos permitidos | Segmentar la red |
-| Path traversal | El nombre de archivo no se valida | Confidencialidad | Validar la entrada | Desarrollo | Formato estricto y dueño | Identificador en lugar de nombre |
-| Exposición de datos | Se devuelven campos de más | Confidencialidad | Minimizar datos | Análisis | Respuesta con solo lo necesario | Objetos de respuesta por caso de uso |
+| Caso | Causa | Fase de origen | Control aplicado | Alternativa o complemento |
+|---|---|---|---|---|
+| IDOR y transferencia ajena | No se comprueba el dueño | Diseño | `AccountAccessPolicy` | Filtrar por dueño en la consulta; `@PreAuthorize` |
+| Administración abierta | Basta con iniciar sesión, o ni eso | Análisis | `hasRole("ADMIN")` y `denyAll()` | Seguridad por método |
+| Cookie de rol | Se confía en un dato del cliente | Diseño | Rol en la sesión del servidor | Token firmado |
+| CSRF | Protección desactivada | Desarrollo | Token CSRF y `SameSite=strict` | Comprobar la cabecera `Origin` |
+| SSRF | Se visita cualquier URL | Diseño | Lista de destinos permitidos | Segmentar la red |
+| Path traversal | El nombre de archivo no se valida | Desarrollo | Formato estricto y dueño | Identificador en lugar de nombre |
+| Exposición de datos | Se devuelven campos de más | Análisis | Respuesta con solo lo necesario | Objetos de respuesta por caso de uso |
+
+**Trazabilidad por caso.** Principios, propiedades y tipos de control con los nombres de los apuntes; requisitos de OWASP ASVS 5.0.
+
+| Caso | CWE | ASVS | Propiedad afectada | Principio de diseño seguro | Tipo de control |
+|---|---|---|---|---|---|
+| IDOR y transferencia ajena | 639 | 8.2.2 | Confidencialidad, integridad | Privilegios mínimos; control seguro de errores | Preventivo, detección, proactivo |
+| Administración abierta | 425, 862 | 8.2.1 | Confidencialidad | Privilegios mínimos; minimizar el área de ataque; separación de funciones | Preventivo, detección, proactivo |
+| Cookie de rol | 863 | 8.3.1 | Confidencialidad | Validación de datos de entrada; separación de funciones | Preventivo, detección, proactivo |
+| CSRF | 352 | 3.5.1 | Integridad, no repudio, disponibilidad | Seguridad por defecto | Preventivo, detección, proactivo |
+| SSRF | 918 | 1.3.6 | Confidencialidad | Validación de datos de entrada | Preventivo, detección, proactivo |
+| Path traversal | 22 | 5.3.2 | Confidencialidad | Validación de datos de entrada | Preventivo, detección, proactivo |
+| Exposición de datos | 201, 359 | 15.3.1 | Confidencialidad | Privilegios mínimos | Preventivo, proactivo |
+| Cookie sin `Secure` | 614 | 3.3.1 | Confidencialidad | Seguridad por defecto | Preventivo, proactivo |
+| Enumeración de usuarios | 203 | 6.3.8 | Confidencialidad | Control seguro de errores | Preventivo, proactivo |
+
+- **Preventivo:** la corrección en la versión segura.
+- **Detección:** el registro `DENIED` de la versión corregida (requisitos 16.3 de ASVS). La exposición de datos no genera registro, y un anónimo recibe 401 sin dejar rastro.
+- **Proactivo:** pruebas automáticas, ataques de `e2e/attacks.js` y SonarQube.
+- **Defensa en profundidad:** se combinan la regla por ruta, la política de propiedad y el registro.
+- **Propiedades:** con CSRF la transferencia queda a nombre de la víctima (no repudio) y otro sitio puede cerrarle la sesión (disponibilidad). La trazabilidad mejora con los registros `DENIED` y `TRANSFER`, pero el no repudio no queda garantizado: los registros no están protegidos contra modificación.
 
 **Sesión: por qué no basta.** La API usa sesión en el servidor, identificada por una cookie. La sesión responde *quién eres* (autenticación), no *qué puedes hacer* (autorización). En el IDOR la sesión es válida y aun así se entrega la cuenta de otro, porque nadie compara el dueño del recurso con el usuario de la sesión. El CSRF abusa de que el navegador envía esa cookie por sí solo. La versión corregida usa la cookie `SAFE_SESSION` con `SameSite=strict`, exige token CSRF, toma el rol de la sesión y no de una cookie editable, y bloquea durante un minuto tras 5 intentos fallidos.
 
@@ -243,14 +263,27 @@ La sesión y el token (`/api/csrf`) son públicos para poder iniciar sesión.
 | Fase | Controles | En este proyecto |
 |---|---|---|
 | Análisis | Requisitos de seguridad (ASVS 5.0, V8), roles y matriz de permisos | Matriz documentada después, a partir del código |
-| Diseño | Modelado de amenazas con STRIDE, denegar por defecto, política central | Política central aplicada; modelado propuesto |
+| Diseño | Modelado de amenazas con STRIDE, privilegios mínimos, política central | Política central aplicada; STRIDE básico, posterior al código |
 | Desarrollo | SonarQube for IDE, revisión de código, no desactivar protecciones | Correcciones aplicadas; falta la evidencia de SonarQube for IDE |
 | Pruebas | Pruebas por rol y por dueño, SAST, Quality Gate | Aplicado; DAST propuesto |
 | Operaciones | Registro y alertas de rechazos, respuesta a incidentes | Registro aplicado; alertas propuestas |
 
 **Cuándo colocar el control.** Lo antes posible: un permiso sin definir en el análisis no lo detecta ninguna herramienta después.
 
-### 5.5 Inteligencia artificial y revisión humana
+### 5.5 Modelado de amenazas (STRIDE)
+
+Modelado básico hecho después, a partir del código. En un SSDLC completo se hace en el diseño.
+
+| Amenaza | Ejemplo en el banco | Control existente | Pendiente |
+|---|---|---|---|
+| Suplantación (*Spoofing*) | Adivinar la contraseña de otro usuario | Bloqueo de un minuto tras 5 intentos | Segundo factor |
+| Manipulación (*Tampering*) | Editar la cookie de rol o forzar una transferencia | Rol en la sesión y token CSRF | |
+| Repudio (*Repudiation*) | Negar una transferencia | Registro `TRANSFER` | Proteger los registros |
+| Divulgación (*Information disclosure*) | IDOR, path traversal, SSRF, datos de más | Política, validación y respuesta mínima | |
+| Denegación de servicio (*Denial of service*) | Cerrar la sesión de la víctima o bloquear su cuenta con intentos fallidos | Token CSRF en el cierre de sesión | Límite de peticiones; el bloqueo puede usarse contra la víctima |
+| Elevación de privilegios (*Elevation of privilege*) | Entrar a la administración como cliente | `hasRole("ADMIN")` y `denyAll()` | |
+
+### 5.6 Inteligencia artificial y revisión humana
 
 Propuesta de trabajo para prevenir estas fallas:
 
