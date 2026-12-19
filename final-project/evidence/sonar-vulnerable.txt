@@ -1,13 +1,14 @@
-java:S4502 | CRITICAL | api/src/main/java/ec/edu/ups/bank/SecurityConfig.java | 25 | Make sure disabling Spring Security's CSRF protection is safe here.
-java:S5122 | MAJOR | api/src/main/java/ec/edu/ups/bank/SecurityConfig.java | 38 | Make sure that enabling CORS is safe here.
+java:S4502 | CRITICAL | api/src/main/java/ec/edu/ups/bank/SecurityConfig.java | 29 | Make sure disabling Spring Security's CSRF protection is safe here.
+java:S2092 | MINOR | api/src/main/java/ec/edu/ups/bank/SecurityConfig.java | 36 | Make sure creating this cookie without the "secure" flag is safe here.
+java:S5122 | MAJOR | api/src/main/java/ec/edu/ups/bank/SecurityConfig.java | 51 | Make sure that enabling CORS is safe here.
 java:S5804 | MAJOR | api/src/main/java/ec/edu/ups/bank/UsersConfig.java | 34 | Make sure allowing user enumeration is safe here.
 --- hotspots
 --- quality gate
 OK
 --- measures
-coverage | 84.2
+coverage | 84.3
 software_quality_reliability_issues | 0
-ncloc | 219
+ncloc | 352
 software_quality_maintainability_issues | 0
-software_quality_security_issues | 3
+software_quality_security_issues | 4
 security_hotspots | 0
