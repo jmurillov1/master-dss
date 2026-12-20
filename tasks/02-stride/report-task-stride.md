@@ -83,7 +83,7 @@ Para la amenaza de mayor prioridad propongo un token de recuperación de un solo
 
 - Las dos amenazas altas, en F1 y F4, terminan con otra persona dentro de la cuenta. Por eso la recuperación de contraseña necesita la misma protección que el inicio de sesión: una contraseña fuerte no ayuda si el enlace para cambiarla es débil.
 - F1, F3 y F4 intercambian datos con una zona no confiable y reúnen cinco de las seis amenazas. La sexta, la manipulación de datos en F2, ocurre detrás de la API, así que su riesgo depende de cómo la API construya las consultas.
-- Cada categoría pide una defensa distinta, por lo que el módulo necesita varias capas de control.
+- Un solo control no cubre el módulo: las consultas parametrizadas frenan la inyección en F2, pero no impiden que alguien use un enlace de recuperación filtrado en F4 ni pruebe contraseñas en F1. Por eso hacen falta controles en los tres puntos.
 
 ## 8. Recomendaciones
 
