@@ -1,6 +1,6 @@
 ---
 title: OWASP Top 10:2025
-description: Qué es OWASP, la diferencia entre Top 10, CWE y CVE, y los cambios entre 2021 y 2025.
+description: Qué es OWASP, la diferencia entre Top 10, CWE y CVE, y los cambios de 2017 a 2025.
 sidebar:
   order: 0
 ---
@@ -57,6 +57,23 @@ La edición 2025 es la octava del Top 10. Combina datos de más de 2.8 millones 
 | A10 | [Mishandling of Exceptional Conditions](a10-mishandling-exceptional-conditions/) | 24 | 20.67 % | 769,581 | 3,416 |
 
 *Fuente: [OWASP Top 10:2025](https://top10.owasp.org/2025/) y su [introducción](https://top10.owasp.org/2025/0x00_2025-Introduction/).*
+
+## Cambios entre 2017 y 2021
+
+| OWASP 2017 | OWASP 2021 |
+| --- | --- |
+| A01 Inyección | A03 Inyección |
+| A02 Pérdida de autenticación | A07 Fallos de identificación y autenticación |
+| A03 Exposición de datos sensibles | A02 Fallos criptográficos |
+| A04 Entidades externas XML (XXE) | A05 Configuración de seguridad incorrecta |
+| A05 Control de acceso roto | A01 Control de acceso roto |
+| A06 Configuración de seguridad incorrecta | A05 Configuración de seguridad incorrecta |
+| A07 Cross-Site Scripting (XSS) | A03 Inyección |
+| A08 Deserialización insegura | A08 Fallos de integridad de software y datos |
+| A09 Componentes con vulnerabilidades conocidas | A06 Componentes vulnerables y desactualizados |
+| A10 Registro y monitoreo insuficientes | A09 Fallos de registro y monitoreo |
+| *(nueva)* | A04 Diseño inseguro |
+| *(nueva)* | A10 Server-Side Request Forgery (SSRF) |
 
 ## Cambios entre 2021 y 2025
 
