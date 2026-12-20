@@ -9,6 +9,7 @@ Un comentario con un script se ejecuta en el navegador de cualquier visitante.
 | Enunciado | [PDF](Workshop%204%20-%20XSS%20-%20Comment%20Killer.pdf) |
 | Informe | [MD](report-workshop4-xss.md) · [Word](DSS_Taller04_Grupo01.docx) · [PDF](DSS_Taller04_Grupo01.pdf) |
 | Aplicación corregida | [Carpeta](comment-killer) |
+| Copia del repositorio de la docente (`liliantbo/UPS-A03-Taller3`), solo de referencia | [Carpeta](UPS-A03-Taller3) |
 | Capturas de evidencia | [Carpeta](evidence) |
 
 ## Enunciado

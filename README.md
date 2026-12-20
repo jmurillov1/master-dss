@@ -1,6 +1,6 @@
 # Maestría en Software UPS - Diseño y Desarrollo de Software Seguro
 
-Este repositorio reúne las tareas, los talleres y los casos de estudio de la asignatura.
+Este repositorio reúne las tareas, los talleres, los casos de estudio y el proyecto final de la asignatura.
 
 ## Datos generales
 
@@ -26,10 +26,11 @@ Este repositorio reúne las tareas, los talleres y los casos de estudio de la as
 
 | Carpeta | Contenido |
 | --- | --- |
-| [`tasks/`](tasks/) | Tareas. En `01-cis` están las respuestas sobre CIS Ubuntu 20.04 ([MD](tasks/01-cis/answers-cis-ubuntu20.04.md)) y un laboratorio de PAM para el bloqueo de cuentas y la calidad de contraseñas, con su evidencia. |
+| [`tasks/`](tasks/) | Tareas. En `01-cis` están las respuestas sobre CIS Ubuntu 20.04 ([MD](tasks/01-cis/answers-cis-ubuntu20.04.md)) y un laboratorio de PAM para el bloqueo de cuentas y la calidad de contraseñas, con su evidencia. En `02-stride`, el modelado de amenazas STRIDE. |
 | [`workshop/`](workshop/) | Talleres prácticos, con su material, la corrección de la vulnerabilidad y el informe. |
 | [`case-studies/`](case-studies/) | Casos de estudio resueltos, en Word y PDF. |
-| [`docs/slides/`](docs/slides/) | Apuntes de clase (Unidad 1, días 1 a 4), base de los talleres y los casos de estudio. |
+| [`final-project/`](final-project/) | Proyecto final sobre A01:2025 Broken Access Control. |
+| [`docs/slides/`](docs/slides/) | Apuntes de clase (Unidades 1 a 3) y OWASP ASVS 5.0.0. |
 
 ## Sitio web
 
@@ -53,6 +54,17 @@ cd site && pnpm install && pnpm dev
 
 > Advertencia: los talleres incluyen aplicaciones vulnerables a propósito. Ejecútelas solo en un entorno local y aislado.
 
+## Tareas
+
+| Tarea | Tema | Entregable |
+| --- | --- | --- |
+| [1](tasks/01-cis/) | CIS Benchmark de Ubuntu 20.04 | [PDF](tasks/01-cis/DSS_Tarea01_Grupo01.pdf) · [Word](tasks/01-cis/DSS_Tarea01_Grupo01.docx) |
+| [2](tasks/02-stride/) | STRIDE en un flujo de autenticación (individual, Jordan Murillo) | [PDF](tasks/02-stride/DSS_Tarea02_JordanMurillo.pdf) · [Word](tasks/02-stride/DSS_Tarea02_JordanMurillo.docx) |
+
+## Proyecto final
+
+[A01:2025 Broken Access Control](final-project/): un banco ficticio con la API vulnerable y la corregida, los ataques antes y después, el análisis con SonarQube y el SSDLC. Entregable: [PDF](final-project/DSS_Proyecto_Grupo01.pdf) · [Word](final-project/DSS_Proyecto_Grupo01.docx) · [presentación](final-project/presentation-a01.pptx).
+
 ## Casos de estudio
 
 | Caso | Tema | Entregable |
@@ -60,17 +72,22 @@ cd site && pnpm install && pnpm dev
 | [01](case-studies/01-genai_code_security_report/) | Seguridad del código generado por IA | [PDF](case-studies/01-genai_code_security_report/DSS_Caso_01_Grupo01.pdf) · [Word](case-studies/01-genai_code_security_report/DSS_Caso_01_Grupo01.docx) |
 | [02](case-studies/02-crowdstrike/) | Incidente de CrowdStrike Falcon (Channel File 291) | [PDF](case-studies/02-crowdstrike/DSS_Caso_02_Grupo01.pdf) · [Word](case-studies/02-crowdstrike/DSS_Caso_02_Grupo01.docx) |
 | [03](case-studies/03-post_quantum_cryptography/) | Criptografía post-cuántica | [PDF](case-studies/03-post_quantum_cryptography/DSS_Caso_03_Grupo01.pdf) · [Word](case-studies/03-post_quantum_cryptography/DSS_Caso_03_Grupo01.docx) |
+| [04](case-studies/04-rosi/) | ¿Se justifica invertir en seguridad? (ROSI) | [PDF](case-studies/04-rosi/DSS_Caso_04_Grupo01.pdf) · [Word](case-studies/04-rosi/DSS_Caso_04_Grupo01.docx) |
 
 ## Material de clase
 
-Apuntes de la Unidad 1, en [`docs/slides/`](docs/slides/). Los talleres y los casos de estudio parten de este contenido.
+Apuntes en [`docs/slides/`](docs/slides/). Los talleres, los casos de estudio y el proyecto final parten de este contenido.
 
-| Día | Tema | Lo más importante |
+| Unidad y día | Tema | Lo más importante |
 | --- | --- | --- |
-| [1](docs/slides/unidad_1_d_a_1.md) | Arquitectura web, tríada CIA, defensa en profundidad | Caso de Estudio 1 (Veracode): 62 % de aprobación de seguridad en promedio, con Java en 31 % y XSS en 18 %. |
-| [2](docs/slides/unidad_1_d_a_2.md) | Principios de diseño seguro, Vibe Coding, OWASP Top 10:2025 | Los 8 principios de diseño seguro; cambios de OWASP 2021 a 2025 (Misconfiguration sube al puesto 2, nueva categoría de manejo de excepciones); detalle de A01:2025 Broken Access Control. |
-| [3](docs/slides/unidad_1_d_a_3.md) | A02 a A05 de OWASP Top 10:2025 | Security Misconfiguration (CIS Benchmarks, XXE), Software Supply Chain Failures (Log4j2, Shai-Hulud), Cryptographic Failures (criptografía post-cuántica) e Injection (SQL, XSS, Prompt Injection). |
-| [4](docs/slides/unidad_1_d_a_4.md) | Enunciados de los talleres | Objetivos e instrucciones de los talleres 1 (Broken Access Control) y 2 (SQL Injection, XML Injection y XSS). |
+| [U1, día 1](docs/slides/unidad_1_d_a_1.md) | Arquitectura web, tríada CIA, defensa en profundidad | Caso de Estudio 1 (Veracode): 62 % de aprobación de seguridad en promedio, con Java en 31 % y XSS en 18 %. |
+| [U1, día 2](docs/slides/unidad_1_d_a_2.md) | Principios de diseño seguro, Vibe Coding, OWASP Top 10:2025 | Los 8 principios de diseño seguro; cambios de OWASP 2021 a 2025 (Misconfiguration sube al puesto 2, nueva categoría de manejo de excepciones); detalle de A01:2025 Broken Access Control. |
+| [U1, día 3](docs/slides/unidad_1_d_a_3.md) | A02 a A05 de OWASP Top 10:2025 | Security Misconfiguration (CIS Benchmarks, XXE), Software Supply Chain Failures (Log4j2, Shai-Hulud), Cryptographic Failures (criptografía post-cuántica) e Injection (SQL, XSS, Prompt Injection). |
+| [U1, día 4](docs/slides/unidad_1_d_a_4.md) | Enunciados de los talleres | Objetivos e instrucciones de los talleres 1 (Broken Access Control) y 2 (SQL Injection, XML Injection y XSS). |
+| [U1, día 5](docs/slides/unidad_1_d_a_5.md) | A06 a A10 de OWASP Top 10:2025 y vectores de ataque | Cierre de las diez categorías y su relación con los vectores del Verizon DBIR 2026. |
+| [U2, día 1](docs/slides/unidad_2_d_a_1.md) | Ciclo de vida del software seguro (SSDLC) | Costo de las brechas, ROSI, SDLC y SSDLC, requisitos con ASVS 5.0.0 y DevSecOps. |
+| [U3](docs/slides/unidad_3.md) | Metodologías de desarrollo seguro | OWASP SAMM, Correctness by Construction, Microsoft SDL y DevSecOps. |
+| [ASVS](docs/slides/owasp_asvs_v5_0_0.md) | OWASP ASVS 5.0.0 | Requisitos de verificación por capítulo y niveles. |
 
 ## Conceptos clave
 
@@ -103,13 +120,13 @@ Cada informe de taller justifica el parche contra los principios que la versión
 
 | # | Categoría | Dónde aparece en este repositorio |
 | --- | --- | --- |
-| A01 | Control de acceso roto (incluye SSRF) | Taller 1 |
+| A01 | Control de acceso roto (incluye SSRF) | Taller 1; proyecto final |
 | A02 | Configuración de seguridad incorrecta | Taller 2 |
 | A03 | Fallos en la cadena de suministro de software | — |
 | A04 | Fallos criptográficos | Talleres 5 y 7; Caso 3 |
 | A05 | Inyección | Talleres 2, 3, 4, 5 y 7 |
 | A06 | Diseño inseguro | — |
-| A07 | Fallos de autenticación | Taller 7 |
+| A07 | Fallos de autenticación | Taller 7; Tarea 2 |
 | A08 | Fallos de integridad de software y datos | — |
 | A09 | Fallos de registro y alertas | — |
 | A10 | Manejo incorrecto de condiciones excepcionales | — |
