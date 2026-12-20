@@ -49,7 +49,7 @@ flowchart TB
 | **Suplantación de identidad** (Spoofing) | F1 · API REST de autenticación | Un atacante inicia sesión como otro usuario | Credenciales y datos de pedidos | **Alto · Prioridad 2:** es fácil de automatizar y entrega la cuenta completa | *Credential stuffing*, fuerza bruta, *phishing* | Límite de intentos sin bloquear a la víctima (6.1.1, 6.3.1) y segundo factor (6.3.3) |
 | **Manipulación de datos** (Tampering) | F2 · Base de datos PostgreSQL | Un dato enviado en el formulario altera la consulta que valida las credenciales | Base de datos y credenciales | **Medio:** el impacto es alto, pero es poco probable si se usan consultas parametrizadas | Inyección SQL | Consultas parametrizadas u ORM (1.2.4) y cuenta de base de datos con privilegios mínimos (13.2.2) |
 | **Repudio** (Repudiation) | F4 · API REST de autenticación | Un usuario niega haber pedido el cambio de contraseña | Trazabilidad de las acciones | **Medio:** no compromete cuentas por sí solo, pero impide investigar un incidente | Negar la acción aprovechando que no hay registro o que se puede alterar | Registrar intentos exitosos y fallidos (16.3.1) y proteger los registros (16.4) |
-| **Revelación de información** (Information disclosure) | F4 · Servicio de correo | El enlace de recuperación se filtra o se adivina | Credenciales y sesiones activas | **Alto · Prioridad 1:** quien tenga el enlace cambia la contraseña y toma la cuenta | Acceso al buzón, interceptación, token predecible o reutilizado | Token aleatorio (6.5.3), de un solo uso (6.5.1) y con vigencia máxima de 10 minutos (6.5.5), enviado sobre TLS (12) |
+| **Revelación de información** (Information disclosure) | F4 · Servicio de correo | El enlace de recuperación se filtra o se adivina | Credenciales y sesiones activas | **Alto · Prioridad 1:** quien tenga el enlace cambia la contraseña y toma la cuenta | Acceso al buzón, interceptación, token predecible o reutilizado | Token aleatorio (6.5.3), de un solo uso (6.5.1) y con vigencia máxima de 10 minutos (6.5.5), enviado sobre TLS (12); el restablecimiento no omite el segundo factor (6.4.3) |
 | **Denegación de servicios** (Denial of service) | F4 · API REST de autenticación | Miles de solicitudes de recuperación saturan la API y, con ella, el envío de correo | Disponibilidad del inicio de sesión y de la recuperación | **Medio:** es fácil de ejecutar, pero el daño es temporal | Peticiones automatizadas, *email bombing* | Límite de peticiones y controles contra automatización (2.4.1) |
 | **Elevación de privilegios** (Elevation of privilege) | F3 · Navegador del usuario | El usuario altera el token para obtener otro rol o usar la sesión de otro | Sesiones activas y datos de pedidos | **Medio:** el impacto es alto, pero exige que el token no se valide o sea robado | Editar un token sin firma, algoritmo `None`, robo de la cookie | Validar la firma del token (9.1.1, 9.1.2) o usar sesión en el servidor (7.2.1); cookie `Secure` y `HttpOnly` (3.3.1, 3.3.4) |
 
@@ -72,7 +72,7 @@ Para la amenaza de mayor prioridad propongo un token de recuperación de un solo
 | V1 Codificación y saneamiento | 1.2.4 |
 | V2 Validación y lógica de negocio | 2.4.1 |
 | V3 Seguridad del frontend web | 3.3.1, 3.3.4 |
-| V6 Autenticación | 6.1.1, 6.3.1, 6.3.3, 6.3.8, 6.5.1, 6.5.3, 6.5.5 |
+| V6 Autenticación | 6.1.1, 6.3.1, 6.3.3, 6.3.8, 6.4.3, 6.5.1, 6.5.3, 6.5.5 |
 | V7 Gestión de sesiones | 7.2.1 |
 | V9 Tokens autocontenidos | 9.1.1, 9.1.2 |
 | V12 Comunicación segura | Capítulo completo para TLS |
