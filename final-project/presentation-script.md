@@ -34,7 +34,7 @@ Si solo se recuerda una cosa de la exposición, que sea esa.
 
 ### 2. El problema (1,5 min)
 
-- A01 es el **primer puesto** del OWASP Top 10: el 3,73 % de las aplicaciones probadas tenía una o más de sus 40 CWE. Desde 2025 incluye SSRF.
+- A01 es el **primer puesto** del OWASP Top 10: el 3,74 % de las aplicaciones probadas tenía una o más de sus 40 CWE. Desde 2025 incluye SSRF.
 - Actores: el **cliente** pierde dinero y datos; el **atacante** solo cambia un número, una cookie o una URL; **desarrollo y operación** escriben el permiso y vigilan; **negocio y auditoría** deciden quién puede qué.
 - Recalcar: el atacante no necesita romper el cifrado ni robar la contraseña de la víctima.
 

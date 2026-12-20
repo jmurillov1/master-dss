@@ -308,7 +308,7 @@ El ejemplo es una banca ficticia con dos versiones de la misma API. Las fallas d
 
 El patrón que se repite es que el servidor comprueba **quién es** el usuario, pero no **qué puede hacer**. Una sesión válida no basta.
 
-Es un problema común: A01:2025 Broken Access Control ocupa el primer puesto del OWASP Top 10, el 3,73 % de las aplicaciones probadas tenía una o más de sus 40 CWE, y desde 2025 incluye SSRF.
+Es un problema común: A01:2025 Broken Access Control ocupa el primer puesto del OWASP Top 10, el 3,74 % de las aplicaciones probadas tenía una o más de sus 40 CWE, y desde 2025 incluye SSRF.
 
 | Actor | Qué le afecta o qué hace |
 |---|---|
