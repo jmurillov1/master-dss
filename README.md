@@ -86,6 +86,7 @@ Apuntes en [`docs/slides/`](docs/slides/). Los talleres, los casos de estudio y 
 | [U1, día 4](docs/slides/unidad_1_d_a_4.md) | Enunciados de los talleres | Objetivos e instrucciones de los talleres 1 (Broken Access Control) y 2 (SQL Injection, XML Injection y XSS). |
 | [U1, día 5](docs/slides/unidad_1_d_a_5.md) | A06 a A10 de OWASP Top 10:2025 y vectores de ataque | Cierre de las diez categorías y su relación con los vectores del Verizon DBIR 2026. |
 | [U2, día 1](docs/slides/unidad_2_d_a_1.md) | Ciclo de vida del software seguro (SSDLC) | Costo de las brechas, ROSI, SDLC y SSDLC, requisitos con ASVS 5.0.0 y DevSecOps. |
+| [U2, día 2](docs/slides/unidad_2_d_a_2.md) | Análisis estático con SonarQube y evolución del OWASP Top 10 | Métricas, severidades, Quality Gates y cambios de 2017 a 2025. |
 | [U3](docs/slides/unidad_3.md) | Metodologías de desarrollo seguro | OWASP SAMM, Correctness by Construction, Microsoft SDL y DevSecOps. |
 | [ASVS](docs/slides/owasp_asvs_v5_0_0.md) | OWASP ASVS 5.0.0 | Requisitos de verificación por capítulo y niveles. |
 
